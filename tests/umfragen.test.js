@@ -1,13 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { abschnitte, normalisiereAntwort, tage, version, zeitVerschieben } from "../src/shared/stimmungsbild.js";
+import { abschnitte, normalisiereAntwort, normalisiereTerminangaben, tage, version, zeitVerschieben } from "../src/shared/stimmungsbild.js";
 import { sichereUmfrageAnfrage } from "../server/umfragen-handler.js";
 import dispatcher from "../api/website-feedback.js";
 
 const probe = () => ({
   konflikte:["Mittwoch"], tier:{Montag:"A",Dienstag:"A",Donnerstag:"B",Freitag:"E"},
   start:[960,1035], frequenz:5, quiz:4, verein:"na", quizAnzahl:"Genau richtig", vorstandIdee:"  Mehr Rückhalt  ",
+});
+
+test("Korrektur akzeptiert und normalisiert ausschließlich die Terminangaben", () => {
+  const v = {...probe(), start:[1020,1200], sperrzeiten:{Dienstag:[[1080,1140],[1140,1200]]}};
+  const p = sichereUmfrageAnfrage({version,aktion:"zeiten_aendern",person:"822df5eb-0755-4c9a-b59c-2f06abbe04c8",pin:"1234",
+    zeiten:{...v,frequenz:0,felder:[{text:"nicht übernehmen"}]}, antwort:{manipuliert:true}});
+  assert.deepEqual(Object.keys(p),["aktion","person","pin","zeiten"]);
+  assert.deepEqual(p.zeiten,{konflikte:v.konflikte,tier:v.tier,start:v.start,sperrzeiten:{Dienstag:[[1080,1200]]}});
+  assert.equal(normalisiereTerminangaben({...v,start:[1200,1020]}),null);
+  assert.equal(normalisiereTerminangaben({...v,sperrzeiten:{Mittwoch:[[1080,1200]]}}),null);
 });
 test("gleiche Tiers möglich, E bleibt möglich, feste Konflikte nicht mitbewertet", () => {
   const p=probe();

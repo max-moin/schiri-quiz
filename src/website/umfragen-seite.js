@@ -1,5 +1,5 @@
 import { DATENBANK } from "../../verein.config.js";
-import { abschnitte, formatZeit, maxSperren, normalisiereAntwort, normalisiereSperrzeiten, raster, tage, tiers, version, zeitVerschieben, zeiten } from "../shared/stimmungsbild.js";
+import { abschnitte, formatZeit, maxSperren, normalisiereAntwort, normalisiereSperrzeiten, normalisiereTerminangaben, raster, tage, tiers, version, zeitVerschieben, zeiten } from "../shared/stimmungsbild.js";
 
 const root = document.querySelector("#umfrage");
 const willVorschau = new URLSearchParams(location.search).get("vorschau") === "1";
@@ -8,6 +8,8 @@ const alteVorschau = willVorschau && !vorschau;
 const anmeldung = willVorschau ? null : globalThis.SchiriAnmeldung.erstelleAnmeldung(DATENBANK);
 const login = anmeldung && globalThis.SchiriLoginDialog.erstelleLoginDialog({ anmeldung, maskierung:globalThis.SchiriQuizMaskedInputs });
 let person, generation = 0, stand = vorschau ? "offen" : "login", busy = false, seite = 0, messung, zug = null;
+let nurZeiten = false, gespeicherteZeiten = null, zeitMeldung = "", zeitAbrufFehler = false;
+const terminSchritte = 3;
 const bearbeiteteTage = new Set();
 const leer = () => ({ konflikte:undefined, sperrzeiten:{}, tier:{}, start:[zeiten.min,zeiten.max], frequenz:5 });
 let antwort = leer();
@@ -62,22 +64,25 @@ function haupt() {
       login:"Melde dich mit deinem Vereinszugang an, um den Fragebogen zu öffnen.",
       laden:"Vereinszugang und Umfragestand werden geprüft.",
       zu:"Für deinen Vereinszugang ist gerade keine Umfrage geöffnet.",
-      fertig:vorschau ? "Du hast den Fragebogen ausprobiert. Deine Eingaben wurden nicht gespeichert." : "Deine Rückmeldung ist eingegangen. Pro Vereinszugang ist eine Abgabe möglich.",
+      fertig:vorschau ? "Du hast den Fragebogen ausprobiert. Deine Eingaben wurden nicht gespeichert." : (zeitMeldung || "Deine Rückmeldung ist eingegangen."),
       fehler:"Die Umfrage war gerade nicht erreichbar. Bitte versuch es erneut.",
     };
     root.innerHTML = oben + `<section class="um-karte"><h2 tabindex="-1">${stand === "fertig" ? (vorschau ? "Vorschau abgeschlossen" : "Danke fürs Mitmachen!") : "Teilnahme"}</h2><p role="status">${erklaerung[stand]}</p>
       ${stand === "login" ? button("Mit Vereinskennung anmelden","login","um-primaer") : stand === "fehler" ? button("Erneut prüfen","laden","um-primaer") : ""}
+      ${stand === "fertig" && gespeicherteZeiten ? '<p>Bis zum Teilnahmeschluss kannst du deine Terminangaben ändern. Alle anderen Antworten bleiben gespeichert.</p>' + button("Zeiten bearbeiten","zeiten-bearbeiten","um-primaer") : ""}
+      ${stand === "fertig" && zeitAbrufFehler ? '<p>Die Bearbeitung lässt sich gerade nicht prüfen. Deine Abgabe bleibt gespeichert.</p>' + button("Erneut prüfen","laden") : ""}
       ${vorschau ? button("Noch einmal ausprobieren","reset","um-primaer") : ""}</section>`;
     return;
   }
   const abschnitt = abschnitte[seite];
-  root.innerHTML = oben + `<p class="um-hinweis">${vorschau ? "In dieser Vorschau verlässt keine Antwort deinen Browser." : "Max sieht deinen Namen und deine Antworten. Der Vorstand erhält nur zusammengefasste Zahlen, keine Namen oder Freitexte. Du kannst einmal teilnehmen."}</p>
-    <nav class="um-schritte" aria-label="Fragebogen-Fortschritt"><span>Abschnitt ${seite+1} von ${abschnitte.length}</span><progress max="${abschnitte.length}" value="${seite+1}" aria-label="Fortschritt"></progress></nav>
+  const schritte = nurZeiten ? terminSchritte : abschnitte.length;
+  root.innerHTML = oben + `<p class="um-hinweis">${vorschau ? "In dieser Vorschau verlässt keine Antwort deinen Browser." : nurZeiten ? "Du änderst nur deine Terminangaben. Alle anderen Antworten bleiben unverändert." : "Max sieht deinen Namen und deine Antworten. Der Vorstand erhält nur zusammengefasste Zahlen, keine Namen oder Freitexte. Nach der einmaligen Abgabe kannst du nur deine Terminangaben ändern."}</p>
+    <nav class="um-schritte" aria-label="Fragebogen-Fortschritt"><span>Abschnitt ${seite+1} von ${schritte}</span><progress max="${schritte}" value="${seite+1}" aria-label="Fortschritt"></progress></nav>
     <section class="um-karte"><span class="um-icon" aria-hidden="true">${abschnitt.icon}</span>
     <h2 tabindex="-1">${abschnitt.titel}</h2><p class="um-erkl">${seite === 1 ? "Ordne die Tage ein, an denen du Zeit hast. Gleichstände sind erlaubt." : abschnitt.info}</p>
-    <div class="um-felder">${abschnitt.felder.map(feld).join("")}</div>
+    <div class="um-felder">${abschnitt.felder.filter(f => !nurZeiten || f.typ !== "text").map(feld).join("")}</div>
     <p class="um-status" role="status" data-status></p>
-    <div class="um-aktionen">${seite > 0 ? button("Zurück","zurueck") : ""}${seite === abschnitte.length-1 ? button(vorschau ? "Vorschau abschließen" : "Verbindlich abgeben","abgeben","um-primaer") : button("Weiter","weiter","um-primaer")}</div></section>`;
+    <div class="um-aktionen">${seite > 0 ? button("Zurück","zurueck") : ""}${nurZeiten ? button("Abbrechen","zeiten-verwerfen") : ""}${seite === schritte-1 ? (nurZeiten ? button("Zeiten speichern","zeiten-speichern","um-primaer") : button(vorschau ? "Vorschau abschließen" : "Verbindlich abgeben","abgeben","um-primaer")) : button("Weiter","weiter","um-primaer")}</div></section>`;
   for (const t of root.querySelectorAll("textarea")) t.value = antwort[t.dataset.text] || "";
   if (seite === 2) zeitAnzeigen();
 }
@@ -240,10 +245,27 @@ async function api(aktion, weitere) {
 }
 async function laden() {
   if (!person) return;
+  gespeicherteZeiten=null; zeitAbrufFehler=false; zeitMeldung="";
   const g=generation; stand="laden"; haupt();
   try { const d=await api("status"); if(g!==generation)return; stand=d.stand; }
   catch { if(g!==generation)return; stand="fehler"; }
   haupt(); fokus();
+  if (stand === "fertig") await ladeEigeneZeiten(g);
+}
+async function ladeEigeneZeiten(g) {
+  try {
+    const d = await api("zeitstand");
+    if (g !== generation || stand !== "fertig") return;
+    gespeicherteZeiten = normalisiereTerminangaben(d.zeiten);
+    zeitAbrufFehler = false;
+  } catch {
+    if (g !== generation || stand !== "fertig") return;
+    zeitAbrufFehler = true;
+  }
+  haupt(); fokus();
+}
+function endeBearbeitung() {
+  nurZeiten = false; antwort = leer(); seite = 0; bearbeiteteTage.clear(); stand = "fertig";
 }
 let tagDialog;
 root.addEventListener("click", async e => {
@@ -300,6 +322,11 @@ root.addEventListener("click", async e => {
   if (a==="dialog-zu") root.querySelector("dialog").close();
   if (a==="login") await login.oeffne({grund:"Melde dich für das vereinsinterne Stimmungsbild an.",gastErlaubt:false});
   if (a==="laden") await laden();
+  if (a==="zeiten-bearbeiten" && gespeicherteZeiten) {
+    antwort = {...leer(), ...structuredClone(gespeicherteZeiten)};
+    bearbeiteteTage.clear(); nurZeiten=true; stand="offen"; seite=0; refresh(); return;
+  }
+  if (a==="zeiten-verwerfen" && nurZeiten) { endeBearbeitung(); refresh(); return; }
   if (a==="reset") { bearbeiteteTage.clear(); antwort=leer(); seite=0; stand="offen"; refresh(); }
   if (a==="zurueck") { seite--; refresh(); }
   if (a==="weiter") {
@@ -311,18 +338,40 @@ root.addEventListener("click", async e => {
     if(seite===1 && tage.some(t=>!antwort.konflikte.includes(t) && !antwort.tier[t])) return status("Ordne alle Tage ohne festen Konflikt einer Stufe zu.");
     seite++; refresh();
   }
-  if (a==="abgeben") {
+  if (a==="zeiten-speichern" && nurZeiten) {
+    const zeiten = normalisiereTerminangaben({...antwort,sperrzeiten:aktiveSperren()});
+    if (!zeiten) return status("Bitte überprüfe deine Terminangaben.");
+    const g=generation; busy=true; b.disabled=true;
+    try {
+      const d=await api("zeiten_aendern",{zeiten}); if(g!==generation)return;
+      if (d.stand==="fertig") {
+        gespeicherteZeiten=d.gespeichert ? zeiten : null;
+        zeitMeldung=d.gespeichert ? "Deine neuen Zeiten wurden gespeichert. Deine anderen Antworten sind unverändert."
+          : "Die Zeiten konnten nicht mehr geändert werden. Deine bisherige Rückmeldung bleibt gespeichert.";
+        endeBearbeitung(); refresh();
+      } else status("Die Zeiten wurden nicht geändert. Bitte prüfe deinen Vereinszugang.");
+    } catch(e) { if(g===generation) status(e.message); }
+    finally { if(g===generation) {busy=false; b.disabled=false;} }
+  }
+  if (a==="abgeben" && !nurZeiten) {
     const abgabe = {...antwort,sperrzeiten:aktiveSperren()};
     if(!normalisiereAntwort(abgabe)) return status("Bitte überprüfe deine Terminangaben.");
     if (vorschau) { stand="fertig"; antwort=leer(); refresh(); return; }
     const g=generation; busy=true; b.disabled=true;
     try {
       const d=await api("abgeben",{antwort:abgabe}); if(g!==generation)return;
-      if(d.stand==="fertig" || d.stand==="zu"){ stand=d.stand; antwort=leer(); refresh(); }
+      if(d.stand==="fertig" || d.stand==="zu"){
+        stand=d.stand; antwort=leer(); refresh();
+        if(d.stand==="fertig") await ladeEigeneZeiten(g);
+      }
       else status("Die Rückmeldung wurde nicht gespeichert.");
     } catch(e) { if(g===generation) status(e.message); }
     finally { if(g===generation) {busy=false; b.disabled=false;} }
   }
 });
 if(willVorschau) haupt();
-else anmeldung.abonniere(p => { person=p; generation++; seite=0; bearbeiteteTage.clear(); antwort=leer(); busy=false; stand=p?"laden":"login"; haupt(); if(p) laden(); });
+else anmeldung.abonniere(p => {
+  person=p; generation++; seite=0; bearbeiteteTage.clear(); antwort=leer(); busy=false;
+  nurZeiten=false; gespeicherteZeiten=null; zeitMeldung=""; zeitAbrufFehler=false;
+  stand=p?"laden":"login"; haupt(); if(p) laden();
+});

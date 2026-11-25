@@ -61,6 +61,13 @@ export function zeitVerschieben(zeit, index, wert) {
   return index === 0 ? [Math.min(zeit[1], Math.max(zeiten.min, gerundet)), zeit[1]]
     : [zeit[0], Math.max(zeit[0], Math.min(zeiten.max, gerundet))];
 }
+
+export function normalisiereTerminangaben(eingabe) {
+  if (!eingabe || typeof eingabe !== "object" || Array.isArray(eingabe)) return null;
+  const {konflikte,tier,start,sperrzeiten} = eingabe;
+  const norm = normalisiereAntwort({konflikte,tier,start,sperrzeiten,frequenz:5});
+  return norm ? {konflikte:norm.konflikte,tier:norm.tier,start:norm.start,sperrzeiten:norm.sperrzeiten} : null;
+}
 export function normalisiereAntwort(x) {
   const erweitert = x != null && Object.hasOwn(x,"sperrzeiten");
   if (!x || typeof x !== "object" || Array.isArray(x) || !Array.isArray(x.konflikte)

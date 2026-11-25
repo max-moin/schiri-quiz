@@ -1,20 +1,25 @@
 import { sichereApiAntwort, supabaseRpc } from "./api-helpers.js";
-import { normalisiereAntwort, version } from "../src/shared/stimmungsbild.js";
+import { normalisiereAntwort, normalisiereTerminangaben, version } from "../src/shared/stimmungsbild.js";
 
 const personId = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 const adminKey = /^[A-Za-z0-9_-]{43}$/;
 const mitglied = ["status","abgeben"];
+const zeitenAktionen = ["zeitstand","zeiten_aendern"];
 const admin = ["obmann-stand","obmann-oeffnen","obmann-schliessen"];
 
 export function sichereUmfrageAnfrage(b) {
   if (!b || b.version !== version) return null;
-  if (mitglied.includes(b.aktion)) {
+  if (mitglied.includes(b.aktion) || zeitenAktionen.includes(b.aktion)) {
     if (typeof b.person !== "string" || !personId.test(b.person)
       || typeof b.pin !== "string" || !b.pin.trim() || b.pin.length > 32) return null;
     const p = {aktion:b.aktion, person:b.person, pin:b.pin};
     if (b.aktion === "abgeben") {
       p.antwort = normalisiereAntwort(b.antwort);
       if (!p.antwort) return null;
+    }
+    if (b.aktion === "zeiten_aendern") {
+      p.zeiten = normalisiereTerminangaben(b.zeiten);
+      if (!p.zeiten) return null;
     }
     return p;
   }
@@ -38,7 +43,8 @@ export default async function handler(req,res) {
   const p = sichereUmfrageAnfrage(req.body);
   if (!p) return res.status(400).json({fehler:"eingabe"});
   try {
-    const d = await supabaseRpc("kickers_stimmungsbild_gateway",{p});
+    const rpc = zeitenAktionen.includes(p.aktion) ? "kickers_umfrage_zeiten_gateway" : "kickers_stimmungsbild_gateway";
+    const d = await supabaseRpc(rpc,{p});
     if (d?.fehler === "warte") { res.setHeader("Retry-After","900"); return res.status(429).json(d); }
     if (d?.fehler === "zugang") return res.status(403).json(d);
     if (d?.stand && !d.fehler) return res.status(200).json(d);
