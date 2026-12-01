@@ -158,13 +158,14 @@ Deno.serve(async (req: Request) => {
   if (!p) return send({ fehler: "anfrage" }, 400);
   const neu = String(p.aktion).startsWith("v2-");
   const { data, error } = await admin.rpc(neu ? "szenencheck_gateway_v2" : "szenencheck_gateway", { p });
-  if (error?.code === "PGRST202" && p.aktion === "v2-laden") return send({ phase:"pilot" });
+  if (error?.code === "PGRST202" && neu) return send({ fehler:"backend" }, 503);
   if (error?.code === "23P01") return send({ fehler:"ueberschneidung" }, 409);
   if (error || !data) {
     console.error("szenencheck_rpc", error?.code ?? "no_data");
     return send({ fehler: "server" }, 500);
   }
   if (data.fehler) return send(data, data.fehler === "warte" ? 429 : data.fehler === "zugang" ? 403 : 409);
+  if (p.aktion === "v2-laden" && data.phase === "pilot") return send({ phase:"leer" });
   if (p.aktion === "upload" || p.aktion === "v2-upload") {
     const pfad = `${data.verein}/${crypto.randomUUID()}.mp4`;
     const signed = await clips.createSignedUploadUrl(pfad);

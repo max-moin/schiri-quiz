@@ -38,7 +38,7 @@
     let standPruefung = null;
 
     const gleicherZugang = (a, b) => a?.schiedsrichterId === b?.schiedsrichterId && a?.pin === b?.pin;
-    const frageSignatur = (frage) => `${frage.typ || ""}:${frage.antworttyp || ""}:${frage.fordert_begruendung === true}`;
+    const frageSignatur = (frage) => `${frage.typ || ""}:${frage.antworttyp || ""}:${frage.fordert_begruendung === true}:${frage.antwortoptionen?.ortsauswahl_version ?? 0}`;
 
     // Safari kann eine Quizseite tagelang im Hintergrund oder im Back/Forward-
     // Cache behalten. Vor dem Absenden nur IDs/Antworttypen nachladen: keine
@@ -53,7 +53,7 @@
         const { data, error } = await sb.rpc("wochen_fragen_v3", {
           p_schiedsrichter_id: zugang.schiedsrichterId,
           p_pin: zugang.pin,
-        }).select("id,typ,antworttyp,fordert_begruendung");
+        }).select("id,typ,antworttyp,fordert_begruendung,antwortoptionen");
         if (error || !Array.isArray(data)) {
           throw new Error("Die aktuelle Quizwoche konnte nicht geladen werden. Bitte prüfe deine Verbindung und versuche es erneut.");
         }

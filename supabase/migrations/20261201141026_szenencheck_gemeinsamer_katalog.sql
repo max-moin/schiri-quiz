@@ -1,7 +1,23 @@
--- Gemeinsamer Vorlagenkatalog, getrennt von Geräteentwürfen,
--- Runden, Stimmen und privatem Medienbestand.
+-- Ein Redaktionstopf für genau die beiden vorgesehenen Vereine.
+-- Entwürfe, Runden, Stimmen und private Medien bleiben getrennt.
+create table private.szenencheck_katalog_vereine (
+  verein_id uuid primary key references public.vereine(id) on delete cascade
+);
+alter table private.szenencheck_katalog_vereine enable row level security;
+revoke all on private.szenencheck_katalog_vereine from public, anon, authenticated, service_role;
+do $$
+begin
+  if (select count(*) from public.vereine where name='Löbtauer Kickers') <> 1
+     or (select count(*) from public.vereine where name='Familie & Freunde') <> 1 then
+    raise exception 'Die zwei Katalogvereine sind nicht eindeutig.';
+  end if;
+  insert into private.szenencheck_katalog_vereine(verein_id)
+    select id from public.vereine where name in ('Löbtauer Kickers','Familie & Freunde');
+end
+$$;
+
 create table private.szenencheck_vereinskatalog (
-  verein_id uuid primary key references public.vereine(id) on delete cascade,
+  einzeln boolean primary key default true check (einzeln),
   revision bigint not null check (revision > 0),
   katalog jsonb not null
 );
@@ -19,7 +35,7 @@ create function private.szenencheck_vereinskatalog(
 ) returns jsonb language plpgsql security definer set search_path='' as $$
 declare
   v_verein uuid;
-  v_name text;
+  v_name constant text := 'Löbtauer Kickers · Familie & Freunde';
   v_revision bigint;
   v_katalog jsonb;
   v_szene jsonb;
@@ -35,9 +51,8 @@ begin
   if v_verein is null or v_verein is distinct from p_verein_id then
     raise exception 'Kein Zugriff auf den Vereinskatalog.' using errcode='42501';
   end if;
-  select v.name into v_name from public.vereine v where v.id = v_verein;
-  if not found then
-    raise exception 'Kein Zugriff auf den Vereinskatalog.' using errcode='42501';
+  if not exists (select 1 from private.szenencheck_katalog_vereine z where z.verein_id=v_verein) then
+    raise exception 'Kein Zugriff auf den gemeinsamen Katalog.' using errcode='42501';
   end if;
   if p_aktion is null or p_aktion not in ('lesen', 'speichern') then
     raise exception 'Unbekannte Katalogaktion.' using errcode='22023';
@@ -86,16 +101,16 @@ begin
       v_ids := array_append(v_ids, v_id);
     end loop;
 
-    -- Ein Vergleich und eine Änderung pro Vereinszeile, keine Sperre während
+    -- Ein Vergleich und eine Änderung für den geteilten Katalog, keine Sperre während
     -- der Eingabe. Zwei Schreiber mit derselben Revision können nicht beide gewinnen.
     if p_revision = 0 then
-      insert into private.szenencheck_vereinskatalog(verein_id, revision, katalog)
-        values (v_verein, 1, p_katalog) on conflict (verein_id) do nothing
+      insert into private.szenencheck_vereinskatalog(einzeln, revision, katalog)
+        values (true, 1, p_katalog) on conflict (einzeln) do nothing
         returning revision, katalog into v_revision, v_katalog;
     else
       update private.szenencheck_vereinskatalog k
         set revision = k.revision + 1, katalog = p_katalog
-        where k.verein_id = v_verein and k.revision = p_revision
+        where k.einzeln and k.revision = p_revision
         returning k.revision, k.katalog into v_revision, v_katalog;
     end if;
     if found then
@@ -105,7 +120,7 @@ begin
   end if;
 
   select k.revision, k.katalog into v_revision, v_katalog
-    from private.szenencheck_vereinskatalog k where k.verein_id = v_verein;
+    from private.szenencheck_vereinskatalog k where k.einzeln;
   return jsonb_build_object(
     'status',v_status,'vereinID',v_verein,'vereinsname',v_name,'revision',coalesce(v_revision,0),
     'katalog',coalesce(v_katalog,'{"version":1,"vorlagen":[]}'::jsonb)

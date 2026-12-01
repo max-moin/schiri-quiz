@@ -91,8 +91,18 @@ test("eine alte MC-/Icon-Karte wird vor dem Absenden abgefangen und die aktuelle
     assert.deepEqual(f.ids(), ["neu"]);
     assert.match(f.meldungen.at(-1), /aktualisiert/);
     await f.quiz.pruefeFrageAktuell("neu");
-    assert.ok(f.aufrufe.some((a) => a.select === "id,typ,antworttyp,fordert_begruendung"), "nur kleine Statusfelder nachladen");
+    assert.ok(f.aufrufe.some((a) => a.select === "id,typ,antworttyp,fordert_begruendung,antwortoptionen"), "nur kleine Statusfelder nachladen");
   }
+});
+
+test("ein Wechsel zur Ortsauswahl ersetzt einen noch offenen alten Dialog", async () => {
+  const f = aufbau();
+  f.stand.fragen = [frage("gleiche-frage", "entscheidung")];
+  await f.quiz.ladeFragenUndAntworten();
+  const alt = f.el("fragen-liste").children[0];
+  f.stand.fragen[0].antwortoptionen = { ortsauswahl_version: 1 };
+  await assert.rejects(f.quiz.pruefeFrageAktuell("gleiche-frage"), /aktuelle(n)? Fragen/);
+  assert.notEqual(f.el("fragen-liste").children[0], alt);
 });
 
 test("unveraenderte Fragen behalten eingegebene Antworten beim Zurueckkehren", async () => {

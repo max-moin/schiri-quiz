@@ -22,7 +22,7 @@ insert into storage.objects values ('szenencheck-clips','${c}/${z}.mp4');
 `);
 const file = relative => readFileSync(new URL(relative,import.meta.url),"utf8");
 await db.exec(file("../supabase/migrations/20261107125701_szenencheck_pilot.sql"));
-await db.exec(file(process.argv[3] ?? "../supabase/migrations/20261124202109_szenencheck_runden_v2.sql"));
+await db.exec(file(process.argv[3] ?? "../supabase/migrations/20261201140709_szenencheck_runden_v2.sql"));
 await db.exec("set role anon");
 await assert.rejects(db.query("select public.szenencheck_gateway_v2('{}')"),{code:"42501"});
 await db.exec("reset role; set role service_role");

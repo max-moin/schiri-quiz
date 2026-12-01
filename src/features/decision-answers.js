@@ -22,8 +22,24 @@
     let optionen = null;
 
     async function bereiteVor() {
-      if (!optionen) optionen = await import("../website/entscheidungs-optionen.js");
+      if (!optionen) {
+        const [auswahl, orte] = await Promise.all([
+          import("../website/entscheidungs-optionen.js"),
+          import("../shared/ausfuehrungsorte.js"),
+        ]);
+        optionen = { ...auswahl, ...orte };
+      }
       return optionen;
+    }
+
+    function festerOrt(frage) {
+      return frage?.antwortoptionen?.ortsauswahl_version === 1;
+    }
+
+    function ortMoeglich(frage, fortsetzung) {
+      return festerOrt(frage)
+        ? Boolean(fortsetzung && fortsetzung !== "weiterspielen")
+        : optionen.brauchtOrt(fortsetzung);
     }
 
     // ============================================================
@@ -183,7 +199,7 @@
         }, () => {
           wahl.spielfortsetzung = eintrag.schluessel;
           if (!optionen.brauchtRichtung(eintrag.schluessel)) wahl.fortsetzung_fuer = null;
-          if (!optionen.brauchtOrt(eintrag.schluessel)) wahl.fortsetzung_ort = "";
+          if (!ortMoeglich(frage, eintrag.schluessel)) wahl.fortsetzung_ort = "";
           zeichneForm(frage, container, wahl);
         }));
       }
@@ -204,7 +220,7 @@
         form.appendChild(richtung);
       }
 
-      if (optionen.brauchtOrt(wahl.spielfortsetzung)
+      if (ortMoeglich(frage, wahl.spielfortsetzung)
           && verlangt(frage, "fordert_fortsetzung_ort")) {
         // Sechs Knopfreihen plus Textfeld haben die Frage auf dem iPhone
         // ewig lang gemacht - Max am 31.08.2026: "Das mit 'Wo wird
@@ -227,13 +243,35 @@
         leer.value = "";
         leer.textContent = "Bitte wählen …";
         auswahl.appendChild(leer);
-        for (const text of ORTE) {
+        for (const { id, label: text } of festerOrt(frage)
+          ? optionen.ortsauswahlFuerRegel(frage.regel_nummer)
+          : ORTE.map(label => ({ id: label, label }))) {
           const option = document.createElement("option");
-          option.value = text;
+          option.value = id;
           option.textContent = text;
-          option.selected = wahl.fortsetzung_ort === text;
+          option.selected = wahl.fortsetzung_ort === id;
           auswahl.appendChild(option);
         }
+        if (festerOrt(frage)) {
+          const weitere = document.createElement("optgroup");
+          weitere.label = "Weitere Orte";
+          const vorne = new Set(optionen.ortsauswahlFuerRegel(frage.regel_nummer).map(o => o.id));
+          for (const { id, label: text } of optionen.ortsauswahlFuerRegel(null)) {
+            if (vorne.has(id)) continue;
+            const option = document.createElement("option");
+            option.value = id;
+            option.textContent = text;
+            option.selected = wahl.fortsetzung_ort === id;
+            weitere.appendChild(option);
+          }
+          if (weitere.childElementCount) auswahl.appendChild(weitere);
+          auswahl.addEventListener("change", () => {
+            wahl.fortsetzung_ort = auswahl.value;
+            aktualisiereSenden(form, wahl, frage);
+          });
+          ort.appendChild(auswahl);
+          form.appendChild(ort);
+        } else {
         const anderer = document.createElement("option");
         anderer.value = "__anderer__";
         anderer.textContent = "Anderer Ort – selbst formulieren";
@@ -271,6 +309,7 @@
           aktualisiereSenden(form, wahl, frage);
         });
         form.appendChild(ort);
+        }
       }
 
       }   // Ende: fordert_fortsetzung
@@ -531,7 +570,7 @@
         fehlt.push(["richtung", "Bitte wähle, für welche Mannschaft es weitergeht."]);
       }
       if (verlangt(frage, "fordert_fortsetzung") && verlangt(frage, "fordert_fortsetzung_ort")
-          && optionen.brauchtOrt(wahl.spielfortsetzung) && !String(wahl.fortsetzung_ort || "").trim()) {
+          && ortMoeglich(frage, wahl.spielfortsetzung) && !String(wahl.fortsetzung_ort || "").trim()) {
         fehlt.push(["ort", "Bitte wähle, wo fortgesetzt wird."]);
       }
       if (verlangt(frage, "fordert_strafe")) {
@@ -613,7 +652,7 @@
         ...(frage.fordert_begruendung === true ? { begruendung: String(wahl.begruendung || '').trim() } : {}),
         spielfortsetzung: wahl.spielfortsetzung,
         fortsetzung_fuer: wahl.fortsetzung_fuer,
-        fortsetzung_ort: optionen.brauchtOrt(wahl.spielfortsetzung) ? wahl.fortsetzung_ort : "",
+        fortsetzung_ort: ortMoeglich(frage, wahl.spielfortsetzung) ? wahl.fortsetzung_ort : "",
         strafen,
         // Die erste Strafe steht zusaetzlich in den alten Einzelfeldern.
         // Bewertet wird ausschliesslich "strafen" - aber die Klartextzeile
@@ -757,7 +796,9 @@
       ).join(" oder ");
       return {
         fortsetzung,
-        ort: optionen.brauchtOrt(wert?.spielfortsetzung) ? wert?.fortsetzung_ort : "Entfällt",
+        ort: wert?.fortsetzung_ort?.startsWith("ort:v1:")
+          ? optionen.ausfuehrungsortLabel(wert.fortsetzung_ort)
+          : optionen.brauchtOrt(wert?.spielfortsetzung) ? wert?.fortsetzung_ort : "Entfällt",
       };
     }
 

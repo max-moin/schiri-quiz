@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 const code=readFileSync(new URL("../src/website/szenencheck-seite.js",import.meta.url),"utf8").replace(/^import .*;\n/,"");
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-async function browser(antworten) {
+async function browser(antworten, query = "") {
   const request=[], events={};
   const status={textContent:"",classList:{toggle(){}}};
   const root={innerHTML:"",querySelector(sel){if(sel==="[data-status]") return status;},addEventListener(name,fn){events[name]=fn;}};
@@ -14,7 +14,7 @@ async function browser(antworten) {
     SchiriAnmeldung:{erstelleAnmeldung:()=>({abonniere(fn){fn({id:"m",pin:"x"});}})},
     SchiriLoginDialog:{erstelleLoginDialog:()=>({})},
     fetch:async(_,{body})=>{request.push(JSON.parse(body));const [status,data]=antworten.shift();return {ok:status===200,status,json:async()=>data};},
-    URL,Intl,
+    URL,Intl, location: { href: "https://example.invalid/szenencheck.html" + query },
   });
   await tick();
   return {request,root,status,async click(action){ await events.click({target:{closest:()=>({dataset:{action}})}}); await tick(); }};
@@ -31,11 +31,15 @@ test("Vereinslogin öffnet ohne Pilotcode; eine Vorschau sendet nur Teststimmen"
   assert.equal(b.request[1].aktion,"v2-stimme");
   assert.equal(b.request[1].test,true);
 });
-test("Alte Pilot-Runden behalten ihren eigenen Code-Weg",async()=>{
+test("Keine Pilotcode-Sperre im normalen Modus, alter Weg nur per ausdrücklicher URL",async()=>{
   const explicit=await browser([[200,{phase:"pilot"}]]);
-  assert.match(explicit.root.innerHTML,/name="code"/);
+  assert.doesNotMatch(explicit.root.innerHTML,/name="code"/);
   const legacy=await browser([[400,{fehler:"anfrage"}]]);
-  assert.match(legacy.root.innerHTML,/name="code"/);
+  assert.doesNotMatch(legacy.root.innerHTML,/name="code"/);
+  const normal=await browser([[200,{phase:"leer"}]]);
+  assert.match(normal.root.innerHTML,/noch keine Runde/);
+  const old=await browser([],"?pilot=1");
+  assert.match(old.root.innerHTML,/name="code"/);
   const denied=await browser([[403,{fehler:"zugang"}]]);
   assert.doesNotMatch(denied.root.innerHTML,/name="code"/);
 });

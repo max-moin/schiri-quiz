@@ -7,6 +7,7 @@ const {PGlite} = await import(pathToFileURL(process.argv[2]));
 const db = new PGlite();
 const A = "00000000-0000-4000-8000-000000000001";
 const B = "00000000-0000-4000-8000-000000000002";
+const C = "00000000-0000-4000-8000-000000000003";
 const ID = "AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE";
 const vorhanden = {id:ID, titel:"Fiktive Frage", kontext:"", video:"https://www.youtube.com/watch?v=0123456789A",
   start:"0:00", ende:"0:20", antwortart:"pfiff"};
@@ -21,15 +22,15 @@ try {
     create role service_role;
     create schema private;
     create table public.vereine (id uuid primary key, name text not null);
-    insert into public.vereine values ('${A}', 'Fiktiver Verein A'), ('${B}', 'Fiktiver Verein B');
+    insert into public.vereine values ('${A}', 'Löbtauer Kickers'), ('${B}', 'Familie & Freunde'), ('${C}', 'Beta-Test');
     -- Simuliert nur den Vertrag der bestehenden Obmann-Prüfung, keine echte Kennung.
     create function public.obmann_verein(p_passwort text) returns uuid language sql
-      return case p_passwort when 'synthetisch-a' then '${A}'::uuid when 'synthetisch-b' then '${B}'::uuid else null end;
+      return case p_passwort when 'synthetisch-a' then '${A}'::uuid when 'synthetisch-b' then '${B}'::uuid when 'synthetisch-c' then '${C}'::uuid else null end;
     -- Kein USAGE für private: der öffentliche Wrapper muss trotzdem sicher delegieren.
     revoke all on schema private from public, anon, authenticated, service_role;
   `);
   const migrationen = new URL("../migrations/", import.meta.url);
-  const datei = (await readdir(migrationen)).find(n => /^\d{14}_szenencheck_vereinskatalog\.sql$/.test(n));
+  const datei = (await readdir(migrationen)).find(n => /^\d{14}_szenencheck_gemeinsamer_katalog\.sql$/.test(n));
   assert.ok(datei, "Migration fehlt");
   await db.exec(await readFile(new URL(datei, migrationen), "utf8"));
   const rpc = async (pass, verein, aktion, revision = null, stand = null) =>
@@ -44,26 +45,28 @@ try {
     await assert.rejects(db.exec("select private.szenencheck_utf16_laenge('test')"), {code:"42501"});
   });
   await pruefe("kein Teilnehmerzugang, keine leere Kennung, kein Vereinswechsel via Request", async () => {
-    for (const [pass,verein] of [["1234",A],["",A],["synthetisch-a",B],["synthetisch-b",A],["synthetisch-a",null]]) {
+    for (const [pass,verein] of [["1234",A],["",A],["synthetisch-a",B],["synthetisch-b",A],["synthetisch-c",C],["synthetisch-a",null]]) {
       await assert.rejects(lesen(pass,verein), {code:"42501"});
     }
     await assert.rejects(rpc("synthetisch-b",A,"speichern",0,katalog(vorhanden)), {code:"42501"});
   });
   await pruefe("leerer Start, keine automatische Anlage", async () => {
-    assert.deepEqual(await lesen(), {status:"ok",vereinID:A,vereinsname:"Fiktiver Verein A",revision:0,katalog:katalog()});
+    assert.deepEqual(await lesen(), {status:"ok",vereinID:A,vereinsname:"Löbtauer Kickers · Familie & Freunde",revision:0,katalog:katalog()});
   });
-  await pruefe("explizite Freigabe und Trennung der beiden Vereine", async () => {
+  await pruefe("beide Redaktionen lesen denselben Katalog; kein Zugriff für dritten Verein", async () => {
     const r = await schreiben(0,katalog(vorhanden));
     assert.equal(r.revision,1);
     assert.deepEqual(r.katalog,katalog(vorhanden));
-    assert.equal((await lesen("synthetisch-b",B)).revision,0);
+    assert.equal((await lesen("synthetisch-b",B)).revision,1);
+    assert.deepEqual((await lesen("synthetisch-b",B)).katalog,r.katalog);
+    await assert.rejects(lesen("synthetisch-c",C), {code:"42501"});
     assert.deepEqual((await lesen()).katalog,r.katalog);
   });
   await pruefe("zwei Geräte, nur erster Schreibvorgang gewinnt; Neuerstellung überschreibt nicht", async () => {
-    const basisA = await lesen(), basisB = await lesen();
+    const basisA = await lesen(), basisB = await lesen("synthetisch-b",B);
     const neu = katalog({...vorhanden,titel:"Erstes Gerät"});
     assert.equal((await schreiben(basisA.revision,neu)).revision,2);
-    const konflikt = await schreiben(basisB.revision,katalog({...vorhanden,titel:"Zweites Gerät"}));
+    const konflikt = await rpc("synthetisch-b",B,"speichern",basisB.revision,katalog({...vorhanden,titel:"Zweites Gerät"}));
     assert.equal(konflikt.status,"konflikt");
     assert.equal(konflikt.revision,2);
     assert.deepEqual(konflikt.katalog,neu);

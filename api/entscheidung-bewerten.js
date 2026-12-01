@@ -16,6 +16,7 @@ import {
   supabaseRpc,
 } from "../server/api-helpers.js";
 import { ICON_NACHFRAGE_FREIGEGEBEN, nachfrageAntwort, offeneNachfrage, begruendungsStatus } from '../server/icon-nachfrage.js';
+import { ausfuehrungsortId, pruefeAuswahlOrt } from "../src/shared/ausfuehrungsorte.js";
 
 const FORTSETZUNGEN = new Set([
   "weiterspielen", "direkter_freistoss", "indirekter_freistoss",
@@ -37,6 +38,16 @@ const OHNE_ORTSFRAGE = new Set(["weiterspielen", "strafstoss", "eckstoss", "abst
 export function brauchtOrt(spielfortsetzung) {
   return !OHNE_ORTSFRAGE.has(spielfortsetzung);
 }
+
+function ortWirdVerlangt(antwort, kontext) {
+  if (kontext.fordert_fortsetzung === false || kontext.fordert_fortsetzung_ort === false) return false;
+  return festerOrt(kontext)
+    ? antwort.spielfortsetzung !== "weiterspielen"
+    : brauchtOrt(antwort.spielfortsetzung);
+}
+
+const festerOrt = kontext => typeof kontext.fortsetzung_ort === "string"
+  && kontext.fortsetzung_ort.startsWith("ort:v1:");
 
 function antworteBeiInaktiverFrage(res, fehler) {
   if (!/Frage nicht gefunden oder aktuell nicht aktiv|Kein Kontext gefunden/.test(fehler.message || "")) return false;
@@ -62,10 +73,10 @@ function ortKategorie(wert) {
   if (!text) return null;
   // Negationen/Alternativen nicht als eindeutiges Synonym behandeln.
   if (/\b(nicht|kein|keine|keinen|sondern|oder)\b/.test(text)) return null;
-  if (/^(am |der |die |das )?ort (des )?(vergehens|fouls)$/.test(text)
+  if (/^(am |der |die |das )?ort (des )?(vergehens|fouls|foulspiels)$/.test(text)
       || /\b(tatort|vergehensort|foulort)\b/.test(text)
-      || /wo (das )?(vergehen|foul) (stattfand|stattfindet|passiert|geschah|begangen wurde)/.test(text)
-      || /(?:stelle|ort) an (der|dem) (das )?(vergehen|foul) (stattfand|stattfindet|passiert|geschah|begangen wurde)/.test(text)) return "ort_vergehen";
+      || /^(dort )?wo (das )?(vergehen|foul|foulspiel) (stattfand|stattfindet|passiert( ist)?|geschah|begangen wurde)$/.test(text)
+      || /^(an (der|dem) )?(stelle|ort) an (der|dem) (das )?(vergehen|foul|foulspiel) (stattfand|stattfindet|passiert( ist)?|geschah|begangen wurde)$/.test(text)) return "ort_vergehen";
   if (/ball.*(aufgehalten|gestoppt|angehalten)/.test(text)) return 'ball_aufgehalten';
   if (/ball.*zuletzt.*(gespielt|beruhrt)/.test(text)
       || /wo.*ball.*zuletzt/.test(text)) return "ball_zuletzt";
@@ -85,6 +96,8 @@ function ortKategorie(wert) {
 
 // true/false = ohne KI entscheidbar, null = semantische Pruefung noetig.
 export function vergleicheOrtLokal(gegeben, erwartet) {
+  const auswahl = pruefeAuswahlOrt(gegeben, erwartet);
+  if (auswahl !== null) return auswahl;
   const links = normalisiereOrt(gegeben);
   const rechts = normalisiereOrt(erwartet);
   if (!links || !rechts) return false;
@@ -189,10 +202,11 @@ export function pruefeVollstaendig(antwort, kontext) {
       && !ohneRichtung && !MANNSCHAFTEN.has(antwort.fortsetzung_fuer)) {
     return "Mannschaft der Spielfortsetzung fehlt.";
   }
-  if (verlangt("fordert_fortsetzung") && verlangt("fordert_fortsetzung_ort")
-      && brauchtOrt(antwort.spielfortsetzung)
-      && !String(antwort.fortsetzung_ort || "").trim()) {
+  if (ortWirdVerlangt(antwort, kontext) && !String(antwort.fortsetzung_ort || "").trim()) {
     return "Ort der Spielfortsetzung fehlt.";
+  }
+  if (ortWirdVerlangt(antwort, kontext) && festerOrt(kontext) && !ausfuehrungsortId(antwort.fortsetzung_ort)) {
+    return "Bitte wähle einen Ort aus der Liste.";
   }
   if (verlangt("fordert_strafe")) {
     const strafenfehler = pruefeStrafenVollstaendig(antwort, verlangt, kontext);
@@ -277,7 +291,7 @@ export function bereinigeEntscheidung(antwort) {
 
 export async function pruefeFreieEntscheidung(antwort, kontext, {nachfragen = false} = {}) {
   const brauchtBegruendung = kontext.fordert_begruendung === true;
-  const ortNoetig = kontext.fordert_fortsetzung !== false && kontext.fordert_fortsetzung_ort !== false && brauchtOrt(antwort.spielfortsetzung);
+  const ortNoetig = ortWirdVerlangt(antwort, kontext);
   const ort = { gleichwertig: true, feedback: null };
   const begruendung = { richtig: false, feedback: null };
   if (kontext.kern_richtig === false) {

@@ -6,7 +6,8 @@ const login = globalThis.SchiriLoginDialog.erstelleLoginDialog({ anmeldung, mask
 const escape = x => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const datum = x => new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Berlin" }).format(new Date(x));
 const namen = { foul: "Foul", weiterspielen: "Weiterspielen", keine: "Keine Karte", gelb: "Gelbe Karte", gelb_rot: "Gelb-Rote Karte", rot: "Rote Karte" };
-const fehler = { zugang: "Zugang nicht möglich. Prüfe deine Vereinsanmeldung oder, falls gefragt, den Pilotcode.", warte: "Zu viele Versuche. Bitte warte 15 Minuten.", geschlossen: "Die Abstimmung ist beendet oder pausiert. Lade die Runde neu.", phase: "Die Rundenphase hat gewechselt. Lade die Runde neu; deine Stimme wurde nicht übernommen.", runde: "Diese Runde ist nicht mehr verfügbar.", clip: "Das Video ist gerade nicht verfügbar.", antwort: "Bitte vervollständige deine Antwort." };
+const fehler = { zugang: "Zugang nicht möglich. Prüfe deine Vereinsanmeldung.", backend: "Die Rundenverwaltung ist gerade nicht verfügbar.", warte: "Zu viele Versuche. Bitte warte 15 Minuten.", geschlossen: "Die Abstimmung ist beendet oder pausiert. Lade die Runde neu.", phase: "Die Rundenphase hat gewechselt. Lade die Runde neu; deine Stimme wurde nicht übernommen.", runde: "Diese Runde ist nicht mehr verfügbar.", clip: "Das Video ist gerade nicht verfügbar.", antwort: "Bitte vervollständige deine Antwort." };
+const altzugang = new URL(globalThis.location?.href || "https://example.invalid/").searchParams.get("pilot") === "1";
 let person, code = "", pilot = false, stand, archivRunde, position = 0, generation = 0, busy = false;
 
 async function api(aktion, zusatz = {}) {
@@ -96,7 +97,7 @@ function render() {
       ${sc.privat ? "" : `<p><small>Ausschnitt: ${formatZeit(sc.start)}–${formatZeit(sc.ende)} · lädt Inhalte von YouTube.</small></p>`}
       ${sc.kontext ? `<p>${escape(sc.kontext)}</p>` : ""}${antwort}${nachricht}
       <nav class="sc-zeile" aria-label="Szenen wechseln"><button data-action="zurueck"${position === 0 ? " disabled" : ""}>Zurück</button><button data-action="aktuell">Aktualisieren</button><button data-action="weiter"${position >= stand.szenen.length - 1 ? " disabled" : ""}>Weiter</button></nav>
-      ${!pilot && stand.phase==="recap" ? statistik() : ""}${archiv()}${pilot ? '<p><button data-action="neueste">Zur regulären Vereinsrunde</button></p>' : '<p><button data-action="pilot">Alte Pilot-Runden öffnen</button></p>'}`;
+      ${!pilot && stand.phase==="recap" ? statistik() : ""}${archiv()}${pilot ? '<p><button data-action="neueste">Zur regulären Vereinsrunde</button></p>' : ""}`;
   }
 }
 function formatZeit(x) { return `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`; }
@@ -105,12 +106,12 @@ async function lade(runde = archivRunde, alt = pilot) {
   try { data = await api(alt ? "laden" : "v2-laden", runde ? { runde } : {}); }
   catch (e) {
     if (alt || runde || e.http !== 400 || e.grund !== "anfrage") throw e;
-    data = {phase:"pilot"}; // Legacy Edge deployment does not know the v2 action.
+    data = {phase:"leer"}; // Kein alter Pilotcode im Standardzugang.
   }
   return () => {
     if (data.id !== stand?.id) position = 0;
-    pilot = alt || data.phase === "pilot";
-    stand = data.phase === "pilot" ? null : data;
+    pilot = alt;
+    stand = data.phase === "pilot" ? { phase:"leer" } : data;
     archivRunde = runde; render();
   };
 }
@@ -185,10 +186,9 @@ root.addEventListener("click", async e => {
   if (action === "login") { await login.oeffne({ grund: "Melde dich für den vereinsinternen Szenencheck an.", gastErlaubt: false }); }
   if (action === "aktuell") ausfuehren(lade, b);
   if (action === "neueste") ausfuehren(() => lade("",false), b);
-  if (action === "pilot") { pilot=true; archiveReset(); render(); }
   if (action === "video") ausfuehren(video, b);
   if (action === "enthalten") ausfuehren(() => speichern({ enthaltung: true }), b);
   if (action === "weiter" || action === "zurueck") { position += action === "weiter" ? 1 : -1; render(); root.querySelector("h2").focus(); }
 });
 function archiveReset() { code=""; stand=null; archivRunde=undefined; position=0; }
-anmeldung.abonniere(p => { person = p; pilot=false; archiveReset(); generation++; busy=false; render(); if (p) ausfuehren(lade); });
+anmeldung.abonniere(p => { person = p; pilot=altzugang; archiveReset(); generation++; busy=false; render(); if (p && !pilot) ausfuehren(lade); });
