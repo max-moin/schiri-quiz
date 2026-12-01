@@ -32,9 +32,25 @@ export function erstelleTerminstatusEditor({wurzel, client, verein}) {
       termine = data;
       geladen = true; bestaetigen = false;
       meldung = id ? "Termin als abgesagt markiert." : termine.length ? "" : "Keine Termine vorhanden.";
-    } catch {
-      meldung = id ? "Die Absage konnte nicht bestätigt werden. Lade die Termine neu, um den aktuellen Status zu sehen." :
-        "Die Termine konnten nicht geladen werden. Prüfe deine Anmeldung und ob die Terminabsage schon eingerichtet ist.";
+    } catch (fehler) {
+      switch (fehler?.code) {
+        case "PGRST202":
+        case "42883":
+          meldung = "Die Terminabsage ist auf dem Server nicht verfügbar. Bitte melde das dem Website-Admin.";
+          break;
+        case "42501":
+        case "PGRST301":
+        case "PGRST303":
+          meldung = "Melde dich erneut im Obmann-Zugang mit zweitem Faktor an und prüfe deinen Redaktionszugriff.";
+          break;
+        case "22023":
+          bestaetigen = false;
+          meldung = "Dieser Termin kann nicht mehr abgesagt werden. Aktualisiere die Terminliste.";
+          break;
+        default:
+          meldung = id ? "Der Server hat die Absage nicht bestätigt. Aktualisiere zuerst die Terminliste und prüfe den Status." :
+            "Die Termine konnten nicht geladen werden. Prüfe deine Verbindung und lade die Liste erneut.";
+      }
     } finally { laedt = false; zeichne(geladen ? "[data-status-termin]" : "[data-status-laden]"); }
   }
   wurzel.addEventListener("change",e=>{

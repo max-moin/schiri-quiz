@@ -4,10 +4,103 @@ import { readFileSync } from "node:fs";
 import { abschnitte, normalisiereAntwort, normalisiereTerminangaben, tage, version, zeitVerschieben } from "../src/shared/stimmungsbild.js";
 import { sichereUmfrageAnfrage } from "../server/umfragen-handler.js";
 import dispatcher from "../api/website-feedback.js";
+import * as stimmungsbild from "../src/shared/stimmungsbild.js";
 
 const probe = () => ({
   konflikte:["Mittwoch"], tier:{Montag:"A",Dienstag:"A",Donnerstag:"B",Freitag:"E"},
   start:[960,1035], frequenz:5, quiz:4, verein:"na", quizAnzahl:"Genau richtig", vorstandIdee:"  Mehr Rückhalt  ",
+});
+
+async function zeitenTestBrowser({antwortAufSpeichern, zeitstandOffen = true} = {}) {
+  const code = readFileSync(new URL("../src/website/umfragen-seite.js", import.meta.url), "utf8")
+    .replace(/^import .*;$/gm, "");
+  const handlers = {}, knoten = new Map(), anfragen = [];
+  const zeiten = {konflikte:["Mittwoch"], tier:{Montag:"A",Dienstag:"B",Donnerstag:"C",Freitag:"E"},
+    start:[1020,1200], sperrzeiten:{Dienstag:[[1140,1200]]}};
+  const root = {
+    innerHTML: "",
+    addEventListener(name, fn) { handlers[name] = fn; },
+    querySelectorAll: () => [],
+    querySelector(sel) {
+      if (!knoten.has(sel)) knoten.set(sel, {focus(){}, setAttribute(){}, toggleAttribute(){}, options:[], style:{}});
+      return knoten.get(sel);
+    },
+  };
+  const browser = {
+    SchiriAnmeldung: {erstelleAnmeldung: () => ({ abonniere(fn) {
+      fn({id:"822df5eb-0755-4c9a-b59c-2f06abbe04c8",pin:"1234"});
+    } })},
+    SchiriLoginDialog: {erstelleLoginDialog: () => ({})},
+  };
+  const fetchVersuch = async (_url, request) => {
+    const body = JSON.parse(request.body);
+    anfragen.push(body);
+    if (body.aktion === "status") return {ok:true,json:async()=>({stand:"fertig"})};
+    if (body.aktion === "zeitstand") return {ok:true,json:async()=>({stand:"fertig",zeiten:zeitstandOffen ? zeiten : undefined})};
+    if (body.aktion === "zeiten_aendern") {
+      return typeof antwortAufSpeichern === "function" ? antwortAufSpeichern() : {ok:true,json:async()=>({stand:"fertig",gespeichert:true})};
+    }
+    throw new Error("Unerwartete Aktion: " + body.aktion);
+  };
+  new Function("document","location","globalThis","DATENBANK","fetch",...Object.keys(stimmungsbild),code)(
+    {querySelector:()=>root}, {hostname:"localhost",search:""}, browser, {}, fetchVersuch, ...Object.values(stimmungsbild));
+  await new Promise(resolve=>setImmediate(resolve));
+  return {
+    root, zeiten, anfragen,
+    status:()=>knoten.get("[data-status]")?.textContent,
+    klick:async aktion=>handlers.click({target:{closest:()=>({dataset:{aktion}})}}),
+    fruehestens:minuten=>handlers.change({target:{dataset:{startauswahl:"0"},value:String(minuten)}}),
+  };
+}
+
+test("gespeicherte Umfrage: Zeiten separat bearbeiten und ausschließlich Zeiten senden", async () => {
+  const b = await zeitenTestBrowser();
+  assert.match(b.root.innerHTML, /Zeiten bearbeiten/);
+  await b.klick("zeiten-bearbeiten");
+  assert.match(b.root.innerHTML, /Abschnitt 1 von 3/);
+  assert.doesNotMatch(b.root.innerHTML, /data-text=/);
+  await b.klick("weiter");
+  await b.klick("weiter");
+  b.fruehestens(1065);
+  assert.match(b.root.innerHTML, /Zeiten speichern/);
+  await b.klick("zeiten-speichern");
+  assert.deepEqual(b.anfragen.map(a=>a.aktion), ["status","zeitstand","zeiten_aendern"]);
+  const req = b.anfragen.at(-1);
+  assert.equal(Object.hasOwn(req,"antwort"), false);
+  assert.deepEqual(req.zeiten, {...b.zeiten,start:[1065,1200]});
+  assert.match(b.root.innerHTML, /anderen Antworten sind unverändert/);
+});
+
+test("Abbruch setzt lokale Zeitänderung zurück und sendet nichts", async () => {
+  const b = await zeitenTestBrowser();
+  await b.klick("zeiten-bearbeiten"); await b.klick("weiter"); await b.klick("weiter");
+  b.fruehestens(1065);
+  await b.klick("zeiten-verwerfen");
+  assert.match(b.root.innerHTML, /Zeiten bearbeiten/);
+  assert.deepEqual(b.anfragen.map(a=>a.aktion), ["status","zeitstand"]);
+  await b.klick("zeiten-bearbeiten"); await b.klick("weiter"); await b.klick("weiter");
+  await b.klick("zeiten-speichern");
+  assert.deepEqual(b.anfragen.at(-1).zeiten, b.zeiten);
+});
+
+test("Fristablauf blendet Änderung aus; Netzfehler lässt Entwurf und Wiederholung zu", async () => {
+  const geschlossen = {ok:true,json:async()=>({stand:"fertig",gespeichert:false})};
+  const vorbei = await zeitenTestBrowser({zeitstandOffen:false});
+  assert.doesNotMatch(vorbei.root.innerHTML, /Zeiten bearbeiten/);
+  let versuch = 0;
+  const b = await zeitenTestBrowser({antwortAufSpeichern:()=>{
+    if (versuch++ === 0) return {ok:false,json:async()=>({fehler:"server"})};
+    return geschlossen;
+  }});
+  await b.klick("zeiten-bearbeiten"); await b.klick("weiter"); await b.klick("weiter");
+  b.fruehestens(1065);
+  await b.klick("zeiten-speichern");
+  assert.match(b.status(), /gerade nicht erreichbar/);
+  assert.match(b.root.innerHTML, /Zeiten speichern/);
+  await b.klick("zeiten-speichern");
+  assert.deepEqual(b.anfragen.at(-1).zeiten.start, [1065,1200]);
+  assert.match(b.root.innerHTML, /bisherige Rückmeldung bleibt gespeichert/);
+  assert.doesNotMatch(b.root.innerHTML, /Zeiten bearbeiten/);
 });
 
 test("Korrektur akzeptiert und normalisiert ausschließlich die Terminangaben", () => {

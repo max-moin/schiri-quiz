@@ -11,3 +11,23 @@
 Migration für die zusätzlichen privaten Tabellen und RPC lokal prüfen, dann die Edge Function und zum Schluss Website und Obmann-App in der Freigabeumgebung testen. Der Pilot hat weiterhin seinen eigenen Code, separat gespeicherte Stimmen und eine separate Verwaltung. Testkonten einer zweiten Gruppe lassen sich nur mit deren eigenem Obmann-Zugang ausdrücklich auswählen und haben nach Vereinsstart keinen Zugriff mehr.
 
 Die lokale Prüfsuite nutzt ausschließlich synthetische Daten: `node tests/szenencheck-v2.local.mjs /absoluter/pfad/zu/pglite/dist/index.js`. Website-Tests: `node --test tests/*.test.js`.
+
+## Ein gemeinsamer Einstieg „Entscheiden“
+
+1. **Orientierung:** Ein Einstieg in der App, getrennte Ansichten „Szenen“ und
+   „Rundenplanung“. Bisherige bewertete Szenarien bleiben über einen Unterpunkt
+   erreichbar. Der vorhandene Geräteentwurf ist noch kein dauerhafter Katalog.
+2. **Katalog und Erstellung:** Titel, Kontext, Medienquelle, Antwortfelder und
+   Einordnung nach dem Muster des Katalogeditors anbieten; die gewohnte Optik des
+   Szenario-Editors übernehmen. Eine Szene unabhängig von einer Runde speichern,
+   wiederfinden und auswählen. Bewertete Altfragen nicht automatisch als
+   Vereinsabstimmung importieren.
+3. **Rundenplanung:** Szenen aus dem Katalog auswählen und in Wochen einplanen;
+   Testvorlauf, variable Szenenzahl, Reserve, Pause, Rückblick und Quellen
+   beibehalten. Eine veröffentlichte Runde erhält eine feste Kopie der Szenen und
+   wird durch Bearbeitungen im Katalog nicht verändert.
+4. **Website und Backend:** Vor dem Umschalten Daten- und Rechtepfade inventarisieren
+   und die Runden-Erweiterung samt Edge Function in der Zielumgebung prüfen.
+   Alte Links mit lesbarem Einstieg erhalten, historische Bewertungen und
+   Teststimmen niemals mit regulären Vereinsstimmen zusammenfassen. Kein
+   stilles Umschalten laufender Runden; RBC-Material bleibt offline.

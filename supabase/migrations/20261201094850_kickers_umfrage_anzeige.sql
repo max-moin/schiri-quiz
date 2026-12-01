@@ -16,3 +16,5 @@ language sql stable security invoker set search_path=''
 return private.kickers_umfrage_ist_offen();
 revoke all on function public.kickers_umfrage_ist_offen() from public, anon, authenticated, service_role;
 grant execute on function public.kickers_umfrage_ist_offen() to service_role;
+
+NOTIFY pgrst, 'reload schema';

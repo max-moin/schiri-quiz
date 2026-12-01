@@ -175,6 +175,16 @@ GEMINI_ERKLAERUNGS_MODELL
 
 Auch der Ordner `supabase/migrations/` enthält derzeit nur die neueren Änderungen und noch keine vollständige Baseline der gewachsenen Datenbank. Eine komplett reproduzierbare Neuinstallation ist deshalb eine offene technische Aufgabe. Für das bestehende Projekt gilt die Supabase-Produktionsdatenbank als aktueller Stand; neue Änderungen werden ab jetzt als Migration versioniert.
 
+**Freigabe neuer Serverfunktionen:** Erst die vorgesehenen Migrationen im Zielprojekt
+anwenden und deren Versionsstand prüfen, dann dieselben HTTP-RPCs wie die Clients
+gegen dieses Ziel testen. Ein lokaler Build zeigt nicht, ob die Funktionen wirklich
+freigeschaltet sind. Für Terminabsagen: `node tests/termin-absage.live.mjs`, mit
+`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` und dem bestehenden
+`KICKERS_OBMANN_PASSWORT` sicher als Umgebungsvariablen bereitgestellt. Der Test
+ändert keine Termine und gibt keine Zugangsdaten aus. Vor der Freigabe zusätzlich
+die erfolgreiche Schreibseite in einer Testumgebung oder einer Rollback-Transaktion
+prüfen.
+
 V130 ergänzt die standardmäßig gesperrten Website-Funktionsfreigaben für
 Spesenrechner und Regelübersicht. V131 ergänzt den Index für die Zuordnung des
 zuletzt ändernden Redakteurs. Beide Migrationen sind im Produktionsprojekt

@@ -36,8 +36,9 @@ test("Detail und Redaktion trennen Terminabsage von Teilnehmeraktionen",()=>{
   assert.match(detail,/!gestrichen \? `<button[^>]*data-kalender/);
 });
 
-test("Web-Editor speichert erst nach ausdrücklicher Bestätigung", async () => {
+test("Web-Editor speichert erst nach ausdrücklicher Bestätigung und erkennt eine fehlende Servermigration", async () => {
   const events = new Map(), calls = [];
+  let serverFehler;
   const wurzel = {
     innerHTML: "",
     addEventListener: (name, cb) => events.set(name, cb),
@@ -45,6 +46,7 @@ test("Web-Editor speichert erst nach ausdrücklicher Bestätigung", async () => 
   };
   const client = { rpc: async (name, args) => {
     calls.push([name, args]);
+    if (serverFehler) return { error: serverFehler };
     return { data: [args.p_absagen ? abgesagt : basis] };
   } };
   const click = key => events.get("click")({target: {
@@ -62,4 +64,11 @@ test("Web-Editor speichert erst nach ausdrücklicher Bestätigung", async () => 
   assert.deepEqual(calls[1], ["website_terminstatus",{p_seitenschluessel:"test",p_absagen:basis.id}]);
   assert.match(wurzel.innerHTML, /Abgesagt/);
   assert.doesNotMatch(wurzel.innerHTML, /data-status-bestaetigen/);
+  serverFehler = { code: "PGRST202", message: "private interne Diagnose" };
+  click("laden"); await tick();
+  assert.match(wurzel.innerHTML, /auf dem Server nicht verfügbar.*Website-Admin/);
+  assert.doesNotMatch(wurzel.innerHTML, /private interne Diagnose/);
+  serverFehler = { code: "42501" };
+  click("laden"); await tick();
+  assert.match(wurzel.innerHTML, /zweitem Faktor/);
 });
