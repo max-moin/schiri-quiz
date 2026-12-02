@@ -124,6 +124,7 @@
       letzterVideoGrossTrigger.focus();
     }
     letzterVideoGrossTrigger = null;
+    controller?.nachSchliessen?.();
   }
 
   function oeffneVideoGrossansicht(inhalt, ausloeser, controller) {
@@ -315,7 +316,7 @@
   // eine einfache, robuste Startkarte. Ein optionaler Info-Bereich hält
   // Zeitfenster und Situationsbeschreibung als Fallback bereit, falls die
   // Wiedergabe auf einem Gerät nicht zuverlässig funktioniert.
-  function baueVideoEinbettungModal(videoUrl, startSekunden, endSekunden, stumm, fallbackBeschreibung = "") {
+  function baueVideoEinbettungModal(videoUrl, startSekunden, endSekunden, stumm, fallbackBeschreibung = "", optionen = {}) {
     const staige = typeof extrahiereStaigeVideo === "function" ? extrahiereStaigeVideo(videoUrl) : null;
     if (staige) return baueStaigeEinbettungModal(staige, startSekunden, endSekunden, fallbackBeschreibung);
     const videoId = extrahiereYoutubeId(videoUrl);
@@ -524,6 +525,7 @@
       }
 
       const controller = {
+        nachSchliessen() { optionen.beiSchliessen?.(); },
         beimSchliessen() {
           sitzung.aktiv = false;
           raeumePlayerAuf(true);
@@ -663,6 +665,11 @@
           raeumePlayerAuf(false);
           fortsetzenSekunden = clipStart;
           aktualisiereStartkarte();
+          if (typeof optionen.beiEnde === "function") {
+            schliesseVideoGrossansicht();
+            optionen.beiEnde();
+            return;
+          }
           zeigeDialogkarte(
             "Ausschnitt beendet",
             "Du kannst den Ausschnitt erneut ansehen oder direkt zur Frage zurückkehren.",
@@ -795,6 +802,7 @@
 
   global.SchiriQuizVideoPlayer = Object.freeze({
     baueVideoEinbettungModal,
+    schliesseVideoGrossansicht,
     // Nach aussen gegeben, damit die Untertitel-Unterdrueckung ohne DOM und
     // ohne echten YouTube-Player geprueft werden kann.
     unterdrueckeUntertitel,

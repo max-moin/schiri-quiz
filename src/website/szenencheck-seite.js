@@ -1,4 +1,5 @@
 import { DATENBANK } from "../../verein.config.js";
+import { starteSzenenSpiel, szenenVideo } from "./szenencheck-spiel.js";
 
 const root = document.getElementById("szenencheck");
 const anmeldung = globalThis.SchiriAnmeldung.erstelleAnmeldung(DATENBANK);
@@ -9,6 +10,8 @@ const namen = { foul: "Foul", weiterspielen: "Weiterspielen", keine: "Keine Kart
 const fehler = { zugang: "Zugang nicht möglich. Prüfe deine Vereinsanmeldung.", backend: "Die Rundenverwaltung ist gerade nicht verfügbar.", warte: "Zu viele Versuche. Bitte warte 15 Minuten.", geschlossen: "Die Abstimmung ist beendet oder pausiert. Lade die Runde neu.", phase: "Die Rundenphase hat gewechselt. Lade die Runde neu; deine Stimme wurde nicht übernommen.", runde: "Diese Runde ist nicht mehr verfügbar.", clip: "Das Video ist gerade nicht verfügbar.", antwort: "Bitte vervollständige deine Antwort." };
 const altzugang = new URL(globalThis.location?.href || "https://example.invalid/").searchParams.get("pilot") === "1";
 let person, code = "", pilot = false, stand, archivRunde, position = 0, generation = 0, busy = false;
+let spiel = null;
+const entwuerfe = new Map();
 
 async function api(aktion, zusatz = {}) {
   const res = await fetch(`${DATENBANK.adresse}/functions/v1/szenencheck`, {
@@ -24,13 +27,6 @@ async function api(aktion, zusatz = {}) {
 function status(text, istFehler = false) {
   const el = root.querySelector("[data-status]");
   if (el) { el.textContent = text; el.classList.toggle("sc-fehler", istFehler); }
-}
-function option(name, value, label, checked, symbol = "") {
-  const icons = { foul: "✋", weiterspielen: "▶", keine: "–" };
-  return `<label class="sc-option"><input type="radio" name="${name}" value="${escape(value)}"${checked ? " checked" : ""}>${symbol ? `<span class="sc-icon" data-symbol="${symbol}" aria-hidden="true">${icons[symbol] || ""}</span>` : ""}<span>${escape(label)}</span></label>`;
-}
-function feld(name, label, values, answer, icons) {
-  return `<fieldset><legend>${label}</legend><div class="sc-auswahl">${values.map(value => option(name, value, icons ? namen[value] : value, answer[name] === value, icons ? value : "")).join("")}</div></fieldset>`;
 }
 function antwortText(a) {
   if (!a) return "Keine Antwort abgegeben";
@@ -72,26 +68,24 @@ function render() {
       pausiert:()=>"Diese Runde pausiert. Bis zur Fortsetzung sind Clips und Abstimmung nicht verfügbar.",
       geschlossen:()=>stand.aufloesung ? `Die Abstimmung ist beendet. Rückblick ab ${datum(stand.aufloesung)} Uhr.` : "Die Abstimmung ist beendet. Der Rückblick folgt nach Freigabe." };
     root.innerHTML = `<p class="sc-meta">Szenencheck</p><h1>Entscheiden</h1><p>${info[stand.phase]?.() || "Es wurde noch keine Runde angesetzt."}</p><button data-action="neueste">Aktualisieren</button>${archiv()}${nachricht}`;
-  } else {
-    const a = stand.stimmen[sc.id] || {};
+  } else if (offen) {
     const beantwortet = Object.keys(stand.stimmen).length;
-    let antwort = "";
-    if (offen) {
-      if (["pfiff", "detail"].includes(sc.art)) antwort += feld("pfiff", "Dein Pfiff", ["foul", "weiterspielen"], a, true);
-      if (["karte", "detail"].includes(sc.art)) antwort += feld("karte", "Persönliche Strafe", ["keine", "gelb", "gelb_rot", "rot"], a, true);
-      if (sc.art === "multipleChoice") antwort += feld("wahl", "Deine Entscheidung", sc.optionen, a, false);
-      if (sc.art === "freitext") antwort += `<label for="sc-text">Deine Einschätzung</label><textarea id="sc-text" name="text" rows="4" maxlength="1200">${escape(a.text)}</textarea>`;
-      antwort = `<form id="sc-stimme">${antwort}<div class="sc-zeile"><button class="sc-primaer">${stand.stimmen[sc.id] ? "Antwort ändern" : "Antwort speichern"}</button><button type="button" data-action="enthalten">Nicht beurteilbar</button></div></form>
-        ${a.enthaltung ? "<p>Gespeichert: Nicht beurteilbar.</p>" : ""}`;
-    } else {
-      const zahlen = stand.recap[sc.id] || [];
-      const quelle = quellenlink(sc.quelle);
-      antwort = `<section class="sc-recap"><h3>Gruppenvergleich</h3><p>Deine Antwort: ${escape(antwortText(stand.stimmen[sc.id]))}</p>
+    root.innerHTML = `<p class="sc-meta">${test ? "Testvorschau" : "Abstimmung offen"}</p><h1>${escape(stand.titel)}</h1>
+      <p>${stand.szenen.length} ${stand.szenen.length === 1 ? "Szene" : "Szenen"} · ${beantwortet} beantwortet · bis ${datum(stand.schluss)} Uhr änderbar.</p>
+      <p>Video im Querformat ansehen. Danach entscheidest du per Antippen oder Wischen. Pause und Wiederholen bleiben jederzeit erreichbar.</p>
+      <ul class="sc-einstieg-hilfe"><li>Pfiff: links weiterspielen, rechts Foul.</li><li>Karten: links keine, oben Gelb, rechts Gelb-Rot, unten Rot.</li><li>Auswahlfragen antippen; Freitext in einer eigenen Schreibansicht beantworten.</li></ul>
+      <p>${test ? "Deine Teststimme zählt nicht zur Vereinsabstimmung." : "Ohne Punkte. Den Gruppenvergleich gibt es erst im Rückblick."}</p>
+      <button class="sc-primaer" data-action="starten">${beantwortet || entwuerfe.size ? "Runde fortsetzen" : "Runde starten"}</button>
+      <button data-action="aktuell">Aktualisieren</button>${nachricht}${archiv()}`;
+  } else {
+    const beantwortet = Object.keys(stand.stimmen).length;
+    const zahlen = stand.recap[sc.id] || [];
+    const quelle = quellenlink(sc.quelle);
+    const antwort = `<section class="sc-recap"><h3>Gruppenvergleich</h3><p>Deine Antwort: ${escape(antwortText(stand.stimmen[sc.id]))}</p>
         ${zahlen.length ? `<ul>${zahlen.map(row => `<li>${escape(antwortText(row.antwort))}: <strong>${Number(row.anzahl)}</strong></li>`).join("")}</ul>` : "<p>Keine Stimmen abgegeben.</p>"}
         ${sc.feld ? `<p><strong>Entscheidung auf dem Feld / Einordnung:</strong> ${escape(sc.feld)}</p>` : ""}${quelle ? `<p><a href="${escape(quelle)}" target="_blank" rel="noopener noreferrer">Quelle zur Einordnung ↗</a></p>` : ""}<p>Die Abstimmung zeigt Einschätzungen, keine Musterlösung.</p></section>`;
-    }
-    root.innerHTML = `<p class="sc-meta">${test ? "Testvorschau" : offen ? "Abstimmung offen" : "Rückblick"} · ${beantwortet} von ${stand.szenen.length} beantwortet</p><h1>${escape(stand.titel)}</h1>
-      <p>${test ? "Deine Teststimme zählt nicht zur Vereinsabstimmung. Nach dem Start kannst du regulär abstimmen." : offen ? `Bis ${datum(stand.schluss)} Uhr änderbar. Freitexte bleiben für andere verborgen.` : "Abstimmung beendet · Stimmen ohne Namen"}</p>
+    root.innerHTML = `<p class="sc-meta">Rückblick · ${beantwortet} von ${stand.szenen.length} beantwortet</p><h1>${escape(stand.titel)}</h1>
+      <p>Abstimmung beendet · Stimmen ohne Namen</p>
       <p class="sc-meta">Szene ${position + 1} / ${stand.szenen.length}</p><h2 tabindex="-1">${escape(sc.titel)}</h2>
       <div class="sc-video" data-video><button data-action="video">${sc.privat ? "Clip laden" : "YouTube-Clip laden"}</button></div>
       ${sc.privat ? "" : `<p><small>Ausschnitt: ${formatZeit(sc.start)}–${formatZeit(sc.ende)} · lädt Inhalte von YouTube.</small></p>`}
@@ -109,22 +103,29 @@ async function lade(runde = archivRunde, alt = pilot) {
     data = {phase:"leer"}; // Kein alter Pilotcode im Standardzugang.
   }
   return () => {
-    if (data.id !== stand?.id) position = 0;
+    if (data.id !== stand?.id || data.phase !== stand?.phase) { position = 0; entwuerfe.clear(); }
     pilot = alt;
     stand = data.phase === "pilot" ? { phase:"leer" } : data;
     archivRunde = runde; render();
   };
 }
-async function speichern(a) {
-  const aktuelleSzene = szene();
-  await api(pilot ? "stimme" : "v2-stimme", { runde: stand.id, szene: aktuelleSzene.id, antwort: a, ...(pilot ? {} : {test:stand.phase === "test"}) });
-  return () => {
-    stand.stimmen[aktuelleSzene.id] = a;
-    const player = root.querySelector("[data-video]")?.firstElementChild;
-    render();
-    if (player?.matches("video, iframe")) root.querySelector("[data-video]").replaceChildren(player);
-    status("Antwort gespeichert.");
-  };
+function starteSpiel() {
+  const g = generation, runde = stand, istPilot = pilot;
+  spiel = starteSzenenSpiel({
+    stand: runde, entwuerfe,
+    speichern: async (sc, antwort) => {
+      await api(istPilot ? "stimme" : "v2-stimme", { runde: runde.id, szene: sc.id, antwort,
+        ...(istPilot ? {} : { test: runde.phase === "test" }) });
+    },
+    clipLaden: async sc => {
+      const data = await api(istPilot ? "video" : "v2-video", { runde: runde.id, szene: sc.id });
+      const url = new URL(data.url);
+      if (url.origin !== new URL(DATENBANK.adresse).origin || !url.pathname.startsWith("/storage/v1/object/sign/szenencheck-clips/")) throw new Error(fehler.clip);
+      return url.href;
+    },
+    aktualisieren: () => { if (g === generation) ausfuehren(lade); },
+    beimSchliessen: () => { spiel = null; if (g === generation) render(); },
+  });
 }
 async function video() {
   const sc = szene();
@@ -144,11 +145,11 @@ async function video() {
     };
   }
   return () => {
-    const f = document.createElement("iframe");
-    const url = new URL(`https://www.youtube-nocookie.com/embed/${sc.youtube}`);
-    url.search = new URLSearchParams({ start: sc.start, end: sc.ende, playsinline: "1", rel: "0" });
-    f.src = url.href; f.title = "Video zur Szene"; f.allowFullscreen = true;
-    root.querySelector("[data-video]").replaceChildren(f);
+    const player = szenenVideo(sc);
+    if (player) {
+      root.querySelector("[data-video]").replaceChildren(player);
+      player.querySelector(".video-platzhalter")?.click();
+    } else status("Der Videoplayer ist gerade nicht verfügbar.", true);
   };
 }
 async function ausfuehren(task, button) {
@@ -172,12 +173,7 @@ root.addEventListener("submit", e => {
   const f = new FormData(e.target);
   if (e.target.id === "sc-code") { code = String(f.get("code")); ausfuehren(lade, e.submitter); }
   if (e.target.id === "sc-archiv") ausfuehren(() => lade(String(f.get("runde"))), e.submitter);
-  if (e.target.id === "sc-stimme") {
-    const a = Object.fromEntries([...f.entries()].map(([k, v]) => [k, v.trim()]));
-    const keys = { pfiff: ["pfiff"], karte: ["karte"], detail: ["pfiff", "karte"], multipleChoice: ["wahl"], freitext: ["text"] };
-    if (!keys[szene().art].every(k => a[k])) { status(fehler.antwort, true); return; }
-    ausfuehren(() => speichern(a), e.submitter);
-  }
+
 });
 root.addEventListener("click", async e => {
   const b = e.target.closest("[data-action]");
@@ -187,8 +183,8 @@ root.addEventListener("click", async e => {
   if (action === "aktuell") ausfuehren(lade, b);
   if (action === "neueste") ausfuehren(() => lade("",false), b);
   if (action === "video") ausfuehren(video, b);
-  if (action === "enthalten") ausfuehren(() => speichern({ enthaltung: true }), b);
+  if (action === "starten") starteSpiel();
   if (action === "weiter" || action === "zurueck") { position += action === "weiter" ? 1 : -1; render(); root.querySelector("h2").focus(); }
 });
 function archiveReset() { code=""; stand=null; archivRunde=undefined; position=0; }
-anmeldung.abonniere(p => { person = p; pilot=altzugang; archiveReset(); generation++; busy=false; render(); if (p && !pilot) ausfuehren(lade); });
+anmeldung.abonniere(p => { generation++; spiel?.schliessen(); entwuerfe.clear(); person = p; pilot=altzugang; archiveReset(); generation++; busy=false; render(); if (p && !pilot) ausfuehren(lade); });

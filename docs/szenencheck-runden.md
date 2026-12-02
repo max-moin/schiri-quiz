@@ -12,6 +12,39 @@ Migration für die zusätzlichen privaten Tabellen und RPC lokal prüfen, dann d
 
 Die lokale Prüfsuite nutzt ausschließlich synthetische Daten: `node tests/szenencheck-v2.local.mjs /absoluter/pfad/zu/pglite/dist/index.js`. Website-Tests: `node --test tests/*.test.js`.
 
+## Spieleransicht im Querformat
+
+Die offene Runde startet über „Runde starten“ in einer bildschirmfüllenden Ansicht.
+Auf schmalen Touchgeräten bittet ein eigener Bildschirm um Querformat. Als
+bedienbare Rückfallebene bleibt „Im Hochformat fortfahren“ verfügbar. Echtes
+Browser-Vollbild wird beim Start angefragt; falls das Gerät es nicht unterstützt,
+füllt die Ansicht das verfügbare Browserfenster. Eine Rotation wird nicht erzwungen.
+
+- YouTube nutzt denselben Großbild-Player wie Wochenquiz und Duell, einschließlich
+  eigener Pause-/Wiederholungstasten und automatischem Ausschnittende. Nur der
+  Szenencheck wechselt am Clipende direkt zur Entscheidung; die bisherigen
+  Quiz-/Duell-Endkarten bleiben unverändert. Private Clips behalten kurzlebige
+  signierte URLs und erhalten eigene HTML5-Steuertasten.
+- Pfiff: links Weiterspielen, rechts Foul. Karten: links keine, oben Gelb,
+  rechts Gelb-Rot, unten Rot. Jede Antwort ist direkt antippbar; Wischen startet
+  ausschließlich auf der mittleren Fläche. Diagonale, zu kurze oder abgebrochene
+  Gesten wählen nichts. Die Pfeiltasten sind eine zusätzliche Alternative.
+- Bei „detail“ folgen Pfiff und Karte getrennt aufeinander. Multiple Choice zeigt
+  große Tippflächen für genau eine der angebotenen Optionen. Freitext hat eine
+  eigene Schreibansicht mit bis zu 1200 Zeichen und ohne Drehsperre beim Tippen.
+- Die Auswahl wird vor dem Speichern zusammengefasst. Erst „Speichern & weiter“
+  sendet eine vollständige Antwort im bisherigen Gateway-Format. „Nicht
+  beurteilbar“ wird ebenfalls erst nach Bestätigung gespeichert.
+- Entwürfe bleiben im Arbeitsspeicher, auch nach Wiederholung oder Schließen der
+  Spielansicht. Sie sind nach Neuladen der Seite weg. Konto-, Runden- und
+  Testphasenwechsel verwerfen alte Entwürfe. Netzwerkfehler erhalten die Auswahl;
+  bei abgelaufenen oder gewechselten Phasen ist ein erneuter Rundenabruf nötig.
+- Die Übersicht zeigt gespeicherte Antworten und erlaubt Korrekturen. Keine
+  Sofortbewertung, keine Quizpunkte und kein Gruppenvergleich vor dem Rückblick.
+
+Diese Änderung benötigt keine Datenbankmigration und ändert weder Runden noch
+gespeicherte Stimmen beim bloßen Öffnen der Seite.
+
 ## Ein gemeinsamer Einstieg „Entscheiden“
 
 1. **Orientierung:** Ein Einstieg in der App, getrennte Ansichten „Szenen“ und
