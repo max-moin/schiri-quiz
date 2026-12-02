@@ -53,12 +53,12 @@ body.sc-spiel-offen{overflow:hidden}
 .sc-spiel-kopf>span{text-align:center}
 .sc-fortschritt{height:3px;background:#30393e;border-radius:2px;overflow:hidden}
 .sc-fortschritt>span{display:block;height:100%;background:var(--sc-akzent)}
-.sc-spiel-mitte{min-height:0;display:flex;flex-direction:column;gap:6px;padding:8px 0 0}
+.sc-spiel-mitte{min-height:0;display:flex;flex-direction:column;gap:6px;padding:8px 0 0;overflow:auto;overscroll-behavior:contain}
 .sc-fragetitel{flex:none;text-align:center}
 .sc-spiel-meta{color:#acbdc8;font-size:.875rem;margin:0 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sc-fragetitel h1{font-size:clamp(1.15rem,4vh,1.8rem);line-height:1.2;margin:0;font-weight:750}
 .sc-kontext{font-size:.9rem;color:#d0dbe1;margin:0;text-align:center;max-height:3em;overflow:auto;flex:none}
-.sc-kompass{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,.34fr) minmax(0,1fr);grid-template-rows:repeat(3,minmax(48px,1fr));gap:6px;max-width:1100px;width:100%;margin-inline:auto}
+.sc-kompass{min-height:156px;flex:1 0 156px;display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,.34fr) minmax(0,1fr);grid-template-rows:repeat(3,minmax(48px,1fr));gap:6px;max-width:1100px;width:100%;margin-inline:auto}
 .sc-spiel .sc-antwort{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,24px);min-width:0;min-height:48px;position:relative;font-size:clamp(1rem,2.4vw,1.5rem);font-weight:700;overflow-wrap:anywhere;box-shadow:inset 0 0 0 2px transparent;transition:background .12s,box-shadow .12s}
 .sc-antwort small{font-size:.875rem;font-weight:400;color:#b5c5ce}
 .sc-kompass .sc-antwort small{position:absolute;bottom:5px;right:10px;font-size:.875rem}
@@ -73,7 +73,7 @@ body.sc-spiel-offen{overflow:hidden}
 .sc-spiel .sc-wischmitte{grid-area:2/2/3/3;align-self:stretch;justify-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#303b42;border-radius:50%;font-size:.875rem;color:#dce7ed;touch-action:none;user-select:none;-webkit-user-select:none;transform:translate(var(--zug-x,0),var(--zug-y,0))}
 .sc-spiel .sc-wischmitte{width:clamp(52px,14vh,100px);height:clamp(52px,14vh,100px);align-self:center;justify-self:center}
 .sc-wischmitte>span:first-child{font-size:1.8rem;line-height:1}
-.sc-kompass-pfiff{grid-template-rows:minmax(80px,1fr);padding-block:10px}
+.sc-kompass-pfiff{grid-template-rows:minmax(80px,1fr);padding-block:10px;min-height:100px;flex-basis:100px}
 .sc-kompass-pfiff .sc-richtung-links{grid-area:1/1/2/2}
 .sc-kompass-pfiff .sc-richtung-rechts{grid-area:1/3/2/4}
 .sc-kompass-pfiff .sc-wischmitte{grid-area:1/2/2/3;align-self:center;aspect-ratio:1}
@@ -128,8 +128,8 @@ body.sc-spiel-offen{overflow:hidden}
 @media (orientation:landscape) and (max-height:560px){
   .sc-spiel{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom))}
   .sc-spiel-mitte{padding-top:4px;gap:3px}
-  .sc-kompass{grid-template-rows:repeat(3,minmax(44px,1fr));gap:4px}
-  .sc-kompass-pfiff{grid-template-rows:minmax(60px,1fr);padding-block:4px}
+  .sc-kompass{grid-template-rows:repeat(3,minmax(44px,1fr));gap:4px;min-height:152px;flex-basis:152px}
+  .sc-kompass-pfiff{grid-template-rows:minmax(60px,1fr);padding-block:4px;min-height:80px;flex-basis:80px}
   .sc-kompass .sc-antwort{padding:5px 8px;gap:10px}
   .sc-kompass .sc-antwort small{display:none}
   .sc-spiel .sc-wischmitte{padding:6px}
@@ -160,3 +160,30 @@ body.sc-spiel-offen{overflow:hidden}
   .sc-spiel.sc-textmodus .sc-schreiben{flex:1 0 130px}
 }
 @media (prefers-reduced-motion:reduce){.sc-spiel *{transition:none!important}}
+
+/* Die verfügbare Höhe zählt, nicht die Bildschirmgröße: Safari blendet im
+   Querformat bis zu zwei Browserleisten ein. Container Queries reagieren
+   auch dann korrekt, wenn nur der Visual Viewport kleiner wird. */
+.sc-spiel{container:sc-spiel / size;top:var(--sc-oben,0px);bottom:auto;overflow:hidden}
+body.sc-spiel-offen .video-gross-overlay{top:var(--sc-oben,0px);bottom:auto;height:var(--sc-hoehe,100dvh)}
+body.sc-spiel-offen .video-gross-inhalt,
+body.sc-spiel-offen .video-gross-spieler-halter{max-height:var(--sc-hoehe,100dvh)}
+@container sc-spiel (max-height:340px){
+  .sc-fragetitel .sc-spiel-meta,.sc-gestenhilfe{display:none}
+  .sc-fragetitel h1{font-size:1.15rem;line-height:1.2}
+  .sc-spiel-mitte{gap:4px;padding-top:4px}
+  .sc-kompass{flex-basis:140px;min-height:140px;grid-template-rows:repeat(3,minmax(44px,1fr));gap:4px}
+  .sc-kompass-pfiff{flex-basis:80px;min-height:80px;grid-template-rows:minmax(72px,1fr);padding-block:4px}
+  .sc-kompass .sc-antwort{min-height:44px;padding:4px 8px;gap:10px;font-size:1rem}
+  .sc-kompass .sc-antwort small{display:none}
+  .sc-kompass .sc-wischmitte{height:44px;width:60px;padding:0;gap:0;border-radius:22px}
+  .sc-wischmitte>span:first-child{font-size:1rem}
+  .sc-kompass .sc-zeichen{width:26px;height:26px;font-size:24px}
+  .sc-kompass :is(.sc-zeichen-gelb,.sc-zeichen-rot,.sc-zeichen-gelb_rot){width:20px;height:30px}
+  .sc-spiel-status:not(.sc-status-fehler){position:absolute;width:1px;height:1px;min-height:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .sc-status-fehler{flex-shrink:0;max-height:none;text-align:left}
+  .sc-werkzeuge{flex-wrap:nowrap}
+  .sc-werkzeuge button{white-space:nowrap;padding-inline:8px}
+  .sc-spiel-fuss{min-height:48px}
+  .sc-schreiben{flex-shrink:0;min-height:120px}
+}

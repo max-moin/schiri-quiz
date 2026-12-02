@@ -31,9 +31,13 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
   let videoOffen = false, eigenesVideo = null, meldung = "", reloadNoetig = false, hochformatErlaubt = false;
   let vollbildAngefordert = false, gesture = null;
   const viewport = window.visualViewport;
-  const tastaturHoehe = () => {
-    if (schritt === "text" && viewport) shell.style.setProperty("--sc-hoehe", `${viewport.height}px`);
-    else shell.style.removeProperty("--sc-hoehe");
+  const viewportAnpassen = () => {
+    // Safari kann mit sichtbarer Adress-/Tableiste wesentlich kürzer sein als
+    // das Display. Auch Entscheidungen und Video müssen in dieses Fenster passen.
+    if (viewport) {
+      document.body.style.setProperty("--sc-hoehe", `${viewport.height}px`);
+      document.body.style.setProperty("--sc-oben", `${viewport.offsetTop}px`);
+    }
   };
   const szene = () => stand.szenen[position];
   const entwurf = () => {
@@ -70,7 +74,10 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     stoppeVideo();
     portrait.removeEventListener("change", drehen);
     document.removeEventListener("keydown", tastatur);
-    viewport?.removeEventListener("resize", tastaturHoehe);
+    viewport?.removeEventListener("resize", viewportAnpassen);
+    viewport?.removeEventListener("scroll", viewportAnpassen);
+    document.body.style.removeProperty("--sc-hoehe");
+    document.body.style.removeProperty("--sc-oben");
     shell.remove();
     hintergrund.forEach(([e, vorher]) => { e.inert = vorher; });
     document.body.classList.remove("sc-spiel-offen");
@@ -126,7 +133,7 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
   }
   function render() {
     if (!aktiv) return;
-    tastaturHoehe();
+    viewportAnpassen();
     shell.classList.toggle("sc-textmodus", schritt === "text");
     gesture = null;
     if (schritt === "fertig") {
@@ -149,7 +156,7 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
       <div class="sc-fortschritt" role="progressbar" aria-label="Gespeicherte Szenen" aria-valuemin="0" aria-valuemax="${stand.szenen.length}" aria-valuenow="${Object.keys(stand.stimmen).length}"><span style="width:${100 * Object.keys(stand.stimmen).length / stand.szenen.length}%"></span></div>
       <div class="sc-spiel-mitte"><div class="sc-fragetitel"><p class="sc-spiel-meta">${esc(szene().titel)}</p><h1 tabindex="-1">${titel[schritt]}</h1></div>
       ${schritt === "video" && szene().kontext ? `<p class="sc-kontext">${esc(szene().kontext)}</p>` : ""}${entscheidung()}
-      <p class="sc-spiel-status" data-spiel-status role="status">${esc(meldung || (ausgewaehlt && schritt !== "text" ? `Gewählt: ${schritt === "wahl" ? ausgewaehlt : BESCHRIFTUNGEN[ausgewaehlt]}` : ""))}</p></div>
+      <p class="sc-spiel-status${meldung ? " sc-status-fehler" : ""}" data-spiel-status role="status">${esc(meldung || (ausgewaehlt && schritt !== "text" ? `Gewählt: ${schritt === "wahl" ? ausgewaehlt : BESCHRIFTUNGEN[ausgewaehlt]}` : ""))}</p></div>
       <footer class="sc-spiel-fuss"><div class="sc-werkzeuge">${schritt !== "video" ? '<button data-aktion="video">Video erneut ansehen</button>' : '<button data-aktion="antworten">Zur Entscheidung</button>'}
       ${nummer > 0 || schritt === "pruefen" ? '<button data-aktion="zurueck">Zurück</button>' : ""}
       <button data-aktion="enthalten" ${busy ? "disabled" : ""}>Nicht beurteilbar</button></div>
@@ -318,7 +325,8 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
   });
   portrait.addEventListener("change", drehen);
   document.addEventListener("keydown", tastatur);
-  viewport?.addEventListener("resize", tastaturHoehe);
+  viewport?.addEventListener("resize", viewportAnpassen);
+  viewport?.addEventListener("scroll", viewportAnpassen);
   render(); vollbild();
   if (!mussDrehen()) starteVideo();
   return { schliessen };

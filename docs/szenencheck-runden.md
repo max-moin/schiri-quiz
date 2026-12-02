@@ -19,6 +19,10 @@ Auf schmalen Touchgeräten bittet ein eigener Bildschirm um Querformat. Als
 bedienbare Rückfallebene bleibt „Im Hochformat fortfahren“ verfügbar. Echtes
 Browser-Vollbild wird beim Start angefragt; falls das Gerät es nicht unterstützt,
 füllt die Ansicht das verfügbare Browserfenster. Eine Rotation wird nicht erzwungen.
+Die tatsächliche sichtbare Höhe wird über den Visual Viewport für alle Schritte
+berücksichtigt. Bei eingeblendeten Safari-Leisten entfällt redundante Metainformation;
+die Karten behalten mindestens 44 Pixel hohe Tippflächen. Bei extrem wenig Höhe
+scrollt nur der Mittelbereich, ohne die untere Leiste zu überdecken.
 
 - YouTube nutzt denselben Großbild-Player wie Wochenquiz und Duell, einschließlich
   eigener Pause-/Wiederholungstasten und automatischem Ausschnittende. Nur der
