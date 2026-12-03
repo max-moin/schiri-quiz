@@ -1,8 +1,11 @@
-import { SCHRITTE, BESCHRIFTUNGEN, RICHTUNGEN, wischWahl, schrittGueltig, fertigeAntwort, antwortBeschriftung } from "./szenencheck-ablauf.js";
+import { SCHRITTE, BESCHRIFTUNGEN, RICHTUNGEN, schrittGueltig, fertigeAntwort, antwortBeschriftung } from "./szenencheck-ablauf.js";
 import { erstelleVollbildSteuerung } from "./szenencheck-vollbild.js";
+import { verdrahteAntwortWischen } from "./szenencheck-wischen.js";
 
 const esc = x => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const titel = { pfiff: "Foul oder weiterspielen?", karte: "Welche persönliche Strafe?", wahl: "Deine Entscheidung", text: "Deine Einschätzung", pruefen: "Deine Entscheidung prüfen", video: "Szene ansehen" };
+const titel = { pfiff: "Foul oder weiterspielen?", karte: "Welche persönliche Strafe?", wahl: "Deine Entscheidung", text: "Deine Einschätzung", pruefen: "Deine Entscheidung", video: "Szene ansehen" };
+const wiederholenIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6v5h-5M20 11a8 8 0 1 0-1 7"/></svg>';
+const zurueckIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>';
 const symbol = wert => `<span class="sc-zeichen sc-zeichen-${wert}" aria-hidden="true">${({ weiterspielen: "▶", foul: "✋", keine: "−" })[wert] || ""}</span>`;
 
 // Die Startkarte und die gesamte YouTube-Bedienung stammen aus dem Wochenquiz.
@@ -30,10 +33,11 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
   if (position < 0) position = 0;
   let schritt = "video", nachVideo = null, aktiv = true, busy = false, mediaGeneration = 0;
   let videoOffen = false, eigenesVideo = null, meldung = "", reloadNoetig = false, hochformatErlaubt = false;
-  let gesture = null;
+  let entferneGesten = null, wischAnimation = null, wischKlickBlockBis = 0, wischRahmen = null;
   const videoVollbild = document.getElementById("sc-video-vollbild");
   const vollbildSteuerung = erstelleVollbildSteuerung({ beiAenderung: aktualisiereVollbild });
-  const videoVollbildKlick = () => vollbildSteuerung.wechseln();
+  let vollbildExplizit = false;
+  const videoVollbildKlick = () => { vollbildExplizit = true; vollbildSteuerung.wechseln(); };
   videoVollbild?.addEventListener("click", videoVollbildKlick);
   const viewport = window.visualViewport;
   const viewportAnpassen = () => {
@@ -42,6 +46,8 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     if (viewport) {
       document.body.style.setProperty("--sc-hoehe", `${viewport.height}px`);
       document.body.style.setProperty("--sc-oben", `${viewport.offsetTop}px`);
+      if (wischRahmen !== null) window.cancelAnimationFrame(wischRahmen);
+      wischRahmen = window.requestAnimationFrame(() => { wischRahmen = null; if (aktiv) wischScrollModus(); });
     }
   };
   const szene = () => stand.szenen[position];
@@ -76,6 +82,9 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
   function schliessen() {
     if (!aktiv) return;
     aktiv = false;
+    entferneGesten?.();
+    wischAnimation?.cancel();
+    if (wischRahmen !== null) window.cancelAnimationFrame(wischRahmen);
     stoppeVideo();
     portrait.removeEventListener("change", drehen);
     document.removeEventListener("keydown", tastatur);
@@ -107,8 +116,8 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     }
     const status = shell.querySelector("[data-vollbild-status]");
     if (status) {
-      status.hidden = !zustand.fehlgeschlagen;
-      status.textContent = zustand.fehlgeschlagen ? "Der Browser lässt Vollbild hier nicht zu. Die Runde bleibt bedienbar." : "";
+      status.hidden = !zustand.fehlgeschlagen || !vollbildExplizit;
+      status.textContent = zustand.fehlgeschlagen && vollbildExplizit ? "Vollbild hier nicht verfügbar." : "";
     }
   }
   function bildschirmAktionen() {
@@ -124,7 +133,7 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     if (!aktiv || videoOffen) return;
     if (e.key === "Escape" && !busy) { e.preventDefault(); schliessen(); }
     if (e.key === "Tab") {
-      const ziele = [...shell.querySelectorAll('button:not(:disabled), textarea, a[href], [tabindex="0"]')].filter(el => el.getClientRects().length);
+      const ziele = [...shell.querySelectorAll('button:not(:disabled), summary, textarea, a[href], [tabindex="0"]')].filter(el => el.getClientRects().length);
       const erstes = ziele[0], letztes = ziele.at(-1);
       if (e.shiftKey && (document.activeElement === erstes || !shell.contains(document.activeElement))) { e.preventDefault(); letztes?.focus(); }
       else if (!e.shiftKey && (document.activeElement === letztes || !shell.contains(document.activeElement))) { e.preventDefault(); erstes?.focus(); }
@@ -133,23 +142,23 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
 
   function knopf(wert, richtung) {
     return `<button type="button" class="sc-antwort sc-richtung-${richtung}" data-wert="${wert}" aria-pressed="${entwurf()[schritt] === wert}">
-      ${symbol(wert)}<span>${BESCHRIFTUNGEN[wert]}</span><small>${({ links: "Links wischen", rechts: "Rechts wischen", oben: "Nach oben", unten: "Nach unten" })[richtung]}</small></button>`;
+      ${symbol(wert)}<span>${BESCHRIFTUNGEN[wert]}</span></button>`;
   }
   function entscheidung() {
     if (RICHTUNGEN[schritt]) {
-      return `<div class="sc-kompass sc-kompass-${schritt}" aria-label="${titel[schritt]}">
-        ${Object.entries(RICHTUNGEN[schritt]).map(([r, w]) => knopf(w, r)).join("")}
-        <button type="button" class="sc-wischmitte" data-wisch aria-label="Aus der Mitte in Richtung einer Antwort ziehen. Alternativ eine Antwort antippen oder die Pfeiltasten verwenden."><span aria-hidden="true">✥</span><span>Wischen</span></button>
-      </div><p class="sc-gestenhilfe">Antwort antippen oder aus der Mitte wischen.</p>`;
+      const richtungen = Object.entries(RICHTUNGEN[schritt]).map(([r, w]) => `${r}: ${BESCHRIFTUNGEN[w]}`).join(". ");
+      return `<div class="sc-wischbereich" data-wischflaeche tabindex="0" role="group" aria-label="${titel[schritt]} Wischen oder antippen. ${richtungen}. Alternativ die Pfeiltasten verwenden.">
+        <div class="sc-kompass sc-kompass-${schritt}" data-wischkarte>${Object.entries(RICHTUNGEN[schritt]).map(([r, w]) => knopf(w, r)).join("")}</div>
+      </div>`;
     }
-    if (schritt === "wahl") return `<div class="sc-mehrfach">${(szene().optionen || []).map((o, i) => `<button type="button" class="sc-antwort" data-option="${i}" aria-pressed="${entwurf().wahl === o}"><span>${esc(o)}</span></button>`).join("")}</div><p class="sc-gestenhilfe">Eine Antwort auswählen.</p>`;
-    if (schritt === "text") return `<div class="sc-schreiben"><label for="sc-spiel-text">Wie beurteilst du die Szene?</label>
+    if (schritt === "wahl") return `<div class="sc-mehrfach">${(szene().optionen || []).map((o, i) => `<button type="button" class="sc-antwort" data-option="${i}" aria-pressed="${entwurf().wahl === o}"><span>${esc(o)}</span></button>`).join("")}</div>`;
+    if (schritt === "text") return `<div class="sc-schreiben"><label class="sc-sr-only" for="sc-spiel-text">Deine Einschätzung</label>
       <textarea id="sc-spiel-text" rows="4" maxlength="1200" placeholder="Schreibe deine Einschätzung …" aria-describedby="sc-text-hilfe sc-text-anzahl">${esc(entwurf().text || "")}</textarea>
-      <div class="sc-schreibinfo"><span id="sc-text-hilfe">Freitext bleibt für andere Schiedsrichter verborgen.</span><span id="sc-text-anzahl">${(entwurf().text || "").length} / 1200</span></div></div>`;
+      <div class="sc-schreibinfo"><span id="sc-text-hilfe" class="sc-sr-only">Freitext bleibt für andere Schiedsrichter verborgen.</span><span id="sc-text-anzahl">${(entwurf().text || "").length} / 1200</span></div></div>`;
     if (schritt === "pruefen") {
       const a = entwurf();
       return `<div class="sc-pruefen">${a.enthaltung ? '<p class="sc-gewaehlt">Nicht beurteilbar</p>' : SCHRITTE[szene().art].map(f => `<button type="button" class="sc-pruefantwort" data-bearbeiten="${f}"><span>${({ pfiff: "Pfiff", karte: "Persönliche Strafe", wahl: "Auswahl", text: "Einschätzung" })[f]}</span><strong>${esc(["pfiff", "karte"].includes(f) ? BESCHRIFTUNGEN[a[f]] : a[f])}</strong><small>Ändern</small></button>`).join("")}
-      <p>Erst mit „Speichern & weiter“ wird diese Antwort übernommen.</p></div>`;
+      </div>`;
     }
     return '<div class="sc-spiel-video" data-spiel-video></div>';
   }
@@ -157,7 +166,8 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     if (!aktiv) return;
     viewportAnpassen();
     shell.classList.toggle("sc-textmodus", schritt === "text");
-    gesture = null;
+    entferneGesten?.(); entferneGesten = null;
+    wischAnimation?.cancel(); wischAnimation = null;
     if (schritt === "fertig") {
       shell.innerHTML = `<header class="sc-spiel-kopf"><span>${stand.phase === "test" ? "Testvorschau" : "Vereinsrunde"}</span>${bildschirmAktionen()}</header>
         <div class="sc-abschluss"><p class="sc-spiel-meta">Rundenübersicht</p><h1 tabindex="-1">Deine Entscheidungen</h1><p>${Object.keys(stand.stimmen).length} von ${stand.szenen.length} Antworten gespeichert${stand.phase === "test" ? " · nur Teststimmen" : ""}.</p>
@@ -175,16 +185,16 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     }
     const schritte = SCHRITTE[szene().art] || [], nummer = schritte.indexOf(schritt);
     const ausgewaehlt = entwurf()[schritt];
-    shell.innerHTML = `<header class="sc-spiel-kopf"><button data-aktion="uebersicht" aria-label="Rundenübersicht öffnen">${position + 1} / ${stand.szenen.length} Szenen</button>
-      <span>${stand.phase === "test" ? "Testvorschau" : "Entscheiden"}${nummer >= 0 ? ` · Entscheidung ${nummer + 1} / ${schritte.length}` : ""}</span>${bildschirmAktionen()}</header>
+    shell.innerHTML = `<header class="sc-spiel-kopf"><button data-aktion="uebersicht" aria-label="Rundenübersicht öffnen. Szene ${position + 1} von ${stand.szenen.length}">${position + 1} / ${stand.szenen.length}</button>
+      <span class="sc-kopf-szene">${stand.phase === "test" ? "Test · " : ""}${esc(szene().titel)}</span>${bildschirmAktionen()}</header>
       <div class="sc-fortschritt" role="progressbar" aria-label="Gespeicherte Szenen" aria-valuemin="0" aria-valuemax="${stand.szenen.length}" aria-valuenow="${Object.keys(stand.stimmen).length}"><span style="width:${100 * Object.keys(stand.stimmen).length / stand.szenen.length}%"></span></div>
-      <div class="sc-spiel-mitte"><div class="sc-fragetitel"><p class="sc-spiel-meta">${esc(szene().titel)}</p><h1 tabindex="-1">${titel[schritt]}</h1></div>
+      <div class="sc-spiel-mitte"><div class="sc-fragetitel"><h1 tabindex="-1">${titel[schritt]}</h1></div>
       ${schritt === "video" && szene().kontext ? `<p class="sc-kontext">${esc(szene().kontext)}</p>` : ""}${entscheidung()}
-      <p class="sc-spiel-status${meldung ? " sc-status-fehler" : ""}" data-spiel-status role="status">${esc(meldung || (ausgewaehlt && schritt !== "text" ? `Gewählt: ${schritt === "wahl" ? ausgewaehlt : BESCHRIFTUNGEN[ausgewaehlt]}` : ""))}</p><span class="sc-vollbild-meldung" data-vollbild-status role="status" hidden></span></div>
-      <footer class="sc-spiel-fuss"><div class="sc-werkzeuge">${schritt !== "video" ? '<button data-aktion="video">Video erneut ansehen</button>' : '<button data-aktion="antworten">Zur Entscheidung</button>'}
-      ${nummer > 0 || schritt === "pruefen" ? '<button data-aktion="zurueck">Zurück</button>' : ""}
-      <button data-aktion="enthalten" ${busy ? "disabled" : ""}>Nicht beurteilbar</button></div>
-      ${reloadNoetig ? '<button class="sc-weiter" data-aktion="aktualisieren">Runde aktualisieren</button>' : schritt === "pruefen" ? `<button class="sc-weiter" data-aktion="speichern" ${busy ? "disabled" : ""}>${busy ? "Wird gespeichert …" : "Speichern & weiter"}</button>` : nummer >= 0 ? `<button class="sc-weiter" data-aktion="weiter" ${!schrittGueltig(szene(), entwurf(), schritt) ? "disabled" : ""}>${nummer < schritte.length - 1 ? "Weiter zur Karte" : "Antwort prüfen"}</button>` : ""}</footer>`;
+      <p class="sc-spiel-status${meldung ? " sc-status-fehler" : " sc-sr-only"}" data-spiel-status role="status">${esc(meldung || (ausgewaehlt && schritt !== "text" ? `Gewählt: ${schritt === "wahl" ? ausgewaehlt : BESCHRIFTUNGEN[ausgewaehlt]}` : ""))}</p><span class="sc-vollbild-meldung" data-vollbild-status role="status" hidden></span></div>
+      <footer class="sc-spiel-fuss"><div class="sc-werkzeuge">${schritt !== "video" ? `<button class="sc-symbolknopf" data-aktion="video" aria-label="Video erneut ansehen" title="Video erneut ansehen">${wiederholenIcon}</button>` : '<button data-aktion="antworten">Zur Entscheidung</button>'}
+      ${nummer > 0 || schritt === "pruefen" ? `<button class="sc-symbolknopf" data-aktion="zurueck" aria-label="Zur vorherigen Entscheidung" title="Zurück">${zurueckIcon}</button>` : ""}
+      <button data-aktion="enthalten" ${busy ? "disabled" : ""} aria-label="Szene nicht beurteilbar markieren" title="Nicht beurteilbar">Unklar</button>${kurzhilfe()}</div>
+      ${reloadNoetig ? '<button class="sc-weiter" data-aktion="aktualisieren">Runde aktualisieren</button>' : schritt === "pruefen" ? `<button class="sc-weiter" data-aktion="speichern" ${busy ? "disabled" : ""}>${busy ? "Speichern …" : "Speichern"}</button>` : nummer >= 0 ? `<button class="sc-weiter" data-aktion="weiter" aria-label="${nummer < schritte.length - 1 ? "Weiter zur Karte" : "Antwort prüfen"}" ${!schrittGueltig(szene(), entwurf(), schritt) ? "disabled" : ""}>Weiter</button>` : ""}</footer>`;
     shell.querySelector("h1").focus();
     aktualisiereVollbild();
     verdrahteGesten();
@@ -199,39 +209,62 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     // Nach dem Neuzeichnen bleibt die gewählte Tippfläche auch per Tastatur erreichbar.
     shell.querySelector('.sc-antwort[aria-pressed="true"]')?.focus();
   }
+  function kurzhilfe() {
+    return `<details class="sc-spiel-hilfe"><summary aria-label="Bedienung anzeigen" title="Bedienung">?</summary><div>
+      <p><strong>Tippen oder wischen</strong></p><p>Pfiff: ← Weiterspielen · Foul →</p>
+      <p>Karten: ← Keine · ↑ Gelb · → Gelb-Rot · ↓ Rot</p>
+      <p>↻ Video erneut ansehen · Unklar: nicht beurteilbar</p></div></details>`;
+  }
+  function wischScrollModus() {
+    const flaeche = shell.querySelector("[data-wischflaeche]");
+    const mitte = shell.querySelector(".sc-spiel-mitte");
+    if (!flaeche || !mitte) return;
+    // Bei extrem wenig Platz muss vertikales Scrollen erreichbar bleiben.
+    flaeche.style.touchAction = mitte.scrollHeight > mitte.clientHeight + 1 ? "pan-y pinch-zoom" : "pinch-zoom";
+  }
   function verdrahteGesten() {
-    const pad = shell.querySelector("[data-wisch]");
-    if (!pad) return;
-    function vorschau(wert, dx = 0, dy = 0) {
-      shell.querySelectorAll("[data-wert]").forEach(el => el.classList.toggle("sc-wischziel", el.dataset.wert === wert));
-      pad.style.setProperty("--zug-x", `${Math.max(-18, Math.min(18, dx / 4))}px`);
-      pad.style.setProperty("--zug-y", `${Math.max(-18, Math.min(18, dy / 4))}px`);
-      shell.querySelector("[data-spiel-status]").textContent = wert ? `Loslassen: ${BESCHRIFTUNGEN[wert]}` : "Zum Abbrechen zurück in die Mitte ziehen.";
-    }
-    pad.addEventListener("pointerdown", e => {
-      if (busy || !e.isPrimary || e.button !== 0) return;
-      gesture = { id: e.pointerId, x: e.clientX, y: e.clientY };
-      pad.setPointerCapture(e.pointerId);
+    const flaeche = shell.querySelector("[data-wischflaeche]");
+    const karte = shell.querySelector("[data-wischkarte]");
+    if (!flaeche || !karte) return;
+    const ruhig = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const zuruecksetzen = () => {
+      karte.classList.remove("sc-wischt");
+      karte.style.removeProperty("transform");
+      shell.querySelectorAll("[data-wert]").forEach(el => el.classList.remove("sc-wischziel"));
+    };
+    entferneGesten = verdrahteAntwortWischen({
+      flaeche, feld: schritt, istGesperrt: () => busy || Boolean(wischAnimation),
+      beiBewegung: () => { wischKlickBlockBis = Date.now() + 400; },
+      beiVorschau: (wert, dx, dy) => {
+        karte.classList.add("sc-wischt");
+        if (!ruhig()) karte.style.transform = `translate(${Math.max(-90, Math.min(90, dx * .45))}px, ${Math.max(-60, Math.min(60, dy * .4))}px) rotate(${Math.max(-3, Math.min(3, dx / 60))}deg)`;
+        shell.querySelectorAll("[data-wert]").forEach(el => el.classList.toggle("sc-wischziel", el.dataset.wert === wert));
+        shell.querySelector("[data-spiel-status]").textContent = wert ? BESCHRIFTUNGEN[wert] : "";
+      },
+      beiAbbruch: zuruecksetzen,
+      beiWahl: async (wert, dx, dy) => {
+        if (!aktiv || !flaeche.isConnected) return;
+        if (!ruhig() && (dx || dy) && typeof karte.animate === "function") {
+          const vertikal = Math.abs(dy) > Math.abs(dx);
+          const x = vertikal ? 0 : Math.sign(dx) * Math.min(flaeche.clientWidth, 380);
+          const y = vertikal ? Math.sign(dy) * Math.min(flaeche.clientHeight, 240) : 0;
+          const animation = karte.animate([{ transform: karte.style.transform || "none", opacity: 1 }, { transform: `translate(${x}px, ${y}px) rotate(${x / 100}deg)`, opacity: 0 }], { duration: 150, easing: "ease-out", fill: "forwards" });
+          wischAnimation = animation;
+          try { await animation.finished; } catch { return; }
+          if (wischAnimation !== animation) return;
+          wischAnimation = null;
+        }
+        if (aktiv && flaeche.isConnected) waehle(wert);
+      },
     });
-    pad.addEventListener("pointermove", e => {
-      if (e.pointerId !== gesture?.id) return;
-      const dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
-      vorschau(wischWahl(dx, dy, schritt), dx, dy);
-    });
-    pad.addEventListener("pointerup", e => {
-      if (e.pointerId !== gesture?.id) return;
-      const wert = wischWahl(e.clientX - gesture.x, e.clientY - gesture.y, schritt);
-      gesture = null;
-      vorschau(null);
-      if (wert) waehle(wert);
-      else shell.querySelector("[data-spiel-status]").textContent = "Keine neue Auswahl.";
-    });
-    for (const event of ["pointercancel", "lostpointercapture"]) pad.addEventListener(event, () => { if (gesture) { gesture = null; vorschau(null); } });
-    pad.addEventListener("keydown", e => {
-      const richtung = { ArrowLeft: "links", ArrowRight: "rechts", ArrowUp: "oben", ArrowDown: "unten" }[e.key];
-      const wert = RICHTUNGEN[schritt]?.[richtung];
-      if (wert) { e.preventDefault(); waehle(wert); }
-    });
+    wischScrollModus();
+  }
+
+  function zeigeMedienmeldung(text) {
+    const status = shell.querySelector("[data-spiel-status]");
+    status.classList.remove("sc-sr-only");
+    status.classList.add("sc-status-fehler");
+    status.textContent = text;
   }
 
   async function starteVideo() {
@@ -265,12 +298,12 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
       const fehler = () => {
         if (!aktiv || g !== mediaGeneration) return;
         meldung = "Der Clip ist nicht verfügbar. Erneut laden oder als nicht beurteilbar markieren.";
-        shell.querySelector("[data-spiel-status]").textContent = meldung;
+        zeigeMedienmeldung(meldung);
         play.textContent = "Clip erneut laden";
         play.onclick = () => { stoppeVideo(); starteVideo(); };
       };
       const abspielen = () => v.play().catch(() => {
-        if (aktiv && g === mediaGeneration) shell.querySelector("[data-spiel-status]").textContent = "Bitte auf Abspielen tippen.";
+        if (aktiv && g === mediaGeneration) zeigeMedienmeldung("Bitte auf Abspielen tippen.");
       });
       play.onclick = () => v.paused ? abspielen() : v.pause();
       ziel.querySelector('[data-clip="repeat"]').onclick = () => { v.currentTime = 0; abspielen(); };
@@ -283,7 +316,7 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     } catch (e) {
       if (!aktiv || g !== mediaGeneration) return;
       ziel.innerHTML = '<button data-aktion="clip-erneut">Clip erneut laden</button>';
-      shell.querySelector("[data-spiel-status]").textContent = e.message || "Clip konnte nicht geladen werden.";
+      zeigeMedienmeldung(e.message || "Clip konnte nicht geladen werden.");
     }
   }
 
@@ -309,6 +342,10 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
       render();
     }
   }
+  shell.addEventListener("pointerdown", () => { wischKlickBlockBis = 0; }, true);
+  shell.addEventListener("click", e => {
+    if (e.detail !== 0 && Date.now() < wischKlickBlockBis) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
   shell.addEventListener("input", e => {
     if (e.target.id !== "sc-spiel-text") return;
     entwurf().text = e.target.value;
@@ -318,7 +355,7 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
   });
   shell.addEventListener("click", e => {
     const b = e.target.closest("button");
-    if (!b || b.disabled || busy) return;
+    if (!b || b.disabled || busy || (wischAnimation && b.dataset.aktion !== "schliessen")) return;
     if (b.dataset.wert) { waehle(b.dataset.wert); return; }
     if (b.dataset.option !== undefined) { waehle(szene().optionen[Number(b.dataset.option)]); return; }
     if (b.dataset.bearbeiten) { schritt = b.dataset.bearbeiten; meldung = ""; render(); return; }
@@ -326,7 +363,7 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
       stoppeVideo(); position = Number(b.dataset.szene); schritt = "video"; nachVideo = null; meldung = ""; render(); starteVideo(); return;
     }
     const aktion = b.dataset.aktion;
-    if (aktion === "vollbild") { vollbildSteuerung.wechseln(); return; }
+    if (aktion === "vollbild") { videoVollbildKlick(); return; }
     if (aktion === "schliessen") { schliessen(); return; }
     if (aktion === "aktualisieren") { schliessen(); aktualisieren(); return; }
     if (aktion === "hochformat") { hochformatErlaubt = true; render(); starteVideo(); return; }

@@ -73,11 +73,13 @@ function render() {
     const beantwortet = Object.keys(stand.stimmen).length;
     root.innerHTML = `<p class="sc-meta">${test ? "Testvorschau" : "Abstimmung offen"}</p><h1>${escape(stand.titel)}</h1>
       <p>${stand.szenen.length} ${stand.szenen.length === 1 ? "Szene" : "Szenen"} · ${beantwortet} beantwortet · bis ${datum(stand.schluss)} Uhr änderbar.</p>
-      <p>Video im Querformat ansehen. Danach entscheidest du per Antippen oder Wischen. Pause und Wiederholen bleiben jederzeit erreichbar.</p>
-      <ul class="sc-einstieg-hilfe"><li>Pfiff: links weiterspielen, rechts Foul.</li><li>Karten: links keine, oben Gelb, rechts Gelb-Rot, unten Rot.</li><li>Auswahlfragen antippen; Freitext in einer eigenen Schreibansicht beantworten.</li></ul>
-      <p>${test ? "Deine Teststimme zählt nicht zur Vereinsabstimmung." : "Ohne Punkte. Den Gruppenvergleich gibt es erst im Rückblick."}</p>
+      ${test ? '<p>Testvorschau · Deine Stimme zählt nicht zur Vereinsabstimmung.</p>' : ""}
       <button class="sc-primaer" data-action="starten">${beantwortet || entwuerfe.size ? "Runde fortsetzen" : "Runde starten"}</button>
-      <button data-action="aktuell">Aktualisieren</button>${bildschirmHinweis()}${nachricht}${archiv()}`;
+      <button class="sc-aktualisieren" data-action="aktuell" aria-label="Runde aktualisieren" title="Aktualisieren">↻</button>
+      <details class="sc-einstieg-details"><summary>Bedienung & Hinweise</summary>
+      <p>Antworten antippen oder auf der Antwortfläche wischen.</p>
+      <ul class="sc-einstieg-hilfe"><li>Pfiff: ← Weiterspielen · Foul →</li><li>Karten: ← Keine · ↑ Gelb · → Gelb-Rot · ↓ Rot</li></ul>
+      <p>Ohne Punkte. Gruppenvergleich im Rückblick. Freitext bleibt für andere Schiedsrichter verborgen.</p>${bildschirmHinweis()}</details>${nachricht}${archiv()}`;
   } else {
     const beantwortet = Object.keys(stand.stimmen).length;
     const zahlen = stand.recap[sc.id] || [];

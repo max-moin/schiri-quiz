@@ -61,8 +61,6 @@ body.sc-spiel-offen{overflow:hidden}
 .sc-kompass{min-height:156px;flex:1 0 156px;display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,.34fr) minmax(0,1fr);grid-template-rows:repeat(3,minmax(48px,1fr));gap:6px;max-width:1100px;width:100%;margin-inline:auto}
 .sc-spiel .sc-antwort{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,24px);min-width:0;min-height:48px;position:relative;font-size:clamp(1rem,2.4vw,1.5rem);font-weight:700;overflow-wrap:anywhere;box-shadow:inset 0 0 0 2px transparent;transition:background .12s,box-shadow .12s}
 .sc-antwort small{font-size:.875rem;font-weight:400;color:#b5c5ce}
-.sc-kompass .sc-antwort small{position:absolute;bottom:5px;right:10px;font-size:.875rem}
-.sc-kompass .sc-antwort{padding-bottom:22px}
 .sc-antwort[aria-pressed=true],.sc-spiel .sc-antwort.sc-wischziel{background:#234235;box-shadow:inset 0 0 0 2px var(--sc-akzent)}
 .sc-antwort[data-wert=gelb][aria-pressed=true],.sc-antwort[data-wert=gelb].sc-wischziel{box-shadow:inset 0 0 0 2px #ffd341;background:#413c27}
 .sc-antwort[data-wert=rot][aria-pressed=true],.sc-antwort[data-wert=rot].sc-wischziel{box-shadow:inset 0 0 0 2px #ff6268;background:#45292e}
@@ -70,22 +68,16 @@ body.sc-spiel-offen{overflow:hidden}
 .sc-richtung-rechts{grid-area:2/3/3/4}
 .sc-richtung-oben{grid-area:1/1/2/4;justify-self:center;width:44%}
 .sc-richtung-unten{grid-area:3/1/4/4;justify-self:center;width:44%}
-.sc-spiel .sc-wischmitte{grid-area:2/2/3/3;align-self:stretch;justify-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#303b42;border-radius:50%;font-size:.875rem;color:#dce7ed;touch-action:none;user-select:none;-webkit-user-select:none;transform:translate(var(--zug-x,0),var(--zug-y,0))}
-.sc-spiel .sc-wischmitte{width:clamp(52px,14vh,100px);height:clamp(52px,14vh,100px);align-self:center;justify-self:center}
-.sc-wischmitte>span:first-child{font-size:1.8rem;line-height:1}
 .sc-kompass-pfiff{grid-template-rows:minmax(80px,1fr);padding-block:10px;min-height:100px;flex-basis:100px}
 .sc-kompass-pfiff .sc-richtung-links{grid-area:1/1/2/2}
 .sc-kompass-pfiff .sc-richtung-rechts{grid-area:1/3/2/4}
-.sc-kompass-pfiff .sc-wischmitte{grid-area:1/2/2/3;align-self:center;aspect-ratio:1}
 .sc-kompass-pfiff .sc-antwort{flex-direction:column}
-.sc-kompass-pfiff .sc-antwort small{position:static}
 .sc-zeichen{display:inline-grid;place-items:center;flex:none;width:clamp(28px,5vh,48px);height:clamp(28px,5vh,48px);font-size:clamp(24px,5vh,40px);line-height:1}
 .sc-zeichen-keine{border:2px solid #edf2f5;border-radius:50%}
 .sc-zeichen-gelb,.sc-zeichen-rot,.sc-zeichen-gelb_rot{position:relative;width:clamp(22px,4vh,36px);height:clamp(30px,6vh,48px);border-radius:3px;background:#ffd341;transform:rotate(8deg)}
 .sc-zeichen-rot{background:#f64b57}
 .sc-zeichen-gelb_rot{background:#f64b57;transform:rotate(12deg);margin-left:10px}
 .sc-zeichen-gelb_rot:before{content:"";position:absolute;inset:0;background:#ffd341;border-radius:3px;transform:translate(-9px,-3px) rotate(-22deg)}
-.sc-gestenhilfe{text-align:center;font-size:.875rem;color:#b5c5ce;margin:0;flex:none}
 .sc-spiel-status{min-height:1.3em;max-height:2.6em;overflow:auto;text-align:center;font-size:.875rem;margin:0;color:#d4e5db;flex:none}
 .sc-spiel-fuss{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:6px;min-height:52px}
 .sc-werkzeuge{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -131,8 +123,6 @@ body.sc-spiel-offen{overflow:hidden}
   .sc-kompass{grid-template-rows:repeat(3,minmax(44px,1fr));gap:4px;min-height:152px;flex-basis:152px}
   .sc-kompass-pfiff{grid-template-rows:minmax(60px,1fr);padding-block:4px;min-height:80px;flex-basis:80px}
   .sc-kompass .sc-antwort{padding:5px 8px;gap:10px}
-  .sc-kompass .sc-antwort small{display:none}
-  .sc-spiel .sc-wischmitte{padding:6px}
   .sc-spiel-fuss{gap:4px;padding-top:3px}
   .sc-werkzeuge{gap:0}
   .sc-werkzeuge button{padding:6px 8px}
@@ -150,7 +140,6 @@ body.sc-spiel-offen{overflow:hidden}
 @media (orientation:portrait){
   .sc-kompass{grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr)}
   .sc-kompass .sc-antwort{flex-direction:column;padding:10px 6px}
-  .sc-kompass .sc-antwort small{display:none}
   .sc-richtung-oben,.sc-richtung-unten{width:65%}
   .sc-spiel-fuss{flex-wrap:wrap}
   .sc-spiel .sc-weiter{flex:1}
@@ -169,15 +158,12 @@ body.sc-spiel-offen .video-gross-overlay{top:var(--sc-oben,0px);bottom:auto;heig
 body.sc-spiel-offen .video-gross-inhalt,
 body.sc-spiel-offen .video-gross-spieler-halter{max-height:var(--sc-hoehe,100dvh)}
 @container sc-spiel (max-height:340px){
-  .sc-fragetitel .sc-spiel-meta,.sc-gestenhilfe{display:none}
+  .sc-fragetitel .sc-spiel-meta{display:none}
   .sc-fragetitel h1{font-size:1.15rem;line-height:1.2}
   .sc-spiel-mitte{gap:4px;padding-top:4px}
   .sc-kompass{flex-basis:140px;min-height:140px;grid-template-rows:repeat(3,minmax(44px,1fr));gap:4px}
   .sc-kompass-pfiff{flex-basis:80px;min-height:80px;grid-template-rows:minmax(72px,1fr);padding-block:4px}
   .sc-kompass .sc-antwort{min-height:44px;padding:4px 8px;gap:10px;font-size:1rem}
-  .sc-kompass .sc-antwort small{display:none}
-  .sc-kompass .sc-wischmitte{height:44px;width:60px;padding:0;gap:0;border-radius:22px}
-  .sc-wischmitte>span:first-child{font-size:1rem}
   .sc-kompass .sc-zeichen{width:26px;height:26px;font-size:24px}
   .sc-kompass :is(.sc-zeichen-gelb,.sc-zeichen-rot,.sc-zeichen-gelb_rot){width:20px;height:30px}
   .sc-spiel-status:not(.sc-status-fehler){position:absolute;width:1px;height:1px;min-height:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -199,4 +185,36 @@ body.sc-spiel-offen .video-gross-spieler-halter{max-height:var(--sc-hoehe,100dvh
 .sc-raum .sc-video-vollbild:focus-visible{outline:3px solid #8de0b3;outline-offset:3px}
 @media (orientation:landscape) and (max-height:560px){
   .sc-raum .sc-video-vollbild{left:auto;right:max(8px,env(safe-area-inset-right));top:max(60px,calc(env(safe-area-inset-top) + 52px));width:44px;height:44px;padding:0}
+}
+
+/* Die gesamte Antwortkarte folgt der Geste; es gibt keinen zentralen Griff. */
+.sc-wischbereich{flex:1 0 156px;min-height:156px;display:flex;position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pinch-zoom;border-radius:12px}
+.sc-wischbereich:has(.sc-kompass-pfiff){flex-basis:100px;min-height:100px}
+.sc-wischbereich .sc-kompass{flex:1;transition:transform .16s ease-out}
+.sc-wischbereich .sc-kompass.sc-wischt{transition:none}
+.sc-antwort[aria-pressed=true]:after{content:"✓";position:absolute;right:8px;top:3px;font-size:1rem;color:#fff}
+.sc-kopf-szene{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-spiel :is(summary,[data-wischflaeche]):focus-visible{outline:3px solid #8de0b3;outline-offset:-3px}
+.sc-spiel .sc-sr-only{position:absolute;width:1px;height:1px;min-height:0;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sc-spiel .sc-symbolknopf{display:inline-grid;place-items:center;min-width:44px;width:44px;height:44px;padding:10px}
+.sc-symbolknopf svg{width:24px;height:24px}
+.sc-spiel-hilfe{position:relative}
+.sc-spiel-hilfe summary{display:grid;place-items:center;list-style:none;cursor:pointer;width:44px;height:44px;color:#c9d6de;font-weight:700;border-radius:50%}
+.sc-spiel-hilfe summary::-webkit-details-marker{display:none}
+.sc-spiel-hilfe[open] summary{background:#32434b}
+.sc-spiel-hilfe>div{position:fixed;z-index:2;bottom:70px;left:max(12px,env(safe-area-inset-left));width:min(440px,calc(100% - 24px));max-height:calc(100% - 130px);overflow:auto;padding:12px 16px;border:1px solid #58666e;border-radius:12px;background:#242c32;color:#e5edf1;font-size:.875rem;box-shadow:0 6px 25px #0006}
+.sc-spiel-hilfe p{margin:0 0 8px}
+.sc-spiel-hilfe p:last-child{margin:0}
+.sc-einstieg-details{margin-top:1rem;color:#37524a}
+.sc-einstieg-details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}
+.sc-einstieg-details>summary:before{content:"+";margin-right:10px}
+.sc-einstieg-details[open]>summary:before{content:"−"}
+.sc-inhalt .sc-aktualisieren{width:44px;padding:8px;font-size:1.4rem;line-height:1}
+@media (orientation:landscape) and (max-height:560px){
+  .sc-wischbereich{min-height:152px;flex-basis:152px}
+  .sc-wischbereich:has(.sc-kompass-pfiff){min-height:80px;flex-basis:80px}
+}
+@container sc-spiel (max-height:340px){
+  .sc-wischbereich{min-height:140px;flex-basis:140px}
+  .sc-wischbereich:has(.sc-kompass-pfiff){min-height:80px;flex-basis:80px}
 }

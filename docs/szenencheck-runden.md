@@ -48,12 +48,13 @@ kein Querformat für die übrige Vereinswebsite.
   signierte URLs und erhalten eigene HTML5-Steuertasten.
 - Pfiff: links Weiterspielen, rechts Foul. Karten: links keine, oben Gelb,
   rechts Gelb-Rot, unten Rot. Jede Antwort ist direkt antippbar; Wischen startet
-  ausschließlich auf der mittleren Fläche. Diagonale, zu kurze oder abgebrochene
+  auf der gesamten Antwortfläche, auch auf den Antwortknöpfen. Die Karte folgt
+  der Bewegung und blendet beim Loslassen kurz in Wischrichtung aus. Diagonale, zu kurze oder abgebrochene
   Gesten wählen nichts. Die Pfeiltasten sind eine zusätzliche Alternative.
 - Bei „detail“ folgen Pfiff und Karte getrennt aufeinander. Multiple Choice zeigt
   große Tippflächen für genau eine der angebotenen Optionen. Freitext hat eine
   eigene Schreibansicht mit bis zu 1200 Zeichen und ohne Drehsperre beim Tippen.
-- Die Auswahl wird vor dem Speichern zusammengefasst. Erst „Speichern & weiter“
+- Die Auswahl wird vor dem Speichern zusammengefasst. Erst „Speichern“
   sendet eine vollständige Antwort im bisherigen Gateway-Format. „Nicht
   beurteilbar“ wird ebenfalls erst nach Bestätigung gespeichert.
 - Entwürfe bleiben im Arbeitsspeicher, auch nach Wiederholung oder Schließen der
@@ -85,3 +86,27 @@ gespeicherte Stimmen beim bloßen Öffnen der Seite.
    Alte Links mit lesbarem Einstieg erhalten, historische Bewertungen und
    Teststimmen niemals mit regulären Vereinsstimmen zusammenfassen. Kein
    stilles Umschalten laufender Runden; RBC-Material bleibt offline.
+
+
+## Nächster Schritt: verständliche Bedienung mit weniger Text
+
+Der Entscheiden-Modus setzt die Richtung für weitere Ansichten: bekannte Symbole
+für Wiederholen und Zurück, kurze Beschriftungen bei fachlichen Antworten,
+Bedienhinweise erst auf Wunsch. Die normale Ansicht zeigt Aufgabe, Antworten und
+nächsten Schritt. Auswahl bleibt sichtbar markiert und vor dem Senden korrigierbar.
+Wischen startet überall auf der Antwortkarte; kein Ziehen von einem festen Griff.
+Tippen und Tastatur bleiben gleichwertig. Bei reduzierter Bewegung entfällt die
+Wischanimation. Wenn die Antwortfläche vertikal scrollen muss, hat das Scrollen
+Vorrang vor vertikalen Gesten; die Karten bleiben antippbar.
+
+Als Orientierung dienen die Interaktionsprinzipien aus ISO 9241-110: Aufgabenbezug,
+Selbstbeschreibung, Erwartungskonformität, Erlernbarkeit, Steuerbarkeit und Umgang
+mit Fehlern sowie eine angenehme Nutzung. Das ist eine Gestaltungsrichtung und
+keine Aussage über eine geprüfte Normkonformität.
+
+Für spätere Änderungen jeweils eine Ansicht bearbeiten und auf echten Geräten
+prüfen: zuerst Einstieg/Anmeldung und Navigation, danach Wochenquiz, dann Rückblick
+und Planung. Wiederholte Erklärungen entfernen; nötige Fristen, Fehler und
+Datenschutzhinweise dort belassen, wo sie eine Entscheidung beeinflussen. Icons nur
+für bekannte Aktionen einsetzen; fachlich mehrdeutige Aktionen kurz beschriften.
+Screenreader-Namen, sichtbarer Tastaturfokus und ausreichende Tippflächen erhalten.
