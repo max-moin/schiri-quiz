@@ -1,5 +1,6 @@
 import { DATENBANK } from "../../verein.config.js";
 import { starteSzenenSpiel, szenenVideo } from "./szenencheck-spiel.js";
+import { bildschirmHinweis } from "./szenencheck-vollbild.js";
 
 const root = document.getElementById("szenencheck");
 const anmeldung = globalThis.SchiriAnmeldung.erstelleAnmeldung(DATENBANK);
@@ -76,7 +77,7 @@ function render() {
       <ul class="sc-einstieg-hilfe"><li>Pfiff: links weiterspielen, rechts Foul.</li><li>Karten: links keine, oben Gelb, rechts Gelb-Rot, unten Rot.</li><li>Auswahlfragen antippen; Freitext in einer eigenen Schreibansicht beantworten.</li></ul>
       <p>${test ? "Deine Teststimme zählt nicht zur Vereinsabstimmung." : "Ohne Punkte. Den Gruppenvergleich gibt es erst im Rückblick."}</p>
       <button class="sc-primaer" data-action="starten">${beantwortet || entwuerfe.size ? "Runde fortsetzen" : "Runde starten"}</button>
-      <button data-action="aktuell">Aktualisieren</button>${nachricht}${archiv()}`;
+      <button data-action="aktuell">Aktualisieren</button>${bildschirmHinweis()}${nachricht}${archiv()}`;
   } else {
     const beantwortet = Object.keys(stand.stimmen).length;
     const zahlen = stand.recap[sc.id] || [];

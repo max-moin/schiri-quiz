@@ -24,6 +24,23 @@ berücksichtigt. Bei eingeblendeten Safari-Leisten entfällt redundante Metainfo
 die Karten behalten mindestens 44 Pixel hohe Tippflächen. Bei extrem wenig Höhe
 scrollt nur der Mittelbereich, ohne die untere Leiste zu überdecken.
 
+Vollbild wird beim Start direkt innerhalb des Klickhandlers für das gesamte
+Dokument angefragt (`navigationUI: hide`). Standard- und ältere WebKit-Element-APIs
+werden anhand ihrer tatsächlichen Verfügbarkeit erkannt. Ein Vollbildknopf bei
+Video und Antworten erlaubt erneutes Aktivieren und Verlassen, ohne den Player
+oder den Antwortentwurf neu aufzubauen. Browserseitige Ablehnung und ein Verlassen
+über Systemtasten bleiben erlaubt. Beim Schließen der Runde wird nur selbst
+geöffnetes Vollbild verlassen.
+
+Auf dem iPhone ist Element-Vollbild in normalen Browser-Tabs nicht zuverlässig
+verfügbar. Natives Video-Vollbild wird nicht als Ersatz verwendet: Dort wären die
+eigenen Bedienelemente und Antwortflächen nicht Teil der Ansicht. Der Einstieg
+verweist deshalb auf die vorhandene Installationsanleitung. Die Website ist mit
+`display: standalone` im Manifest und den Apple-Web-App-Metadaten für den Start
+über das Home-Bildschirm-Symbol ohne URL-/Tableiste konfiguriert. Unter iOS 26 muss
+„Als Web-App öffnen“ beim Hinzufügen eingeschaltet bleiben. Das Manifest erzwingt
+kein Querformat für die übrige Vereinswebsite.
+
 - YouTube nutzt denselben Großbild-Player wie Wochenquiz und Duell, einschließlich
   eigener Pause-/Wiederholungstasten und automatischem Ausschnittende. Nur der
   Szenencheck wechselt am Clipende direkt zur Entscheidung; die bisherigen

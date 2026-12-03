@@ -187,3 +187,16 @@ body.sc-spiel-offen .video-gross-spieler-halter{max-height:var(--sc-hoehe,100dvh
   .sc-spiel-fuss{min-height:48px}
   .sc-schreiben{flex-shrink:0;min-height:120px}
 }
+.sc-spiel-aktionen{display:flex;align-items:center;gap:4px;flex:none}
+.sc-spiel .sc-spiel-aktionen [data-aktion=vollbild]{font-size:.875rem;background:#25323a;white-space:nowrap}
+.sc-vollbild-meldung{flex:none;padding:6px 10px;margin:0;color:#d4e5db;font-size:.875rem;line-height:1.35;background:#25323a;border-radius:8px}
+.sc-bildschirm-hilfe{margin-top:1rem;padding:12px 0;border-top:1px solid #ceddd6}
+.sc-bildschirm-hilfe summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}
+.sc-bildschirm-hilfe summary:before{content:"+";margin-right:10px;font-size:1.2rem}
+.sc-bildschirm-hilfe[open] summary:before{content:"−"}
+.sc-inhalt .sc-app-hinweis{margin-top:1rem;color:#37524a;font-size:.9rem}
+.sc-raum .sc-video-vollbild{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:5;min-width:44px;min-height:44px;border:1px solid #7f8e98;border-radius:12px;background:#1a2934;color:#fff;font:1.6rem/1 system-ui;cursor:pointer}
+.sc-raum .sc-video-vollbild:focus-visible{outline:3px solid #8de0b3;outline-offset:3px}
+@media (orientation:landscape) and (max-height:560px){
+  .sc-raum .sc-video-vollbild{left:auto;right:max(8px,env(safe-area-inset-right));top:max(60px,calc(env(safe-area-inset-top) + 52px));width:44px;height:44px;padding:0}
+}

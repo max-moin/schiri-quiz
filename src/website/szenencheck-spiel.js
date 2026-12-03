@@ -1,4 +1,5 @@
 import { SCHRITTE, BESCHRIFTUNGEN, RICHTUNGEN, wischWahl, schrittGueltig, fertigeAntwort, antwortBeschriftung } from "./szenencheck-ablauf.js";
+import { erstelleVollbildSteuerung } from "./szenencheck-vollbild.js";
 
 const esc = x => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const titel = { pfiff: "Foul oder weiterspielen?", karte: "Welche persönliche Strafe?", wahl: "Deine Entscheidung", text: "Deine Einschätzung", pruefen: "Deine Entscheidung prüfen", video: "Szene ansehen" };
@@ -29,7 +30,11 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
   if (position < 0) position = 0;
   let schritt = "video", nachVideo = null, aktiv = true, busy = false, mediaGeneration = 0;
   let videoOffen = false, eigenesVideo = null, meldung = "", reloadNoetig = false, hochformatErlaubt = false;
-  let vollbildAngefordert = false, gesture = null;
+  let gesture = null;
+  const videoVollbild = document.getElementById("sc-video-vollbild");
+  const vollbildSteuerung = erstelleVollbildSteuerung({ beiAenderung: aktualisiereVollbild });
+  const videoVollbildKlick = () => vollbildSteuerung.wechseln();
+  videoVollbild?.addEventListener("click", videoVollbildKlick);
   const viewport = window.visualViewport;
   const viewportAnpassen = () => {
     // Safari kann mit sichtbarer Adress-/Tableiste wesentlich kürzer sein als
@@ -76,21 +81,38 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     document.removeEventListener("keydown", tastatur);
     viewport?.removeEventListener("resize", viewportAnpassen);
     viewport?.removeEventListener("scroll", viewportAnpassen);
+    videoVollbild?.removeEventListener("click", videoVollbildKlick);
+    if (videoVollbild) videoVollbild.hidden = true;
+    vollbildSteuerung.aufraeumen();
     document.body.style.removeProperty("--sc-hoehe");
     document.body.style.removeProperty("--sc-oben");
     shell.remove();
     hintergrund.forEach(([e, vorher]) => { e.inert = vorher; });
     document.body.classList.remove("sc-spiel-offen");
-    if (vollbildAngefordert && document.fullscreenElement === document.documentElement) document.exitFullscreen?.().catch(() => {});
     beimSchliessen?.();
     if (ausloeser?.isConnected && !ausloeser.inert) ausloeser.focus();
     else document.querySelector('[data-action="starten"]')?.focus();
   }
-  function vollbild() {
-    // Die ganze Seite statt nur das Video: eigene Antworten und Steuerung bleiben sichtbar.
-    if (document.fullscreenElement || !document.documentElement.requestFullscreen) return;
-    vollbildAngefordert = true;
-    try { document.documentElement.requestFullscreen().catch(() => {}); } catch { /* Bildschirmfüllende CSS-Ansicht bleibt aktiv. */ }
+  function aktualisiereVollbild(zustand = vollbildSteuerung.zustand()) {
+    const buttons = [...shell.querySelectorAll('[data-aktion="vollbild"]')];
+    if (videoVollbild) buttons.push(videoVollbild);
+    for (const b of buttons) {
+      b.hidden = !zustand.verfuegbar;
+      b.disabled = zustand.wartet;
+      b.textContent = zustand.vollbild ? "Vollbild verlassen" : "Vollbild";
+      if (b === videoVollbild) b.textContent = zustand.vollbild ? "⤡" : "⛶";
+      b.setAttribute("aria-label", zustand.vollbild ? "Vollbild verlassen" : "Spielansicht im Vollbild öffnen");
+      b.setAttribute("aria-pressed", String(zustand.vollbild));
+      b.title = zustand.fehlgeschlagen ? "Der Browser hat Vollbild abgelehnt. Erneut versuchen." : b.getAttribute("aria-label");
+    }
+    const status = shell.querySelector("[data-vollbild-status]");
+    if (status) {
+      status.hidden = !zustand.fehlgeschlagen;
+      status.textContent = zustand.fehlgeschlagen ? "Der Browser lässt Vollbild hier nicht zu. Die Runde bleibt bedienbar." : "";
+    }
+  }
+  function bildschirmAktionen() {
+    return '<div class="sc-spiel-aktionen"><button data-aktion="vollbild" hidden>Vollbild</button><button data-aktion="schliessen" aria-label="Runde schließen"' + (busy ? ' disabled' : '') + '>✕</button></div>';
   }
   function drehen() {
     if (!aktiv || schritt === "text") return; // Die Bildschirmtastatur darf keine Drehsperre auslösen.
@@ -137,31 +159,34 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     shell.classList.toggle("sc-textmodus", schritt === "text");
     gesture = null;
     if (schritt === "fertig") {
-      shell.innerHTML = `<header class="sc-spiel-kopf"><span>${stand.phase === "test" ? "Testvorschau" : "Vereinsrunde"}</span><button data-aktion="schliessen" aria-label="Runde schließen">✕</button></header>
+      shell.innerHTML = `<header class="sc-spiel-kopf"><span>${stand.phase === "test" ? "Testvorschau" : "Vereinsrunde"}</span>${bildschirmAktionen()}</header>
         <div class="sc-abschluss"><p class="sc-spiel-meta">Rundenübersicht</p><h1 tabindex="-1">Deine Entscheidungen</h1><p>${Object.keys(stand.stimmen).length} von ${stand.szenen.length} Antworten gespeichert${stand.phase === "test" ? " · nur Teststimmen" : ""}.</p>
         <ul>${stand.szenen.map((s, i) => `<li><button data-szene="${i}"><span>${esc(s.titel)}</span><strong>${esc(antwortBeschriftung(stand.stimmen[s.id]))}</strong><small>Ansehen / ändern</small></button></li>`).join("")}</ul>
         <p>Den Gruppenvergleich gibt es nach Freigabe des Rückblicks.</p><button class="sc-weiter" data-aktion="schliessen">Zur Rundenübersicht</button></div>`;
       shell.querySelector("h1").focus();
+      aktualisiereVollbild();
       return;
     }
     if (mussDrehen()) {
-      shell.innerHTML = `<div class="sc-drehen"><span class="sc-dreh-symbol" aria-hidden="true">▯ ↻ ▭</span><p class="sc-spiel-meta">Entscheiden · Szene ${position + 1} / ${stand.szenen.length}</p><h1 tabindex="-1">Bitte drehe dein Handy</h1><p>Im Querformat siehst du die Szene groß und kannst bequem entscheiden.</p><p class="sc-leise">Falls nötig, deaktiviere die Ausrichtungssperre.</p><button data-aktion="hochformat">Im Hochformat fortfahren</button><button data-aktion="schliessen">Zurück zur Runde</button></div>`;
+      shell.innerHTML = `<div class="sc-drehen"><span class="sc-dreh-symbol" aria-hidden="true">▯ ↻ ▭</span><p class="sc-spiel-meta">Entscheiden · Szene ${position + 1} / ${stand.szenen.length}</p><h1 tabindex="-1">Bitte drehe dein Handy</h1><p>Im Querformat siehst du die Szene groß und kannst bequem entscheiden.</p><p class="sc-leise">Falls nötig, deaktiviere die Ausrichtungssperre.</p><button data-aktion="vollbild" hidden>Vollbild</button><button data-aktion="hochformat">Im Hochformat fortfahren</button><button data-aktion="schliessen">Zurück zur Runde</button><span class="sc-vollbild-meldung" data-vollbild-status role="status" hidden></span></div>`;
       shell.querySelector("h1").focus();
+      aktualisiereVollbild();
       return;
     }
     const schritte = SCHRITTE[szene().art] || [], nummer = schritte.indexOf(schritt);
     const ausgewaehlt = entwurf()[schritt];
     shell.innerHTML = `<header class="sc-spiel-kopf"><button data-aktion="uebersicht" aria-label="Rundenübersicht öffnen">${position + 1} / ${stand.szenen.length} Szenen</button>
-      <span>${stand.phase === "test" ? "Testvorschau" : "Entscheiden"}${nummer >= 0 ? ` · Entscheidung ${nummer + 1} / ${schritte.length}` : ""}</span><button data-aktion="schliessen" aria-label="Runde schließen" ${busy ? "disabled" : ""}>✕</button></header>
+      <span>${stand.phase === "test" ? "Testvorschau" : "Entscheiden"}${nummer >= 0 ? ` · Entscheidung ${nummer + 1} / ${schritte.length}` : ""}</span>${bildschirmAktionen()}</header>
       <div class="sc-fortschritt" role="progressbar" aria-label="Gespeicherte Szenen" aria-valuemin="0" aria-valuemax="${stand.szenen.length}" aria-valuenow="${Object.keys(stand.stimmen).length}"><span style="width:${100 * Object.keys(stand.stimmen).length / stand.szenen.length}%"></span></div>
       <div class="sc-spiel-mitte"><div class="sc-fragetitel"><p class="sc-spiel-meta">${esc(szene().titel)}</p><h1 tabindex="-1">${titel[schritt]}</h1></div>
       ${schritt === "video" && szene().kontext ? `<p class="sc-kontext">${esc(szene().kontext)}</p>` : ""}${entscheidung()}
-      <p class="sc-spiel-status${meldung ? " sc-status-fehler" : ""}" data-spiel-status role="status">${esc(meldung || (ausgewaehlt && schritt !== "text" ? `Gewählt: ${schritt === "wahl" ? ausgewaehlt : BESCHRIFTUNGEN[ausgewaehlt]}` : ""))}</p></div>
+      <p class="sc-spiel-status${meldung ? " sc-status-fehler" : ""}" data-spiel-status role="status">${esc(meldung || (ausgewaehlt && schritt !== "text" ? `Gewählt: ${schritt === "wahl" ? ausgewaehlt : BESCHRIFTUNGEN[ausgewaehlt]}` : ""))}</p><span class="sc-vollbild-meldung" data-vollbild-status role="status" hidden></span></div>
       <footer class="sc-spiel-fuss"><div class="sc-werkzeuge">${schritt !== "video" ? '<button data-aktion="video">Video erneut ansehen</button>' : '<button data-aktion="antworten">Zur Entscheidung</button>'}
       ${nummer > 0 || schritt === "pruefen" ? '<button data-aktion="zurueck">Zurück</button>' : ""}
       <button data-aktion="enthalten" ${busy ? "disabled" : ""}>Nicht beurteilbar</button></div>
       ${reloadNoetig ? '<button class="sc-weiter" data-aktion="aktualisieren">Runde aktualisieren</button>' : schritt === "pruefen" ? `<button class="sc-weiter" data-aktion="speichern" ${busy ? "disabled" : ""}>${busy ? "Wird gespeichert …" : "Speichern & weiter"}</button>` : nummer >= 0 ? `<button class="sc-weiter" data-aktion="weiter" ${!schrittGueltig(szene(), entwurf(), schritt) ? "disabled" : ""}>${nummer < schritte.length - 1 ? "Weiter zur Karte" : "Antwort prüfen"}</button>` : ""}</footer>`;
     shell.querySelector("h1").focus();
+    aktualisiereVollbild();
     verdrahteGesten();
   }
 
@@ -301,6 +326,7 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
       stoppeVideo(); position = Number(b.dataset.szene); schritt = "video"; nachVideo = null; meldung = ""; render(); starteVideo(); return;
     }
     const aktion = b.dataset.aktion;
+    if (aktion === "vollbild") { vollbildSteuerung.wechseln(); return; }
     if (aktion === "schliessen") { schliessen(); return; }
     if (aktion === "aktualisieren") { schliessen(); aktualisieren(); return; }
     if (aktion === "hochformat") { hochformatErlaubt = true; render(); starteVideo(); return; }
@@ -327,7 +353,7 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
   document.addEventListener("keydown", tastatur);
   viewport?.addEventListener("resize", viewportAnpassen);
   viewport?.addEventListener("scroll", viewportAnpassen);
-  render(); vollbild();
+  render(); vollbildSteuerung.anfordern();
   if (!mussDrehen()) starteVideo();
   return { schliessen };
 }

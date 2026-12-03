@@ -14,6 +14,7 @@ async function browser(antworten, query = "") {
     DATENBANK:{adresse:"https://example.invalid",oeffentlicherSchluessel:"test"},
     starteSzenenSpiel: optionen => { spiel = optionen; return { schliessen() {} }; },
     szenenVideo: () => null,
+    bildschirmHinweis: () => "",
     SchiriAnmeldung:{erstelleAnmeldung:()=>({abonniere(fn){fn({id:"m",pin:"x"});}})},
     SchiriLoginDialog:{erstelleLoginDialog:()=>({})},
     fetch:async(_,{body})=>{request.push(JSON.parse(body));const [status,data]=antworten.shift();return {ok:status===200,status,json:async()=>data};},
