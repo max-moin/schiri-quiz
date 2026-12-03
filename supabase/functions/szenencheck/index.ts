@@ -5,7 +5,7 @@ const admin = createClient(basis, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 const clips = admin.storage.from("szenencheck-clips");
-const origins = new Set(["https://www.schiri-loebtauer-kickers.com", "https://schiri-loebtauer-kickers.com"]);
+const origins = new Set(["https://www.schiri-loebtauer-kickers.com", "https://schiri-loebtauer-kickers.com", "https://schiri-vereinsseite-dowginqlz-schiri-quiz.vercel.app", "https://schiri-vereinsseite-git-codex-szenencheck-wi-073bf6-schiri-quiz.vercel.app"]);
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const object = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
 const clean = (x: unknown, max: number) => typeof x === "string" && x.length <= max ? x.trim() : null;

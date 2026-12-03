@@ -39,3 +39,182 @@
 .sc-statistik ul{list-style:none;padding:0;display:grid;gap:10px}
 .sc-statistik label{display:grid;gap:3px}
 .sc-statistik meter{width:100%;height:16px;accent-color:#246446}
+
+/* Ein Arbeitsraum für Video und Entscheidung. Die Vereinsseite dahinter bleibt unverändert. */
+.sc-einstieg-hilfe{padding-left:1.2rem;color:#37524a}
+body.sc-spiel-offen{overflow:hidden}
+.sc-spiel{--sc-akzent:#8de0b3;--sc-flaeche:#242c32;position:fixed;inset:0;z-index:80;height:var(--sc-hoehe,100dvh);box-sizing:border-box;display:grid;grid-template-rows:auto 3px minmax(0,1fr) auto;gap:0;background:#141a1e;color:#f5f7f8;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font:16px/1.35 system-ui,sans-serif;overscroll-behavior:contain}
+.sc-spiel *{box-sizing:border-box}
+.sc-spiel button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:var(--sc-flaeche)}
+.sc-spiel button:disabled{opacity:.45;cursor:default}
+.sc-spiel :is(button,textarea):focus-visible{outline:3px solid #8de0b3;outline-offset:3px}
+.sc-spiel-kopf{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:.9rem;color:#cbd6dd}
+.sc-spiel-kopf button{background:transparent;padding:6px 10px}
+.sc-spiel-kopf>span{text-align:center}
+.sc-fortschritt{height:3px;background:#30393e;border-radius:2px;overflow:hidden}
+.sc-fortschritt>span{display:block;height:100%;background:var(--sc-akzent)}
+.sc-spiel-mitte{min-height:0;display:flex;flex-direction:column;gap:6px;padding:8px 0 0;overflow:auto;overscroll-behavior:contain}
+.sc-fragetitel{flex:none;text-align:center}
+.sc-spiel-meta{color:#acbdc8;font-size:.875rem;margin:0 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-fragetitel h1{font-size:clamp(1.15rem,4vh,1.8rem);line-height:1.2;margin:0;font-weight:750}
+.sc-kontext{font-size:.9rem;color:#d0dbe1;margin:0;text-align:center;max-height:3em;overflow:auto;flex:none}
+.sc-kompass{min-height:156px;flex:1 0 156px;display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,.34fr) minmax(0,1fr);grid-template-rows:repeat(3,minmax(48px,1fr));gap:6px;max-width:1100px;width:100%;margin-inline:auto}
+.sc-spiel .sc-antwort{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,24px);min-width:0;min-height:48px;position:relative;font-size:clamp(1rem,2.4vw,1.5rem);font-weight:700;overflow-wrap:anywhere;box-shadow:inset 0 0 0 2px transparent;transition:background .12s,box-shadow .12s}
+.sc-antwort small{font-size:.875rem;font-weight:400;color:#b5c5ce}
+.sc-antwort[aria-pressed=true],.sc-spiel .sc-antwort.sc-wischziel{background:#234235;box-shadow:inset 0 0 0 2px var(--sc-akzent)}
+.sc-antwort[data-wert=gelb][aria-pressed=true],.sc-antwort[data-wert=gelb].sc-wischziel{box-shadow:inset 0 0 0 2px #ffd341;background:#413c27}
+.sc-antwort[data-wert=rot][aria-pressed=true],.sc-antwort[data-wert=rot].sc-wischziel{box-shadow:inset 0 0 0 2px #ff6268;background:#45292e}
+.sc-richtung-links{grid-area:2/1/3/2}
+.sc-richtung-rechts{grid-area:2/3/3/4}
+.sc-richtung-oben{grid-area:1/1/2/4;justify-self:center;width:44%}
+.sc-richtung-unten{grid-area:3/1/4/4;justify-self:center;width:44%}
+.sc-kompass-pfiff{grid-template-rows:minmax(80px,1fr);padding-block:10px;min-height:100px;flex-basis:100px}
+.sc-kompass-pfiff .sc-richtung-links{grid-area:1/1/2/2}
+.sc-kompass-pfiff .sc-richtung-rechts{grid-area:1/3/2/4}
+.sc-kompass-pfiff .sc-antwort{flex-direction:column}
+.sc-zeichen{display:inline-grid;place-items:center;flex:none;width:clamp(28px,5vh,48px);height:clamp(28px,5vh,48px);font-size:clamp(24px,5vh,40px);line-height:1}
+.sc-zeichen-keine{border:2px solid #edf2f5;border-radius:50%}
+.sc-zeichen-gelb,.sc-zeichen-rot,.sc-zeichen-gelb_rot{position:relative;width:clamp(22px,4vh,36px);height:clamp(30px,6vh,48px);border-radius:3px;background:#ffd341;transform:rotate(8deg)}
+.sc-zeichen-rot{background:#f64b57}
+.sc-zeichen-gelb_rot{background:#f64b57;transform:rotate(12deg);margin-left:10px}
+.sc-zeichen-gelb_rot:before{content:"";position:absolute;inset:0;background:#ffd341;border-radius:3px;transform:translate(-9px,-3px) rotate(-22deg)}
+.sc-spiel-status{min-height:1.3em;max-height:2.6em;overflow:auto;text-align:center;font-size:.875rem;margin:0;color:#d4e5db;flex:none}
+.sc-spiel-fuss{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:6px;min-height:52px}
+.sc-werkzeuge{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sc-werkzeuge button{font-size:.875rem;padding:8px 10px;background:transparent;color:#c9d6de}
+.sc-spiel .sc-weiter{background:var(--sc-akzent);color:#13251b;font-weight:750;flex:none;min-width:155px}
+.sc-mehrfach{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(64px,1fr);gap:10px;align-content:start;padding:4px}
+.sc-mehrfach .sc-antwort{padding:14px;text-align:left;justify-content:flex-start}
+.sc-schreiben{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;max-width:850px;width:100%;margin-inline:auto}
+.sc-schreiben label{font-size:.9rem;color:#c9d6de}
+.sc-schreiben textarea{flex:1;width:100%;min-height:80px;border:1px solid #58666e;border-radius:12px;background:#242c32;color:#fff;resize:none;font:1rem/1.5 system-ui,sans-serif;padding:12px}
+.sc-schreibinfo{display:flex;justify-content:space-between;gap:12px;color:#b5c5ce;font-size:.875rem}
+#sc-text-anzahl{white-space:nowrap}
+.sc-pruefen{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:10px;padding:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.sc-spiel .sc-pruefantwort{width:min(100%,800px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:14px;text-align:left}
+.sc-pruefantwort>strong{flex-basis:100%;font-size:1.1rem;white-space:pre-wrap}
+.sc-pruefantwort>span,.sc-pruefantwort>small{font-size:.875rem;color:#c4d2da}
+.sc-pruefen p{font-size:.9rem;color:#c4d2da;margin:4px 0}
+.sc-pruefen .sc-gewaehlt{font-size:1.5rem;color:#fff}
+.sc-drehen{grid-area:1/1/-1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:34rem;margin:auto;gap:12px;padding:16px}
+.sc-drehen h1{font-size:1.7rem;margin:0}
+.sc-drehen p{margin:0}
+.sc-dreh-symbol{font-size:3.6rem;color:var(--sc-akzent)}
+.sc-leise{color:#b5c5ce;font-size:.9rem}
+.sc-abschluss{grid-area:3/1/4/2;overflow:auto;width:min(100%,850px);margin-inline:auto;padding:16px}
+.sc-abschluss h1{margin:.4rem 0;font-size:1.8rem}
+.sc-abschluss ul{padding:0;list-style:none;display:grid;gap:10px}
+.sc-abschluss li button{width:100%;text-align:left;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+.sc-abschluss li small{color:#bdcbd3}
+.sc-spiel-video{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto}
+.sc-spiel-video>.video-einbettung{width:min(100%,650px)}
+.sc-spiel-video .video-platzhalter{min-height:110px;aspect-ratio:auto}
+.sc-spiel-video .video-karten-aktionen,.sc-spiel-video .video-info-panel{display:none}
+.sc-privat-buehne{flex:1;min-height:0;width:100%;display:flex;justify-content:center;background:#000}
+.sc-privat-buehne video{height:100%;width:100%;object-fit:contain;display:block}
+.sc-privat-bedienung{display:flex;gap:12px;padding-top:8px}
+.sc-raum .video-gross-overlay{z-index:100;background:#0d1216}
+.sc-raum .video-gross-schliessen-button{font-size:1rem}
+.sc-raum .video-gross-spieler-halter{margin-top:50px}
+.sc-raum .video-status,.sc-raum .video-button-beschriftung{font-size:.9rem}
+@media (orientation:landscape) and (max-height:560px){
+  .sc-spiel{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom))}
+  .sc-spiel-mitte{padding-top:4px;gap:3px}
+  .sc-kompass{grid-template-rows:repeat(3,minmax(44px,1fr));gap:4px;min-height:152px;flex-basis:152px}
+  .sc-kompass-pfiff{grid-template-rows:minmax(60px,1fr);padding-block:4px;min-height:80px;flex-basis:80px}
+  .sc-kompass .sc-antwort{padding:5px 8px;gap:10px}
+  .sc-spiel-fuss{gap:4px;padding-top:3px}
+  .sc-werkzeuge{gap:0}
+  .sc-werkzeuge button{padding:6px 8px}
+  .sc-raum .video-gross-spieler-halter{margin-top:0}
+  .sc-raum .video-gross-overlay{padding:0}
+  .sc-raum .video-gross-inhalt{height:100dvh}
+  .sc-raum .video-gross-spieler-halter{width:100vw;height:100dvh;padding:6px}
+  .sc-raum .video-dialog-sitzung{height:100%}
+  .sc-raum .video-spieler-buehne{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 60px;grid-template-rows:minmax(0,1fr);align-items:center;gap:6px}
+  .sc-raum .video-spieler-halter{min-height:0;width:min(100%,calc((100dvh - 12px)*16/9));grid-area:1/1}
+  .sc-raum .video-bedienleiste{grid-area:1/2;align-self:end;flex-direction:column;flex-wrap:nowrap;padding:50px 0 6px}
+  .sc-raum .video-gross-schliessen-button{width:44px;height:44px;min-width:44px;padding:0;right:max(8px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top))}
+  .sc-raum .video-gross-overlay .video-button-beschriftung{display:none}
+}
+@media (orientation:portrait){
+  .sc-kompass{grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr)}
+  .sc-kompass .sc-antwort{flex-direction:column;padding:10px 6px}
+  .sc-richtung-oben,.sc-richtung-unten{width:65%}
+  .sc-spiel-fuss{flex-wrap:wrap}
+  .sc-spiel .sc-weiter{flex:1}
+  .sc-mehrfach{grid-template-columns:1fr}
+  .sc-schreibinfo{flex-wrap:wrap}
+  .sc-spiel.sc-textmodus .sc-spiel-mitte{overflow:auto}
+  .sc-spiel.sc-textmodus .sc-schreiben{flex:1 0 130px}
+}
+@media (prefers-reduced-motion:reduce){.sc-spiel *{transition:none!important}}
+
+/* Die verfügbare Höhe zählt, nicht die Bildschirmgröße: Safari blendet im
+   Querformat bis zu zwei Browserleisten ein. Container Queries reagieren
+   auch dann korrekt, wenn nur der Visual Viewport kleiner wird. */
+.sc-spiel{container:sc-spiel / size;top:var(--sc-oben,0px);bottom:auto;overflow:hidden}
+body.sc-spiel-offen .video-gross-overlay{top:var(--sc-oben,0px);bottom:auto;height:var(--sc-hoehe,100dvh)}
+body.sc-spiel-offen .video-gross-inhalt,
+body.sc-spiel-offen .video-gross-spieler-halter{max-height:var(--sc-hoehe,100dvh)}
+@container sc-spiel (max-height:340px){
+  .sc-fragetitel .sc-spiel-meta{display:none}
+  .sc-fragetitel h1{font-size:1.15rem;line-height:1.2}
+  .sc-spiel-mitte{gap:4px;padding-top:4px}
+  .sc-kompass{flex-basis:140px;min-height:140px;grid-template-rows:repeat(3,minmax(44px,1fr));gap:4px}
+  .sc-kompass-pfiff{flex-basis:80px;min-height:80px;grid-template-rows:minmax(72px,1fr);padding-block:4px}
+  .sc-kompass .sc-antwort{min-height:44px;padding:4px 8px;gap:10px;font-size:1rem}
+  .sc-kompass .sc-zeichen{width:26px;height:26px;font-size:24px}
+  .sc-kompass :is(.sc-zeichen-gelb,.sc-zeichen-rot,.sc-zeichen-gelb_rot){width:20px;height:30px}
+  .sc-spiel-status:not(.sc-status-fehler){position:absolute;width:1px;height:1px;min-height:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .sc-status-fehler{flex-shrink:0;max-height:none;text-align:left}
+  .sc-werkzeuge{flex-wrap:nowrap}
+  .sc-werkzeuge button{white-space:nowrap;padding-inline:8px}
+  .sc-spiel-fuss{min-height:48px}
+  .sc-schreiben{flex-shrink:0;min-height:120px}
+}
+.sc-spiel-aktionen{display:flex;align-items:center;gap:4px;flex:none}
+.sc-spiel .sc-spiel-aktionen [data-aktion=vollbild]{font-size:.875rem;background:#25323a;white-space:nowrap}
+.sc-vollbild-meldung{flex:none;padding:6px 10px;margin:0;color:#d4e5db;font-size:.875rem;line-height:1.35;background:#25323a;border-radius:8px}
+.sc-bildschirm-hilfe{margin-top:1rem;padding:12px 0;border-top:1px solid #ceddd6}
+.sc-bildschirm-hilfe summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}
+.sc-bildschirm-hilfe summary:before{content:"+";margin-right:10px;font-size:1.2rem}
+.sc-bildschirm-hilfe[open] summary:before{content:"−"}
+.sc-inhalt .sc-app-hinweis{margin-top:1rem;color:#37524a;font-size:.9rem}
+.sc-raum .sc-video-vollbild{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:5;min-width:44px;min-height:44px;border:1px solid #7f8e98;border-radius:12px;background:#1a2934;color:#fff;font:1.6rem/1 system-ui;cursor:pointer}
+.sc-raum .sc-video-vollbild:focus-visible{outline:3px solid #8de0b3;outline-offset:3px}
+@media (orientation:landscape) and (max-height:560px){
+  .sc-raum .sc-video-vollbild{left:auto;right:max(8px,env(safe-area-inset-right));top:max(60px,calc(env(safe-area-inset-top) + 52px));width:44px;height:44px;padding:0}
+}
+
+/* Die gesamte Antwortkarte folgt der Geste; es gibt keinen zentralen Griff. */
+.sc-wischbereich{flex:1 0 156px;min-height:156px;display:flex;position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pinch-zoom;border-radius:12px}
+.sc-wischbereich:has(.sc-kompass-pfiff){flex-basis:100px;min-height:100px}
+.sc-wischbereich .sc-kompass{flex:1;transition:transform .16s ease-out}
+.sc-wischbereich .sc-kompass.sc-wischt{transition:none}
+.sc-antwort[aria-pressed=true]:after{content:"✓";position:absolute;right:8px;top:3px;font-size:1rem;color:#fff}
+.sc-kopf-szene{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-spiel :is(summary,[data-wischflaeche]):focus-visible{outline:3px solid #8de0b3;outline-offset:-3px}
+.sc-spiel .sc-sr-only{position:absolute;width:1px;height:1px;min-height:0;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sc-spiel .sc-symbolknopf{display:inline-grid;place-items:center;min-width:44px;width:44px;height:44px;padding:10px}
+.sc-symbolknopf svg{width:24px;height:24px}
+.sc-spiel-hilfe{position:relative}
+.sc-spiel-hilfe summary{display:grid;place-items:center;list-style:none;cursor:pointer;width:44px;height:44px;color:#c9d6de;font-weight:700;border-radius:50%}
+.sc-spiel-hilfe summary::-webkit-details-marker{display:none}
+.sc-spiel-hilfe[open] summary{background:#32434b}
+.sc-spiel-hilfe>div{position:fixed;z-index:2;bottom:70px;left:max(12px,env(safe-area-inset-left));width:min(440px,calc(100% - 24px));max-height:calc(100% - 130px);overflow:auto;padding:12px 16px;border:1px solid #58666e;border-radius:12px;background:#242c32;color:#e5edf1;font-size:.875rem;box-shadow:0 6px 25px #0006}
+.sc-spiel-hilfe p{margin:0 0 8px}
+.sc-spiel-hilfe p:last-child{margin:0}
+.sc-einstieg-details{margin-top:1rem;color:#37524a}
+.sc-einstieg-details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}
+.sc-einstieg-details>summary:before{content:"+";margin-right:10px}
+.sc-einstieg-details[open]>summary:before{content:"−"}
+.sc-inhalt .sc-aktualisieren{width:44px;padding:8px;font-size:1.4rem;line-height:1}
+@media (orientation:landscape) and (max-height:560px){
+  .sc-wischbereich{min-height:152px;flex-basis:152px}
+  .sc-wischbereich:has(.sc-kompass-pfiff){min-height:80px;flex-basis:80px}
+}
+@container sc-spiel (max-height:340px){
+  .sc-wischbereich{min-height:140px;flex-basis:140px}
+  .sc-wischbereich:has(.sc-kompass-pfiff){min-height:80px;flex-basis:80px}
+}
