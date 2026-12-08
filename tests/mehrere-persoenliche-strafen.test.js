@@ -247,7 +247,7 @@ test("zwei Karten fuer denselben Spieler landen als Liste im Antwort-JSON", asyn
 test("Strafstoß Gast und Gelb für den Heimtrainer erreichen die Speicherung", async (t) => {
   const frage = {
     ...FRAGE,
-    frage_text: "Ein Teamoffizieller wirft nach der Strafstoßentscheidung eine Flasche gegen die Bande.",
+    frage_text: "Synthetische Icon-Frage zur Rolle eines Teamoffiziellen.",
     fordert_fortsetzung: true,
     fordert_fortsetzung_fuer: true,
     fordert_fortsetzung_ort: false,
