@@ -8,6 +8,7 @@ const web = read("src/website/szenencheck-seite.js");
 
 test("Szenencheck hat einen eigenen, nicht bewerteten Arbeitsraum", () => {
   assert.match(read("src/website/modus-seite.js"), /href="szenencheck.html"/);
+  assert.doesNotMatch(read("src/website/modus-seite.js"), /Pilot mit Code/);
   assert.match(read("szenencheck.html"), /content="noindex"/);
   assert.match(web, /gastErlaubt: false/);
   assert.match(web, /credentials: "omit"/);

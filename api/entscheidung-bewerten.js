@@ -17,6 +17,7 @@ import {
 } from "../server/api-helpers.js";
 import { ICON_NACHFRAGE_FREIGEGEBEN, nachfrageAntwort, offeneNachfrage, begruendungsStatus } from '../server/icon-nachfrage.js';
 import { ausfuehrungsortId, pruefeAuswahlOrt } from "../src/shared/ausfuehrungsorte.js";
+import { ROLLEN as ROLLENOPTIONEN } from "../src/website/entscheidungs-optionen.js";
 
 const FORTSETZUNGEN = new Set([
   "weiterspielen", "direkter_freistoss", "indirekter_freistoss",
@@ -31,7 +32,9 @@ const KARTEN = new Set(["gelb", "gelb_rot", "rot"]);
 // Die Datenbank laesst position 1..4.
 const HOECHSTENS_STRAFEN = 4;
 const MANNSCHAFTEN = new Set(["heim", "gast"]);
-const ROLLEN = new Set(["feldspieler", "torwart", "auswechselspieler", "trainer"]);
+// Die gespeicherten Rollenschlüssel sind dieselben wie im Antwortformular.
+// Auch Altantworten mit der Sammelrolle „trainer“ bleiben gültig.
+const ROLLEN = new Set(Object.keys(ROLLENOPTIONEN));
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const OHNE_ORTSFRAGE = new Set(["weiterspielen", "strafstoss", "eckstoss", "abstoss", "anstoss"]);
 
