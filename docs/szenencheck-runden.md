@@ -12,6 +12,61 @@ Migration für die zusätzlichen privaten Tabellen und RPC lokal prüfen, dann d
 
 Die lokale Prüfsuite nutzt ausschließlich synthetische Daten: `node tests/szenencheck-v2.local.mjs /absoluter/pfad/zu/pglite/dist/index.js`. Website-Tests: `node --test tests/*.test.js`.
 
+## Spieleransicht im Querformat
+
+Die offene Runde startet über „Runde starten“ in einer bildschirmfüllenden Ansicht.
+Auf schmalen Touchgeräten bittet ein eigener Bildschirm um Querformat. Als
+bedienbare Rückfallebene bleibt „Im Hochformat fortfahren“ verfügbar. Echtes
+Browser-Vollbild wird beim Start angefragt; falls das Gerät es nicht unterstützt,
+füllt die Ansicht das verfügbare Browserfenster. Eine Rotation wird nicht erzwungen.
+Die tatsächliche sichtbare Höhe wird über den Visual Viewport für alle Schritte
+berücksichtigt. Bei eingeblendeten Safari-Leisten entfällt redundante Metainformation;
+die Karten behalten mindestens 44 Pixel hohe Tippflächen. Bei extrem wenig Höhe
+scrollt nur der Mittelbereich, ohne die untere Leiste zu überdecken.
+
+Vollbild wird beim Start direkt innerhalb des Klickhandlers für das gesamte
+Dokument angefragt (`navigationUI: hide`). Standard- und ältere WebKit-Element-APIs
+werden anhand ihrer tatsächlichen Verfügbarkeit erkannt. Ein Vollbildknopf bei
+Video und Antworten erlaubt erneutes Aktivieren und Verlassen, ohne den Player
+oder den Antwortentwurf neu aufzubauen. Browserseitige Ablehnung und ein Verlassen
+über Systemtasten bleiben erlaubt. Beim Schließen der Runde wird nur selbst
+geöffnetes Vollbild verlassen.
+
+Auf dem iPhone ist Element-Vollbild in normalen Browser-Tabs nicht zuverlässig
+verfügbar. Natives Video-Vollbild wird nicht als Ersatz verwendet: Dort wären die
+eigenen Bedienelemente und Antwortflächen nicht Teil der Ansicht. Der Einstieg
+verweist deshalb auf die vorhandene Installationsanleitung. Die Website ist mit
+`display: standalone` im Manifest und den Apple-Web-App-Metadaten für den Start
+über das Home-Bildschirm-Symbol ohne URL-/Tableiste konfiguriert. Unter iOS 26 muss
+„Als Web-App öffnen“ beim Hinzufügen eingeschaltet bleiben. Das Manifest erzwingt
+kein Querformat für die übrige Vereinswebsite.
+
+- YouTube nutzt denselben Großbild-Player wie Wochenquiz und Duell, einschließlich
+  eigener Pause-/Wiederholungstasten und automatischem Ausschnittende. Nur der
+  Szenencheck wechselt am Clipende direkt zur Entscheidung; die bisherigen
+  Quiz-/Duell-Endkarten bleiben unverändert. Private Clips behalten kurzlebige
+  signierte URLs und erhalten eigene HTML5-Steuertasten.
+- Pfiff: links Weiterspielen, rechts Foul. Karten: links keine, oben Gelb,
+  rechts Gelb-Rot, unten Rot. Jede Antwort ist direkt antippbar; Wischen startet
+  auf der gesamten Antwortfläche, auch auf den Antwortknöpfen. Die Karte folgt
+  der Bewegung und blendet beim Loslassen kurz in Wischrichtung aus. Diagonale, zu kurze oder abgebrochene
+  Gesten wählen nichts. Die Pfeiltasten sind eine zusätzliche Alternative.
+- Bei „detail“ folgen Pfiff und Karte getrennt aufeinander. Multiple Choice zeigt
+  große Tippflächen für genau eine der angebotenen Optionen. Freitext hat eine
+  eigene Schreibansicht mit bis zu 1200 Zeichen und ohne Drehsperre beim Tippen.
+- Die Auswahl wird vor dem Speichern zusammengefasst. Erst „Speichern“
+  sendet eine vollständige Antwort im bisherigen Gateway-Format. „Nicht
+  beurteilbar“ wird ebenfalls erst nach Bestätigung gespeichert.
+- Entwürfe bleiben im Arbeitsspeicher, auch nach Wiederholung oder Schließen der
+  Spielansicht. Sie sind nach Neuladen der Seite weg. Konto-, Runden- und
+  Testphasenwechsel verwerfen alte Entwürfe. Netzwerkfehler erhalten die Auswahl;
+  bei abgelaufenen oder gewechselten Phasen ist ein erneuter Rundenabruf nötig.
+- Die Übersicht zeigt gespeicherte Antworten und erlaubt Korrekturen. Keine
+  Sofortbewertung, keine Quizpunkte und kein Gruppenvergleich vor dem Rückblick.
+
+Diese Änderung benötigt keine Datenbankmigration und ändert weder Runden noch
+gespeicherte Stimmen beim bloßen Öffnen der Seite.
+
 ## Ein gemeinsamer Einstieg „Entscheiden“
 
 1. **Orientierung:** Ein Einstieg in der App, getrennte Ansichten „Szenen“ und
@@ -31,3 +86,27 @@ Die lokale Prüfsuite nutzt ausschließlich synthetische Daten: `node tests/szen
    Alte Links mit lesbarem Einstieg erhalten, historische Bewertungen und
    Teststimmen niemals mit regulären Vereinsstimmen zusammenfassen. Kein
    stilles Umschalten laufender Runden; RBC-Material bleibt offline.
+
+
+## Nächster Schritt: verständliche Bedienung mit weniger Text
+
+Der Entscheiden-Modus setzt die Richtung für weitere Ansichten: bekannte Symbole
+für Wiederholen und Zurück, kurze Beschriftungen bei fachlichen Antworten,
+Bedienhinweise erst auf Wunsch. Die normale Ansicht zeigt Aufgabe, Antworten und
+nächsten Schritt. Auswahl bleibt sichtbar markiert und vor dem Senden korrigierbar.
+Wischen startet überall auf der Antwortkarte; kein Ziehen von einem festen Griff.
+Tippen und Tastatur bleiben gleichwertig. Bei reduzierter Bewegung entfällt die
+Wischanimation. Wenn die Antwortfläche vertikal scrollen muss, hat das Scrollen
+Vorrang vor vertikalen Gesten; die Karten bleiben antippbar.
+
+Als Orientierung dienen die Interaktionsprinzipien aus ISO 9241-110: Aufgabenbezug,
+Selbstbeschreibung, Erwartungskonformität, Erlernbarkeit, Steuerbarkeit und Umgang
+mit Fehlern sowie eine angenehme Nutzung. Das ist eine Gestaltungsrichtung und
+keine Aussage über eine geprüfte Normkonformität.
+
+Für spätere Änderungen jeweils eine Ansicht bearbeiten und auf echten Geräten
+prüfen: zuerst Einstieg/Anmeldung und Navigation, danach Wochenquiz, dann Rückblick
+und Planung. Wiederholte Erklärungen entfernen; nötige Fristen, Fehler und
+Datenschutzhinweise dort belassen, wo sie eine Entscheidung beeinflussen. Icons nur
+für bekannte Aktionen einsetzen; fachlich mehrdeutige Aktionen kurz beschriften.
+Screenreader-Namen, sichtbarer Tastaturfokus und ausreichende Tippflächen erhalten.

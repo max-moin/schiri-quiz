@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { pruefeForm, pruefeVollstaendig } from "../api/entscheidung-bewerten.js";
+import { bewerteEntscheidung, pruefeForm, pruefeVollstaendig } from "../api/entscheidung-bewerten.js";
+import { ROLLEN } from "../src/website/entscheidungs-optionen.js";
 
 /* ============================================================
    Mehrere persoenliche Strafen (v104, 31.08.2026)
@@ -241,6 +242,73 @@ test("zwei Karten fuer denselben Spieler landen als Liste im Antwort-JSON", asyn
   // Die erste Strafe steht zusaetzlich in den alten Einzelfeldern: die
   // Klartextzeile der Datenbank liest weiterhin diese.
   assert.equal(gesendet.koerper.antwort.persoenliche_strafe, "gelb");
+});
+
+test("Strafstoß Gast und Gelb für den Heimtrainer erreichen die Speicherung", async (t) => {
+  const frage = {
+    ...FRAGE,
+    frage_text: "Synthetische Icon-Frage zur Rolle eines Teamoffiziellen.",
+    fordert_fortsetzung: true,
+    fordert_fortsetzung_fuer: true,
+    fordert_fortsetzung_ort: false,
+    fordert_strafe_nummer: false,
+  };
+  const modul = await baueModul();
+  const karte = modul.baueFrageElement(frage);
+  klickeWert(karte, "strafstoss");
+  klickeWert(karte, "gast");
+  klickeWert(karte, "gelb");
+  klickeWert(bloecke(karte)[0], "heim");
+  const auswahl = alle(bloecke(karte)[0], "select")[0];
+  const trainer = alle(auswahl, "option").find((opt) => opt.textContent === "Trainer");
+  assert.ok(trainer);
+  auswahl.value = trainer.value;
+  auswahl.ausloesen("change");
+  const knopf = senden(karte);
+  assert.equal(gesperrt(knopf), false);
+  knopf.ausloesen("click");
+  await new Promise((weiter) => setTimeout(weiter, 0));
+  const { antwort } = gesendet.koerper;
+  assert.equal(antwort.spielfortsetzung, "strafstoss");
+  assert.equal(antwort.fortsetzung_fuer, "gast");
+  assert.deepEqual(antwort.strafen, [{ strafe: "gelb", fuer_mannschaft: "heim", strafe_fuer_rolle: "trainer_einzeln" }]);
+  assert.equal(antwort.strafe_fuer_rolle, "trainer_einzeln");
+
+  const alt = process.env.SUPABASE_SECRET_KEY;
+  process.env.SUPABASE_SECRET_KEY = "sb_secret_fiktive_testkonfiguration";
+  t.after(() => {
+    if (alt === undefined) delete process.env.SUPABASE_SECRET_KEY;
+    else process.env.SUPABASE_SECRET_KEY = alt;
+  });
+  const aufrufe = [];
+  t.mock.method(globalThis, "fetch", async (url, opts) => {
+    const rpc = new URL(url).pathname.split("/").at(-1);
+    aufrufe.push(rpc);
+    assert.deepEqual(JSON.parse(opts.body).p_antwort.strafen, antwort.strafen);
+    const body = rpc === "entscheidung_kontext_v3" ? { ...frage, kern_richtig: true } : { korrekt: true };
+    return new Response(JSON.stringify(body));
+  });
+  const res = {
+    setHeader() {},
+    status(code) { this.statusCode = code; return this; },
+    json(body) { this.body = body; return this; },
+  };
+  await bewerteEntscheidung({ method: "POST", body: gesendet.koerper }, res, { nachfrageFreigegeben: false });
+  assert.equal(res.statusCode, 200, JSON.stringify(res.body));
+  assert.deepEqual(aufrufe, ["entscheidung_kontext_v3", "entscheidung_antwort_speichern_v2"]);
+});
+
+test("jede im Quiz angebotene Rolle ist für neue und alte Antwortformate gültig", () => {
+  const kontext = { fordert_fortsetzung: false, fordert_strafe_mannschaft: false };
+  for (const rolle of Object.keys(ROLLEN)) {
+    const einzeln = { persoenliche_strafe: "gelb", strafe_fuer_rolle: rolle };
+    const liste = { strafen: [{ strafe: "gelb", strafe_fuer_rolle: rolle }] };
+    for (const antwort of [einzeln, liste]) {
+      assert.equal(pruefeForm(antwort), null, rolle);
+      assert.equal(pruefeVollstaendig(antwort, kontext), null, rolle);
+    }
+  }
+  assert.match(pruefeForm({ strafe_fuer_rolle: "constructor" }), /Rolle/);
 });
 
 // ============================================================
