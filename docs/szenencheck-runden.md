@@ -12,6 +12,14 @@ Migration für die zusätzlichen privaten Tabellen und RPC lokal prüfen, dann d
 
 Die lokale Prüfsuite nutzt ausschließlich synthetische Daten: `node tests/szenencheck-v2.local.mjs /absoluter/pfad/zu/pglite/dist/index.js`. Website-Tests: `node --test tests/*.test.js`.
 
+### Online-Wochenplanung und Teilnahme
+
+- Szenen bei „Szenenbestand“ einmal im vorhandenen gemeinsamen Katalog anlegen. Das Wochen-Plus fügt Bestandsszenen der gewählten KW hinzu. Ein privater Clip kann an der eingeplanten Szene hinterlegt werden und gehört weiterhin zur Runde seines Vereins.
+- Wochenplanung, Teilnahme und Standardauswahl liegen auf dem Server. Der Obmann eines anderen Vereins muss dessen Zugang einmal zur Verbindung bestätigen; das Passwort wird nicht in der Verbindung hinterlegt. Verbinden allein schaltet keine Runde frei.
+- Eine Runde kann ganze verbundene Vereine, einzelne Mitglieder oder Ausnahmen umfassen. Nur angemeldete, noch aktive Mitglieder sind teilnahmeberechtigt. Laden, signierte Clip-Links und Abgabe prüfen diese Rechte auf dem Server. Eine Sperre löscht keine vorhandenen Stimmen; bereits ausgestellte Clip-Links laufen wie bisher nach kurzer Zeit ab.
+- Bestehende Runden ohne ausgewählte Zielgruppe bleiben auf ihren bisherigen Verein beschränkt. Szenenfassungen mit laufendem Test oder Vereinsstart bleiben fest; die Teilnahme an einer noch nicht beendeten Runde kann ausdrücklich geändert werden.
+- Reihenfolge vor Freigabe: Migration und Edge Function `szenencheck` in einer Testumgebung prüfen, dann passende App bauen. Die neue App-Aktion `v2-wochenplanen` ist absichtlich separat: Eine alte Edge Function soll keinen Wochenauftrag in eine unverknüpfte Runde umwandeln.
+
 ## Spieleransicht im Querformat
 
 Die offene Runde startet über „Runde starten“ in einer bildschirmfüllenden Ansicht.

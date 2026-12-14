@@ -55,14 +55,18 @@ function v2(x: Record<string, unknown>, aktion: string): Record<string, unknown>
   if (x.testpasswort != null && !testpasswort) return null;
   const basis = { aktion, passwort, ...(["v2-verwaltung","v2-planen"].includes(aktion) && testpasswort ? {testpasswort} : {}) };
   if (aktion === "v2-verwaltung" || aktion === "v2-upload") return basis;
-  if (aktion === "v2-planen") {
+  if (aktion === "v2-planen" || aktion === "v2-wochenplanen") {
     const rundendaten = params({ ...x, aktion:"planen" });
     const vorschau = time(x.vorschau), aufloesung = time(x.aufloesung);
     if (!rundendaten || !["aktuell","reserve"].includes(String(x.typ)) || typeof x.freigabe !== "boolean" ||
       (x.typ === "reserve" && x.freigabe) || (x.vorschau != null && !vorschau) ||
       (x.aufloesung != null && !aufloesung) || !Array.isArray(x.tester) ||
       x.tester.length > 30 || x.tester.some(t => !id(t)) || Boolean(vorschau) !== Boolean(x.tester.length)) return null;
-    return { ...rundendaten, ...basis, typ:x.typ, freigabe:x.freigabe, tester:x.tester, vorschau, aufloesung };
+    if (aktion === "v2-wochenplanen" &&
+      (typeof x.woche !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(x.woche) ||
+       typeof x.revision !== "number" || !Number.isSafeInteger(x.revision) || x.revision < 1 || x.testpasswort != null)) return null;
+    return { ...rundendaten, ...basis, typ:x.typ, freigabe:x.freigabe, tester:x.tester, vorschau, aufloesung,
+      ...(aktion === "v2-wochenplanen" ? { woche: x.woche, revision: x.revision } : {}) };
   }
   const runde = id(x.runde);
   if (!runde) return null;

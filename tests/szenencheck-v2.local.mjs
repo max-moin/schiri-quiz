@@ -4,25 +4,26 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 const { PGlite } = await import(pathToFileURL(process.argv[2]));
 const db = new PGlite();
-const c = "00000000-0000-4000-9000-000000000001", other = "00000000-0000-4000-9000-000000000004",
-  m = "00000000-0000-4000-9000-000000000002", ordinary = "00000000-0000-4000-9000-000000000005",
+const c = "a0000000-0000-4000-9000-000000000001", other = "00000000-0000-4000-9000-000000000004",
+  m = "00000000-0000-4000-9000-000000000002", ordinary = "b0000000-0000-4000-9000-000000000005",
   foreign = "00000000-0000-4000-9000-000000000006", z = "00000000-0000-4000-9000-000000000003";
 await db.exec(`
 create role anon; create role authenticated; create role service_role;
 create schema private; create schema storage;
-create table public.vereine(id uuid primary key);
+create table public.vereine(id uuid primary key, name text);
 create table public.schiedsrichter(id uuid primary key, verein_id uuid, name text, aktiv boolean);
 create table storage.buckets(id text, name text, public boolean, file_size_limit integer, allowed_mime_types text[]);
 create table storage.objects(bucket_id text, name text);
 create function public.obmann_verein(p text) returns uuid language sql as $$ select case when p='adm' then '${c}'::uuid when p='adm2' then '${other}'::uuid end $$;
 create function public.schiri_pin_pruefen(m uuid,p text) returns uuid language sql as $$ select verein_id from public.schiedsrichter where id=m and p='pin' $$;
-insert into public.vereine values ('${c}'),('${other}');
+insert into public.vereine values ('${c}','Kickers'),('${other}','Zweiter Verein');
 insert into public.schiedsrichter values ('${m}','${c}','Tester',true),('${ordinary}','${c}','Mitglied',true),('${foreign}','${other}','Fremdverein',true);
 insert into storage.objects values ('szenencheck-clips','${c}/${z}.mp4');
 `);
 const file = relative => readFileSync(new URL(relative,import.meta.url),"utf8");
 await db.exec(file("../supabase/migrations/20261107125701_szenencheck_pilot.sql"));
 await db.exec(file(process.argv[3] ?? "../supabase/migrations/20261201140709_szenencheck_runden_v2.sql"));
+if (process.argv[4]) await db.exec(file(process.argv[4]));
 await db.exec("set role anon");
 await assert.rejects(db.query("select public.szenencheck_gateway_v2('{}')"),{code:"42501"});
 await db.exec("reset role; set role service_role");
@@ -86,5 +87,62 @@ assert.equal((await api("v2-stimme",{runde:andere,szene:z,test:true,antwort:{pfi
 assert.equal((await api("v2-freigeben",{runde:andere,sofort:true})).ok,true);
 assert.equal((await api("v2-laden",{runde:andere},foreign)).fehler,"runde");
 assert.equal((await api("v2-video",{runde:andere,szene:z},foreign)).fehler,"runde");
+if (process.argv[4]) {
+  assert.equal((await api("v2-zurueckziehen",{runde:andere})).ok,true);
+  const montag = new Date();
+  const tag = new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Berlin", year:"numeric", month:"2-digit", day:"2-digit" }).format(montag);
+  const basis = new Date(tag + "T12:00:00Z");
+  basis.setUTCDate(basis.getUTCDate() - ((basis.getUTCDay()+6)%7));
+  const woche = basis.toISOString().slice(0,10);
+  const regeln = [
+    {verein:c.toUpperCase(),alle:true,freigaben:[],sperren:[ordinary.toUpperCase()]},
+    {verein:other,alle:false,freigaben:[foreign],sperren:[]},
+  ];
+  const entwurf = {version:1,titel:"Geteilte Runde",szenen, zielgruppe:regeln};
+  const plan = async (aktion, extra={}, passwort="adm") => (await db.query(
+    "select public.obmann_szenencheck_planung($1::jsonb) as data",[JSON.stringify({aktion,woche,passwort,...extra})])).rows[0].data;
+  await db.exec("reset role; set role anon");
+  assert.deepEqual((await plan("lesen")).vereine.map(v=>v.id),[c]);
+  await assert.rejects(plan("speichern",{revision:0,entwurf}),{code:"42501"});
+  await assert.rejects(plan("verbinden",{zielpasswort:"falsch"}),{code:"42501"});
+  await assert.rejects(plan("verbinden",{zielpasswort:"adm"}),{code:"42501"});
+  assert.deepEqual((await plan("verbinden",{zielpasswort:"adm2"})).vereine.map(v=>v.id),[c,other]);
+  assert.deepEqual((await plan("lesen",{},"adm2")).vereine.map(v=>v.id),[other]);
+  assert.deepEqual((await plan("standard",{vorgabe:regeln})).vorgabe,regeln);
+  assert.equal((await plan("speichern",{revision:0,entwurf})).revision,1);
+  await assert.rejects(plan("speichern",{revision:0,entwurf}),{code:"40001"});
+  assert.equal((await plan("lesen",{},"adm2")).revision,0);
+  await assert.rejects(db.query("select * from private.szenencheck_wochenplanung"),{code:"42501"});
+  await db.exec("reset role; set role service_role");
+  const freigabe = { ...vorlage, titel:entwurf.titel, typ:"aktuell", freigabe:true, woche, revision:1,
+    beginn:date(-200), schluss:date(3000000) };
+  assert.equal((await api("v2-wochenplanen",{...freigabe,revision:0})).fehler,"planung_konflikt");
+  const veroeffentlicht = await api("v2-wochenplanen",freigabe);
+  const {id:geteilt} = veroeffentlicht;
+  assert.ok(geteilt, JSON.stringify(veroeffentlicht));
+  assert.equal((await api("v2-laden",{runde:geteilt},foreign)).phase,"offen");
+  assert.equal((await api("v2-laden",{runde:geteilt},ordinary)).fehler,"runde");
+  assert.equal((await api("v2-video",{runde:geteilt,szene:z},ordinary)).fehler,"runde");
+  assert.equal((await api("v2-video",{runde:geteilt,szene:z},foreign)).pfad,`${c}/${z}.mp4`);
+  assert.equal((await api("v2-stimme",{runde:geteilt,szene:z,test:false,antwort:{pfiff:"foul"}},ordinary)).fehler,"runde");
+  assert.equal((await api("v2-stimme",{runde:geteilt,szene:z,test:false,antwort:{pfiff:"foul"}},foreign)).ok,true);
+  assert.equal((await api("v2-planen",{...normal, tester:[], vorschau:null, passwort:"adm2", freigabe:true})).fehler,"ueberschneidung");
+  await db.exec("reset role; set role anon");
+  await assert.rejects(plan("speichern",{revision:2,entwurf}),{code:"55000"});
+  assert.equal((await plan("lesen")).runde,geteilt);
+  await assert.rejects(plan("teilnahme_runde",{runde:geteilt,vorgabe:[]},"adm2"),{code:"55000"});
+  const nurKickers = [regeln[0]];
+  await plan("teilnahme_runde",{runde:geteilt,vorgabe:nurKickers});
+  await db.exec("reset role; set role service_role");
+  assert.equal((await api("v2-video",{runde:geteilt,szene:z},foreign)).fehler,"runde");
+  await db.exec("reset role");
+  assert.equal((await db.query("select count(*)::int as n from private.szenencheck_v2_stimmen where runde=$1 and person=$2",[geteilt,foreign])).rows[0].n,1);
+  await db.exec("set role anon");
+  await plan("teilnahme_runde",{runde:geteilt,vorgabe:regeln});
+  await plan("trennen",{zielverein:other});
+  await db.exec("reset role; set role service_role");
+  assert.equal((await api("v2-laden",{runde:geteilt},foreign)).fehler,"runde");
+  console.log("Wochen- und Teilnahmeprüfung: Schreibkonflikt, getrennte Konten, Mitgliedssperre bei Laden/Video/Stimme, Freigabe und Trennung bestanden");
+}
 await db.close();
 console.log("Szenencheck: lokale PostgreSQL-Prüfung bestanden");
