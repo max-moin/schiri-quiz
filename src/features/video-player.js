@@ -106,7 +106,7 @@
   let letzterVideoGrossTrigger = null;
   let hintergrundElemente = [];
 
-  function schliesseVideoGrossansicht() {
+  function schliesseVideoGrossansicht(grund) {
     const overlay = document.getElementById("video-gross-overlay");
     const halter = document.getElementById("video-gross-spieler-halter");
     if (!overlay || !halter) return;
@@ -124,7 +124,7 @@
       letzterVideoGrossTrigger.focus();
     }
     letzterVideoGrossTrigger = null;
-    controller?.nachSchliessen?.();
+    controller?.nachSchliessen?.(grund === "clipende" ? grund : undefined);
   }
 
   function oeffneVideoGrossansicht(inhalt, ausloeser, controller) {
@@ -317,6 +317,7 @@
   // Zeitfenster und Situationsbeschreibung als Fallback bereit, falls die
   // Wiedergabe auf einem Gerät nicht zuverlässig funktioniert.
   function baueVideoEinbettungModal(videoUrl, startSekunden, endSekunden, stumm, fallbackBeschreibung = "", optionen = {}) {
+    let tonStumm = Boolean(stumm);
     const staige = typeof extrahiereStaigeVideo === "function" ? extrahiereStaigeVideo(videoUrl) : null;
     if (staige) return baueStaigeEinbettungModal(staige, startSekunden, endSekunden, fallbackBeschreibung);
     const videoId = extrahiereYoutubeId(videoUrl);
@@ -525,7 +526,7 @@
       }
 
       const controller = {
-        nachSchliessen() { optionen.beiSchliessen?.(); },
+        nachSchliessen(grund) { optionen.beiSchliessen?.(grund); },
         beimSchliessen() {
           sitzung.aktiv = false;
           raeumePlayerAuf(true);
@@ -592,6 +593,27 @@
 
         const bedienleiste = document.createElement("div");
         bedienleiste.className = "video-bedienleiste";
+        const zusatzKnopf = (klasse, symbolText, beschriftung) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "video-zusatz-button " + klasse;
+          const symbol = document.createElement("span");
+          symbol.className = "video-button-symbol";
+          symbol.setAttribute("aria-hidden", "true");
+          symbol.textContent = symbolText;
+          const text = document.createElement("span");
+          text.className = "video-button-beschriftung";
+          text.textContent = beschriftung;
+          button.setAttribute("aria-label", beschriftung);
+          button.title = beschriftung;
+          button.append(symbol, text);
+          bedienleiste.appendChild(button);
+          return { button, symbol, text };
+        };
+        if (optionen.beiSprung) {
+          const { button } = zusatzKnopf("video-sprung-button", "»", optionen.sprungText || "Zur Entscheidung");
+          button.addEventListener("click", () => { if (sitzung.aktiv) optionen.beiSprung(); });
+        }
         const abspielButton = document.createElement("button");
         abspielButton.type = "button";
         abspielButton.className = "video-abspiel-button";
@@ -620,6 +642,28 @@
         resetButton.disabled = true;
         bedienleiste.appendChild(resetButton);
 
+        let tonKnopf;
+        function beschrifteTon() {
+          if (!tonKnopf) return;
+          const { button, symbol, text } = tonKnopf;
+          symbol.textContent = tonStumm ? "🔇" : "🔊";
+          text.textContent = tonStumm ? "Ton an" : "Ton aus";
+          button.title = text.textContent;
+          button.setAttribute("aria-pressed", String(!tonStumm));
+        }
+        if (optionen.beiTonwechsel) {
+          tonKnopf = zusatzKnopf("video-ton-button", "", "Ton");
+          tonKnopf.button.disabled = true;
+          beschrifteTon();
+          tonKnopf.button.addEventListener("click", () => {
+            const player = sitzung.player;
+            if (!player) return;
+            tonStumm = !tonStumm;
+            if (tonStumm) player.mute?.(); else player.unMute?.();
+            optionen.beiTonwechsel(tonStumm);
+            beschrifteTon();
+          });
+        }
         const status = document.createElement("span");
         status.className = "video-status";
         status.setAttribute("role", "status");
@@ -666,7 +710,7 @@
           fortsetzenSekunden = clipStart;
           aktualisiereStartkarte();
           if (typeof optionen.beiEnde === "function") {
-            schliesseVideoGrossansicht();
+            schliesseVideoGrossansicht("clipende");
             optionen.beiEnde();
             return;
           }
@@ -736,7 +780,9 @@
                 if (!sitzung.aktiv || !sitzung.player) return;
                 resetButton.disabled = false;
                 setzeAbspielKnopf("pausiert");
-                if (stumm && typeof sitzung.player.mute === "function") sitzung.player.mute();
+                if (tonStumm) sitzung.player.mute?.();
+                else if (tonKnopf) sitzung.player.unMute?.();
+                if (tonKnopf) tonKnopf.button.disabled = false;
                 // Vor dem playVideo() unten, damit gar nicht erst ein Frame
                 // mit Untertiteln zu sehen ist.
                 unterdrueckeUntertitel(sitzung.player);

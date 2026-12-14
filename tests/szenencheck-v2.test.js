@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
+import { fortschrittsBalken, gespeicherteSzenen } from "../src/website/szenencheck-ablauf.js";
 const code=readFileSync(new URL("../src/website/szenencheck-seite.js",import.meta.url),"utf8").replace(/^import .*;\n/gm,"");
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 async function browser(antworten, query = "") {
@@ -15,6 +16,7 @@ async function browser(antworten, query = "") {
     starteSzenenSpiel: optionen => { spiel = optionen; return { schliessen() {} }; },
     szenenVideo: () => null,
     bildschirmHinweis: () => "",
+    fortschrittsBalken, gespeicherteSzenen,
     SchiriAnmeldung:{erstelleAnmeldung:()=>({abonniere(fn){fn({id:"m",pin:"x"});}})},
     SchiriLoginDialog:{erstelleLoginDialog:()=>({})},
     fetch:async(_,{body})=>{request.push(JSON.parse(body));const [status,data]=antworten.shift();return {ok:status===200,status,json:async()=>data};},
@@ -35,6 +37,17 @@ test("Vereinslogin öffnet ohne Pilotcode; eine Vorschau sendet nur Teststimmen"
   await b.spiel.speichern(scene, {enthaltung:true});
   assert.equal(b.request[1].aktion,"v2-stimme");
   assert.equal(b.request[1].test,true);
+});
+test("Der Rundenfortschritt zählt nur gespeicherte Antworten dieser Runde", async()=>{
+  const daten=stand("offen");
+  daten.stimmen={fremd:{pfiff:"foul"}};
+  const offen=await browser([[200,daten]]);
+  assert.match(offen.root.innerHTML,/<progress[^>]*value="0" max="1"/);
+  assert.match(offen.root.innerHTML,/Runde starten/);
+  daten.stimmen.s={enthaltung:true};
+  const fertig=await browser([[200,daten]]);
+  assert.match(fertig.root.innerHTML,/<progress[^>]*value="1" max="1"/);
+  assert.match(fertig.root.innerHTML,/data-action="starten">Deine Entscheidungen/);
 });
 test("Keine Pilotcode-Sperre im normalen Modus, alter Weg nur per ausdrücklicher URL",async()=>{
   const explicit=await browser([[200,{phase:"pilot"}]]);

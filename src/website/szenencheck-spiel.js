@@ -1,4 +1,4 @@
-import { SCHRITTE, BESCHRIFTUNGEN, RICHTUNGEN, schrittGueltig, fertigeAntwort, antwortBeschriftung } from "./szenencheck-ablauf.js";
+import { SCHRITTE, BESCHRIFTUNGEN, RICHTUNGEN, schrittGueltig, fertigeAntwort, antwortBeschriftung, fortschrittsBalken, gespeicherteSzenen } from "./szenencheck-ablauf.js";
 import { erstelleVollbildSteuerung } from "./szenencheck-vollbild.js";
 import { verdrahteAntwortWischen } from "./szenencheck-wischen.js";
 
@@ -6,13 +6,21 @@ const esc = x => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const titel = { pfiff: "Foul oder weiterspielen?", karte: "Welche persönliche Strafe?", wahl: "Deine Entscheidung", text: "Deine Einschätzung", pruefen: "Deine Entscheidung", video: "Szene ansehen" };
 const wiederholenIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6v5h-5M20 11a8 8 0 1 0-1 7"/></svg>';
 const zurueckIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>';
-const symbol = wert => `<span class="sc-zeichen sc-zeichen-${wert}" aria-hidden="true">${({ weiterspielen: "▶", foul: "✋", keine: "−" })[wert] || ""}</span>`;
+const icon = pfad => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${pfad}"/></svg>`;
+const playIcon = icon("M8 5v14l11-7z");
+const stiftIcon = icon("m14 6 4 4M4 20l4-.8L20 7l-4-4L4.8 15.2z");
+const listenIcon = icon("M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01");
+const skipIcon = icon("m5 5 7 7-7 7m7-14 7 7-7 7");
+const zeichen = { weiterspielen: "▶", foul: "✋", keine: "−", gelb: "", gelb_rot: "", rot: "", wahl: "✓", text: "≡", unklar: "?" };
+const symbol = (wert, klein = false) => Object.hasOwn(zeichen, wert)
+  ? `<span class="sc-zeichen sc-zeichen-${wert}${klein ? " sc-zeichen-klein" : ""}" aria-hidden="true">${zeichen[wert]}</span>` : "";
+const antwortSymbol = a => symbol(a?.enthaltung ? "unklar" : a?.karte && a.karte !== "keine" ? a.karte : a?.pfiff || a?.karte || (a?.wahl ? "wahl" : a?.text ? "text" : ""), true);
 
 // Die Startkarte und die gesamte YouTube-Bedienung stammen aus dem Wochenquiz.
 export function szenenVideo(szene, optionen = {}) {
   return globalThis.SchiriQuizVideoPlayer?.baueVideoEinbettungModal(
     `https://www.youtube.com/watch?v=${encodeURIComponent(szene.youtube)}`,
-    szene.start, szene.ende, true, szene.kontext || "", optionen
+    szene.start, szene.ende, optionen.stumm ?? true, szene.kontext || "", optionen
   );
 }
 
@@ -29,9 +37,12 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
   document.body.classList.add("sc-spiel-offen");
   const ausloeser = document.activeElement;
   const portrait = window.matchMedia("(orientation: portrait) and (max-width: 900px) and (pointer: coarse)");
+  const handyQuer = window.matchMedia("(orientation: landscape) and (max-height: 600px) and (pointer: coarse)");
   let position = stand.szenen.findIndex(s => !stand.stimmen[s.id]);
+  const vollstaendig = position < 0;
   if (position < 0) position = 0;
-  let schritt = "video", nachVideo = null, aktiv = true, busy = false, mediaGeneration = 0;
+  let schritt = vollstaendig ? "fertig" : "video", nachVideo = null, aktiv = true, busy = false, mediaGeneration = 0;
+  let ausUebersicht = false, abschlussQuerErlaubt = false, tonAn = false;
   let videoOffen = false, eigenesVideo = null, meldung = "", reloadNoetig = false, hochformatErlaubt = false;
   let entferneGesten = null, wischAnimation = null, wischKlickBlockBis = 0, wischRahmen = null;
   const videoVollbild = document.getElementById("sc-video-vollbild");
@@ -56,8 +67,17 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     if (!entwuerfe.has(id)) entwuerfe.set(id, { ...(stand.stimmen[id] || {}) });
     return entwuerfe.get(id);
   };
-  const mussDrehen = () => portrait.matches && !hochformatErlaubt && schritt !== "text" && schritt !== "fertig";
+  const mussDrehen = () => portrait.matches && !hochformatErlaubt && (schritt === "video" || (!ausUebersicht && schritt !== "text" && schritt !== "fertig"));
+  const abschlussDrehen = () => schritt === "fertig" && handyQuer.matches && !abschlussQuerErlaubt && gespeicherteSzenen(stand) === stand.szenen.length;
   const startSchritt = () => SCHRITTE[szene().art]?.[0] || "pruefen";
+  function zurUebersicht() {
+    stoppeVideo();
+    schritt = "fertig";
+    nachVideo = null;
+    ausUebersicht = false;
+    meldung = "";
+    render();
+  }
 
   function stoppeVideo() {
     mediaGeneration++;
@@ -74,6 +94,7 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
   }
   function endeVideo() {
     if (!aktiv) return;
+    if (nachVideo === "fertig") { zurUebersicht(); return; }
     stoppeVideo();
     schritt = nachVideo || startSchritt();
     nachVideo = null;
@@ -87,6 +108,7 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     if (wischRahmen !== null) window.cancelAnimationFrame(wischRahmen);
     stoppeVideo();
     portrait.removeEventListener("change", drehen);
+    handyQuer.removeEventListener("change", abschlussAnpassen);
     document.removeEventListener("keydown", tastatur);
     viewport?.removeEventListener("resize", viewportAnpassen);
     viewport?.removeEventListener("scroll", viewportAnpassen);
@@ -121,13 +143,16 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     }
   }
   function bildschirmAktionen() {
-    return '<div class="sc-spiel-aktionen"><button data-aktion="vollbild" hidden>Vollbild</button><button data-aktion="schliessen" aria-label="Runde schließen"' + (busy ? ' disabled' : '') + '>✕</button></div>';
+    return '<div class="sc-spiel-aktionen"><button data-aktion="vollbild" hidden>Vollbild</button><button class="sc-schliessen" data-aktion="schliessen" aria-label="Runde schließen"' + (busy ? ' disabled' : '') + '>✕</button></div>';
   }
   function drehen() {
-    if (!aktiv || schritt === "text") return; // Die Bildschirmtastatur darf keine Drehsperre auslösen.
+    if (!aktiv || schritt === "text" || schritt === "fertig") return;
     if (schritt === "video") stoppeVideo();
     render();
     if (!mussDrehen() && schritt === "video") starteVideo();
+  }
+  function abschlussAnpassen() {
+    if (aktiv && schritt === "fertig") render();
   }
   function tastatur(e) {
     if (!aktiv || videoOffen) return;
@@ -157,7 +182,10 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
       <div class="sc-schreibinfo"><span id="sc-text-hilfe" class="sc-sr-only">Freitext bleibt für andere Schiedsrichter verborgen.</span><span id="sc-text-anzahl">${(entwurf().text || "").length} / 1200</span></div></div>`;
     if (schritt === "pruefen") {
       const a = entwurf();
-      return `<div class="sc-pruefen">${a.enthaltung ? '<p class="sc-gewaehlt">Nicht beurteilbar</p>' : SCHRITTE[szene().art].map(f => `<button type="button" class="sc-pruefantwort" data-bearbeiten="${f}"><span>${({ pfiff: "Pfiff", karte: "Persönliche Strafe", wahl: "Auswahl", text: "Einschätzung" })[f]}</span><strong>${esc(["pfiff", "karte"].includes(f) ? BESCHRIFTUNGEN[a[f]] : a[f])}</strong><small>Ändern</small></button>`).join("")}
+      return `<div class="sc-pruefen">${a.enthaltung ? `<article class="sc-pruefantwort">${symbol("unklar", true)}<strong>Nicht beurteilbar</strong><button type="button" class="sc-aendern" data-bearbeiten="${startSchritt()}">${stiftIcon} Ändern</button></article>` : SCHRITTE[szene().art].map(f => {
+        const label = ({ pfiff: "Pfiff", karte: "Persönliche Strafe", wahl: "Auswahl", text: "Einschätzung" })[f];
+        return `<article class="sc-pruefantwort">${symbol(["pfiff", "karte"].includes(f) ? a[f] : f, true)}<div><span>${label}</span><strong>${esc(["pfiff", "karte"].includes(f) ? BESCHRIFTUNGEN[a[f]] : a[f])}</strong></div><button type="button" class="sc-aendern" data-bearbeiten="${f}" aria-label="${label} ändern">${stiftIcon} Ändern</button></article>`;
+      }).join("")}
       </div>`;
     }
     return '<div class="sc-spiel-video" data-spiel-video></div>';
@@ -168,33 +196,40 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     shell.classList.toggle("sc-textmodus", schritt === "text");
     entferneGesten?.(); entferneGesten = null;
     wischAnimation?.cancel(); wischAnimation = null;
-    if (schritt === "fertig") {
-      shell.innerHTML = `<header class="sc-spiel-kopf"><span>${stand.phase === "test" ? "Testvorschau" : "Vereinsrunde"}</span>${bildschirmAktionen()}</header>
-        <div class="sc-abschluss"><p class="sc-spiel-meta">Rundenübersicht</p><h1 tabindex="-1">Deine Entscheidungen</h1><p>${Object.keys(stand.stimmen).length} von ${stand.szenen.length} Antworten gespeichert${stand.phase === "test" ? " · nur Teststimmen" : ""}.</p>
-        <ul>${stand.szenen.map((s, i) => `<li><button data-szene="${i}"><span>${esc(s.titel)}</span><strong>${esc(antwortBeschriftung(stand.stimmen[s.id]))}</strong><small>Ansehen / ändern</small></button></li>`).join("")}</ul>
-        <p>Den Gruppenvergleich gibt es nach Freigabe des Rückblicks.</p><button class="sc-weiter" data-aktion="schliessen">Zur Rundenübersicht</button></div>`;
+    if (mussDrehen() || abschlussDrehen()) {
+      const abschluss = schritt === "fertig";
+      shell.innerHTML = `<div class="sc-drehen"><span class="sc-dreh-symbol" aria-hidden="true">${abschluss ? "▭ ↻ ▯" : "▯ ↻ ▭"}</span><h1 tabindex="-1">${abschluss ? "Bitte drehe dein Handy zurück." : "Bitte drehe dein Handy."}</h1>
+      <div class="sc-dreh-aktionen"><button class="sc-weiter" data-aktion="${abschluss ? "abschluss-quer" : "hochformat"}">${abschluss ? "Im Querformat fortfahren" : "Im Hochformat fortfahren"}</button><button data-aktion="${ausUebersicht ? "uebersicht" : "schliessen"}">${ausUebersicht ? "Zurück zur Übersicht" : "Zurück zur Runde"}</button></div></div>`;
       shell.querySelector("h1").focus();
       aktualisiereVollbild();
       return;
     }
-    if (mussDrehen()) {
-      shell.innerHTML = `<div class="sc-drehen"><span class="sc-dreh-symbol" aria-hidden="true">▯ ↻ ▭</span><p class="sc-spiel-meta">Entscheiden · Szene ${position + 1} / ${stand.szenen.length}</p><h1 tabindex="-1">Bitte drehe dein Handy</h1><p>Im Querformat siehst du die Szene groß und kannst bequem entscheiden.</p><p class="sc-leise">Falls nötig, deaktiviere die Ausrichtungssperre.</p><button data-aktion="vollbild" hidden>Vollbild</button><button data-aktion="hochformat">Im Hochformat fortfahren</button><button data-aktion="schliessen">Zurück zur Runde</button><span class="sc-vollbild-meldung" data-vollbild-status role="status" hidden></span></div>`;
+    if (schritt === "fertig") {
+      shell.innerHTML = `<header class="sc-spiel-kopf"><span>${stand.phase === "test" ? "Testvorschau" : "Vereinsrunde"}</span>${bildschirmAktionen()}</header>
+        <div class="sc-abschluss"><p class="sc-spiel-meta">Rundenübersicht</p><h1 tabindex="-1">Deine Entscheidungen</h1>
+        <div class="sc-abschluss-fortschritt">${fortschrittsBalken(stand)}<span aria-hidden="true">${gespeicherteSzenen(stand)} / ${stand.szenen.length}</span></div>
+        <ul>${stand.szenen.map((s, i) => {
+          const a = stand.stimmen[s.id];
+          return `<li><div class="sc-abschluss-antwort"><span>${esc(s.titel)}</span><strong>${antwortSymbol(a)}${esc(antwortBeschriftung(a))}</strong></div>
+          <div class="sc-abschluss-aktionen"><button class="sc-symbolknopf" data-szene="${i}" data-weg="ansehen" aria-label="Szene ${i+1} ansehen" title="Ansehen">${playIcon}</button><button class="sc-symbolknopf" data-szene="${i}" data-weg="aendern" aria-label="Antwort ${i+1} ${a ? "ändern" : "eingeben"}" title="${a ? "Ändern" : "Antworten"}">${stiftIcon}</button></div>
+          ${s.art === "multipleChoice" && s.optionen?.length ? `<div class="sc-abschluss-optionen" aria-label="Antwortmöglichkeiten">${s.optionen.map(o => `<span class="${a?.wahl === o ? "sc-option-gewaehlt" : ""}">${a?.wahl === o ? "✓ " : ""}${esc(o)}</span>`).join("")}</div>` : ""}</li>`;
+        }).join("")}</ul></div>`;
       shell.querySelector("h1").focus();
       aktualisiereVollbild();
       return;
     }
     const schritte = SCHRITTE[szene().art] || [], nummer = schritte.indexOf(schritt);
-    const ausgewaehlt = entwurf()[schritt];
-    shell.innerHTML = `<header class="sc-spiel-kopf"><button data-aktion="uebersicht" aria-label="Rundenübersicht öffnen. Szene ${position + 1} von ${stand.szenen.length}">${position + 1} / ${stand.szenen.length}</button>
+    const ausgewaehlt = schritt === "video" ? undefined : entwurf()[schritt];
+    shell.innerHTML = `<header class="sc-spiel-kopf"><button class="sc-szenenzaehler" data-aktion="uebersicht" aria-label="Rundenübersicht öffnen. Szene ${position + 1} von ${stand.szenen.length}" title="Rundenübersicht">${listenIcon}<span>${position + 1} / ${stand.szenen.length}</span></button>
       <span class="sc-kopf-szene">${stand.phase === "test" ? "Test · " : ""}${esc(szene().titel)}</span>${bildschirmAktionen()}</header>
-      <div class="sc-fortschritt" role="progressbar" aria-label="Gespeicherte Szenen" aria-valuemin="0" aria-valuemax="${stand.szenen.length}" aria-valuenow="${Object.keys(stand.stimmen).length}"><span style="width:${100 * Object.keys(stand.stimmen).length / stand.szenen.length}%"></span></div>
+      ${fortschrittsBalken(stand)}
       <div class="sc-spiel-mitte"><div class="sc-fragetitel"><h1 tabindex="-1">${titel[schritt]}</h1></div>
       ${schritt === "video" && szene().kontext ? `<p class="sc-kontext">${esc(szene().kontext)}</p>` : ""}${entscheidung()}
       <p class="sc-spiel-status${meldung ? " sc-status-fehler" : " sc-sr-only"}" data-spiel-status role="status">${esc(meldung || (ausgewaehlt && schritt !== "text" ? `Gewählt: ${schritt === "wahl" ? ausgewaehlt : BESCHRIFTUNGEN[ausgewaehlt]}` : ""))}</p><span class="sc-vollbild-meldung" data-vollbild-status role="status" hidden></span></div>
-      <footer class="sc-spiel-fuss"><div class="sc-werkzeuge">${schritt !== "video" ? `<button class="sc-symbolknopf" data-aktion="video" aria-label="Video erneut ansehen" title="Video erneut ansehen">${wiederholenIcon}</button>` : '<button data-aktion="antworten">Zur Entscheidung</button>'}
+      <footer class="sc-spiel-fuss"><div class="sc-werkzeuge">${schritt !== "video" ? `<button class="sc-symbolknopf" data-aktion="video" aria-label="Video erneut ansehen" title="Video erneut ansehen">${wiederholenIcon}</button>` : ""}
       ${nummer > 0 || schritt === "pruefen" ? `<button class="sc-symbolknopf" data-aktion="zurueck" aria-label="Zur vorherigen Entscheidung" title="Zurück">${zurueckIcon}</button>` : ""}
-      <button data-aktion="enthalten" ${busy ? "disabled" : ""} aria-label="Szene nicht beurteilbar markieren" title="Nicht beurteilbar">Unklar</button>${kurzhilfe()}</div>
-      ${reloadNoetig ? '<button class="sc-weiter" data-aktion="aktualisieren">Runde aktualisieren</button>' : schritt === "pruefen" ? `<button class="sc-weiter" data-aktion="speichern" ${busy ? "disabled" : ""}>${busy ? "Speichern …" : "Speichern"}</button>` : nummer >= 0 ? `<button class="sc-weiter" data-aktion="weiter" aria-label="${nummer < schritte.length - 1 ? "Weiter zur Karte" : "Antwort prüfen"}" ${!schrittGueltig(szene(), entwurf(), schritt) ? "disabled" : ""}>Weiter</button>` : ""}</footer>`;
+      ${schritt === "video" && nachVideo === "fertig" ? "" : `<button data-aktion="enthalten" ${busy ? "disabled" : ""} aria-label="Szene nicht beurteilbar markieren" title="Nicht beurteilbar">Unklar</button>${kurzhilfe()}`}</div>
+      ${reloadNoetig ? '<button class="sc-weiter" data-aktion="aktualisieren">Runde aktualisieren</button>' : schritt === "video" ? `<button class="sc-weiter sc-video-sprung" data-aktion="antworten">${skipIcon} ${nachVideo === "fertig" ? "Zur Übersicht" : "Zur Entscheidung"}</button>` : schritt === "pruefen" ? `<button class="sc-weiter" data-aktion="speichern" ${busy ? "disabled" : ""}>${busy ? "Speichern …" : "Speichern"}</button>` : nummer >= 0 ? `<button class="sc-weiter" data-aktion="weiter" aria-label="${nummer < schritte.length - 1 ? "Weiter zur Karte" : "Antwort prüfen"}" ${!schrittGueltig(szene(), entwurf(), schritt) ? "disabled" : ""}>Weiter</button>` : ""}</footer>`;
     shell.querySelector("h1").focus();
     aktualisiereVollbild();
     verdrahteGesten();
@@ -274,14 +309,21 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     const g = ++mediaGeneration;
     if (!szene().privat) {
       const player = szenenVideo(szene(), {
+        stumm: !tonAn,
+        beiTonwechsel: stumm => { tonAn = !stumm; },
+        sprungText: nachVideo === "fertig" ? "Zur Übersicht" : "Zur Entscheidung",
+        beiSprung: () => { if (aktiv && g === mediaGeneration) endeVideo(); },
         beiEnde: () => { if (aktiv && g === mediaGeneration) endeVideo(); },
-        beiSchliessen: () => { videoOffen = false; if (aktiv && g === mediaGeneration && schritt === "video") endeVideo(); },
+        beiSchliessen: grund => {
+          videoOffen = false;
+          if (!aktiv || g !== mediaGeneration || grund === "clipende") return;
+          if (nachVideo) endeVideo(); else zurUebersicht();
+        },
       });
       if (!player) { ziel.textContent = "Der Videoplayer ist nicht verfügbar. Du kannst die Szene als nicht beurteilbar markieren."; return; }
       ziel.replaceChildren(player);
       const button = player.querySelector(".video-platzhalter");
-      videoOffen = true;
-      button?.click();
+      if (button) { videoOffen = true; button.click(); }
       return;
     }
     ziel.innerHTML = '<p role="status">Clip wird geladen …</p>';
@@ -289,10 +331,14 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
       const url = await clipLaden(szene());
       if (!aktiv || g !== mediaGeneration) return;
       const v = document.createElement("video");
-      v.playsInline = true; v.preload = "metadata"; v.muted = true;
+      v.playsInline = true; v.preload = "metadata"; v.muted = !tonAn;
       v.setAttribute("aria-label", "Szenenclip"); v.src = url;
       eigenesVideo = v;
-      ziel.innerHTML = '<div class="sc-privat-buehne"></div><div class="sc-privat-bedienung"><button data-clip="play">Abspielen</button><button data-clip="repeat">Wiederholen</button><button data-clip="ton">Ton an</button></div>';
+      ziel.innerHTML = `<div class="sc-privat-buehne"></div><div class="sc-privat-bedienung">
+        <button data-aktion="antworten" aria-label="${nachVideo === "fertig" ? "Zur Übersicht" : "Zur Entscheidung"}" title="${nachVideo === "fertig" ? "Zur Übersicht" : "Zur Entscheidung"}">${skipIcon}</button>
+        <button data-clip="play" aria-label="Abspielen" title="Abspielen">${playIcon}</button>
+        <button data-clip="repeat" aria-label="Video wiederholen" title="Wiederholen">${wiederholenIcon}</button>
+        <button data-clip="ton" aria-label="Ton" aria-pressed="${tonAn}">${tonAn ? "Ton aus" : "Ton an"}</button></div>`;
       ziel.querySelector(".sc-privat-buehne").append(v);
       const play = ziel.querySelector('[data-clip="play"]');
       const fehler = () => {
@@ -307,10 +353,20 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
       });
       play.onclick = () => v.paused ? abspielen() : v.pause();
       ziel.querySelector('[data-clip="repeat"]').onclick = () => { v.currentTime = 0; abspielen(); };
-      ziel.querySelector('[data-clip="ton"]').onclick = e => { v.muted = !v.muted; e.currentTarget.textContent = v.muted ? "Ton an" : "Ton aus"; };
-      v.addEventListener("play", () => { play.textContent = "Pause"; });
-      v.addEventListener("pause", () => { play.textContent = "Abspielen"; });
-      v.addEventListener("ended", endeVideo);
+      ziel.querySelector('[data-clip="ton"]').onclick = e => {
+        v.muted = !v.muted; tonAn = !v.muted;
+        e.currentTarget.textContent = tonAn ? "Ton aus" : "Ton an";
+        e.currentTarget.setAttribute("aria-pressed", String(tonAn));
+      };
+      const spielstatus = pausiert => {
+        const label = pausiert ? "Abspielen" : "Pausieren";
+        play.innerHTML = pausiert ? playIcon : icon("M8 5v14m8-14v14");
+        play.setAttribute("aria-label", label);
+        play.title = label;
+      };
+      v.addEventListener("play", () => spielstatus(false));
+      v.addEventListener("pause", () => spielstatus(true));
+      v.addEventListener("ended", () => { if (aktiv && g === mediaGeneration) endeVideo(); });
       v.addEventListener("error", fehler);
       abspielen();
     } catch (e) {
@@ -331,9 +387,10 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
       stand.stimmen[aktuelle.id] = antwort;
       entwuerfe.set(aktuelle.id, { ...antwort });
       busy = false;
-      if (position < stand.szenen.length - 1) {
-        position++; schritt = "video"; nachVideo = null; render(); starteVideo();
-      } else { schritt = "fertig"; render(); }
+      const naechste = stand.szenen.findIndex((s, i) => i > position && !stand.stimmen[s.id]);
+      const offene = naechste < 0 ? stand.szenen.findIndex(s => !stand.stimmen[s.id]) : naechste;
+      if (ausUebersicht || offene < 0) zurUebersicht();
+      else { position = offene; schritt = "video"; nachVideo = null; render(); starteVideo(); }
     } catch (e) {
       if (!aktiv) return;
       busy = false;
@@ -360,15 +417,26 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     if (b.dataset.option !== undefined) { waehle(szene().optionen[Number(b.dataset.option)]); return; }
     if (b.dataset.bearbeiten) { schritt = b.dataset.bearbeiten; meldung = ""; render(); return; }
     if (b.dataset.szene !== undefined) {
-      stoppeVideo(); position = Number(b.dataset.szene); schritt = "video"; nachVideo = null; meldung = ""; render(); starteVideo(); return;
+      stoppeVideo();
+      position = Number(b.dataset.szene);
+      ausUebersicht = true;
+      meldung = "";
+      const ansehen = b.dataset.weg === "ansehen";
+      // Reines Ansehen erzeugt weder einen neuen Entwurf noch eine Stimme.
+      schritt = ansehen ? "video" : startSchritt();
+      nachVideo = ansehen ? "fertig" : null;
+      render();
+      if (ansehen) starteVideo();
+      return;
     }
     const aktion = b.dataset.aktion;
     if (aktion === "vollbild") { videoVollbildKlick(); return; }
     if (aktion === "schliessen") { schliessen(); return; }
     if (aktion === "aktualisieren") { schliessen(); aktualisieren(); return; }
     if (aktion === "hochformat") { hochformatErlaubt = true; render(); starteVideo(); return; }
+    if (aktion === "abschluss-quer") { abschlussQuerErlaubt = true; render(); return; }
     if (aktion === "clip-erneut") { stoppeVideo(); starteVideo(); return; }
-    if (aktion === "uebersicht") { stoppeVideo(); schritt = "fertig"; render(); return; }
+    if (aktion === "uebersicht") { zurUebersicht(); return; }
     if (aktion === "video") { nachVideo = schritt; schritt = "video"; meldung = ""; render(); starteVideo(); return; }
     if (aktion === "antworten") { endeVideo(); return; }
     if (aktion === "enthalten") { stoppeVideo(); entwuerfe.set(szene().id, { enthaltung: true }); schritt = "pruefen"; meldung = ""; render(); return; }
@@ -387,10 +455,11 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     }
   });
   portrait.addEventListener("change", drehen);
+  handyQuer.addEventListener("change", abschlussAnpassen);
   document.addEventListener("keydown", tastatur);
   viewport?.addEventListener("resize", viewportAnpassen);
   viewport?.addEventListener("scroll", viewportAnpassen);
   render(); vollbildSteuerung.anfordern();
-  if (!mussDrehen()) starteVideo();
+  if (schritt === "video" && !mussDrehen()) starteVideo();
   return { schliessen };
 }

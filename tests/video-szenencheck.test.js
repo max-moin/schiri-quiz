@@ -42,7 +42,8 @@ function umgebung() {
     playVideo() { this.zustand = 1; }
     pauseVideo() { this.zustand = 2; }
     destroy() { this.zerstoert = true; }
-    mute() {}
+    mute() { this.stumm = true; }
+    unMute() { this.stumm = false; }
     unloadModule() {}
     setOption() {}
   };
@@ -109,4 +110,32 @@ test("Schließen räumt den Player auf, ohne ein gesehenes Clipende vorzutäusch
   assert.equal(enden, 0); assert.equal(schliessen, 1);
   assert.equal(u.player.zerstoert, true);
   assert.equal(u.intervalle.size, 0);
+});
+
+test("Entscheiden kann Ton umschalten und die Entscheidung ohne Clipende öffnen", async () => {
+  const u = umgebung(); const ton = []; let sprung = 0, ende = 0;
+  const wrap = u.api.baueVideoEinbettungModal("youtube", 10, 20, true, "", {
+    beiTonwechsel(stumm) { ton.push(stumm); },
+    beiSprung() { sprung++; u.api.schliesseVideoGrossansicht(); },
+    beiEnde() { ende++; },
+  });
+  u.finden(wrap, "video-platzhalter").click(); await tick();
+  u.config.events.onReady();
+  const halter = u.ids.get("video-gross-spieler-halter");
+  const tonKnopf = u.finden(halter, "video-zusatz-button video-ton-button");
+  assert.equal(tonKnopf.attrs["aria-pressed"], "false");
+  assert.equal(u.player.stumm, true);
+  u.player.pauseVideo();
+  tonKnopf.click();
+  assert.equal(u.player.stumm, false);
+  assert.equal(u.player.zustand, 2, "Ein Tonwechsel startet kein pausiertes Video.");
+  assert.equal(tonKnopf.attrs["aria-pressed"], "true");
+  u.finden(halter, "video-reset-button").click(); await tick();
+  u.config.events.onReady();
+  assert.equal(u.player.stumm, false, "Die Tonwahl bleibt beim Wiederholen erhalten.");
+  u.finden(halter, "video-zusatz-button video-sprung-button").click();
+  assert.deepEqual(ton, [false]);
+  assert.equal(sprung, 1);
+  assert.equal(ende, 0);
+  assert.equal(u.ids.get("video-gross-overlay").hidden, true);
 });

@@ -40,3 +40,11 @@ export function antwortBeschriftung(antwort) {
   if (antwort.enthaltung) return "Nicht beurteilbar";
   return antwort.text || antwort.wahl || [antwort.pfiff, antwort.karte].map(x => BESCHRIFTUNGEN[x]).filter(Boolean).join(" · ");
 }
+
+export function gespeicherteSzenen(stand) {
+  return stand.szenen.filter(s => stand.stimmen[s.id]).length;
+}
+
+export function fortschrittsBalken(stand) {
+  return `<progress class="sc-fortschritt" aria-label="Gespeicherte Szenen" value="${gespeicherteSzenen(stand)}" max="${stand.szenen.length}"></progress>`;
+}

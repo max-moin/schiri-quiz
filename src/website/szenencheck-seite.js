@@ -1,6 +1,7 @@
 import { DATENBANK } from "../../verein.config.js";
 import { starteSzenenSpiel, szenenVideo } from "./szenencheck-spiel.js";
 import { bildschirmHinweis } from "./szenencheck-vollbild.js";
+import { fortschrittsBalken, gespeicherteSzenen } from "./szenencheck-ablauf.js";
 
 const root = document.getElementById("szenencheck");
 const anmeldung = globalThis.SchiriAnmeldung.erstelleAnmeldung(DATENBANK);
@@ -70,11 +71,12 @@ function render() {
       geschlossen:()=>stand.aufloesung ? `Die Abstimmung ist beendet. Rückblick ab ${datum(stand.aufloesung)} Uhr.` : "Die Abstimmung ist beendet. Der Rückblick folgt nach Freigabe." };
     root.innerHTML = `<p class="sc-meta">Szenencheck</p><h1>Entscheiden</h1><p>${info[stand.phase]?.() || "Es wurde noch keine Runde angesetzt."}</p><button data-action="neueste">Aktualisieren</button>${archiv()}${nachricht}`;
   } else if (offen) {
-    const beantwortet = Object.keys(stand.stimmen).length;
-    root.innerHTML = `<p class="sc-meta">${test ? "Testvorschau" : "Abstimmung offen"}</p><h1>${escape(stand.titel)}</h1>
-      <p>${stand.szenen.length} ${stand.szenen.length === 1 ? "Szene" : "Szenen"} · ${beantwortet} beantwortet · bis ${datum(stand.schluss)} Uhr änderbar.</p>
+    const beantwortet = gespeicherteSzenen(stand), gesamt = stand.szenen.length;
+    root.innerHTML = `<p class="sc-rundenstatus">${test ? "Testvorschau" : "Abstimmung offen"}</p><h1>${escape(stand.titel)}</h1>
+      <div class="sc-einstieg-fortschritt"><div><strong>${beantwortet} / ${gesamt}</strong> beantwortet</div>${fortschrittsBalken(stand)}</div>
+      <p class="sc-frist">Änderbar bis ${datum(stand.schluss)} Uhr</p>
       ${test ? '<p>Testvorschau · Deine Stimme zählt nicht zur Vereinsabstimmung.</p>' : ""}
-      <button class="sc-primaer" data-action="starten">${beantwortet || entwuerfe.size ? "Runde fortsetzen" : "Runde starten"}</button>
+      <button class="sc-primaer" data-action="starten">${beantwortet === gesamt ? "Deine Entscheidungen" : beantwortet || entwuerfe.size ? "Runde fortsetzen" : "Runde starten"}</button>
       <button class="sc-aktualisieren" data-action="aktuell" aria-label="Runde aktualisieren" title="Aktualisieren">↻</button>
       <details class="sc-einstieg-details"><summary>Bedienung & Hinweise</summary>
       <p>Antworten antippen oder auf der Antwortfläche wischen.</p>
