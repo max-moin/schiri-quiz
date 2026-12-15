@@ -1,5 +1,6 @@
 import {DATENBANK} from "../../verein.config.js";
-import {aktuelleSaison, punkteStand, PUNKTE_ARTEN} from "../features/fortbildungspunkte.js";
+import {punkteStand, PUNKTE_ARTEN} from "../features/fortbildungspunkte.js";
+import {ladeVereinsSaison, saisonLabel} from "../features/vereins-saison.js";
 
 const wurzel = document.getElementById("fortbildungspunkte");
 let generation = 0;
@@ -31,9 +32,12 @@ export async function ladeFortbildung(person) {
   if (!person) return;
   const kopf = element("div", undefined, "punkte-kopf"); kopf.append(element("h2", "Meine Fortbildungspunkte"));
   const label = element("label", "Saison "); const auswahl = element("select"); auswahl.setAttribute("aria-label", "Saison der Fortbildungspunkte");
-  const jahr = Number(aktuelleSaison().slice(0,4));
-  for (let y=jahr+1; y>=2024; y--) { const saison = `${y}/${String(y+1).slice(-2)}`; const o=element("option",saison); o.value=saison; auswahl.append(o); }
-  auswahl.value = aktuelleSaison(); label.append(auswahl); kopf.append(label); wurzel.append(kopf);
+  const wirdGeladen = element("p", "Saison wird geladen …"); wurzel.append(wirdGeladen);
+  const jahr = await ladeVereinsSaison({ datenbank: DATENBANK, person });
+  if (generation!==nummer) return;
+  wirdGeladen.remove();
+  for (let y=jahr+1; y>=2024; y--) { const saison = saisonLabel(y); const o=element("option",saison); o.value=saison; auswahl.append(o); }
+  auswahl.value = saisonLabel(jahr); label.append(auswahl); kopf.append(label); wurzel.append(kopf);
   const inhalt = element("div"); wurzel.append(inhalt);
   let abruf = 0;
   async function laden() {

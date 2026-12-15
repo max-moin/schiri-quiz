@@ -53,6 +53,7 @@ function modus(ich, zaehler = async()=>({gesamt:5,offen:5,unbekannt:false}), dia
   const bereich = {innerHTML:'',addEventListener(name,fn){events[name]=fn;}};
   vm.runInNewContext(lies('src/website/modus-seite.js').replace(/^import .*;\n/gm,''), {
     document:{getElementById:()=>bereich}, window:{addEventListener(){}}, location, DATENBANK:{},
+    HAUSREGELTEST:{titel:"Hausregeltest 1 · Testfassung"},
     erstelleWochenZaehler:()=>zaehler,
     erstelleSzenarioZugriff:()=>({statistik:async()=>({szenarien_gesamt:0})}),
     SchiriSeitenAnmeldung:{anmeldung:{lesen:()=>person,abonniere:fn=>{callback=fn;fn();}},loginDialog:{oeffne:async options=>{dialogAufrufe.push(options);return {status:dialogStatus};}}}

@@ -27,11 +27,12 @@
 //  auseinander laeuft.
 // ============================================================
 
-import { DATENBANK } from "../../verein.config.js";
+import { DATENBANK, VEREIN } from "../../verein.config.js";
 import {
   prozessLinieHtml, schiriAktionen, belegAktion, naechsterSchrittText, nachId, darfZurueckziehen,
 } from "./prozess-linie.js";
 import { bestaetigeRuecknahme } from "./anfrage-ruecknahme.js";
+import { richteBudgetkarteEin } from "./ausruestungsbudget.js";
 
 const anmeldung = globalThis.SchiriSeitenAnmeldung?.anmeldung
   || globalThis.SchiriAnmeldung.erstelleAnmeldung({
@@ -627,6 +628,10 @@ $("bestand-loeschen").onclick = async (e) => {
 
 // ---------- Start ----------
 
+richteBudgetkarteEin({ anmeldung, karte: $("bestand-budget"), vereinsnamen: [VEREIN.name, VEREIN.kurz],
+  lade: (p) => rpc.rpc("mein_ausruestungsbudget", { p_schiedsrichter_id: p.id, p_pin: p.pin }),
+  saldo: $("bestand-budget-saldo"), verlauf: $("bestand-budget-verlauf"), knopf: $("bestand-budget-verlauf-knopf"),
+});
 if (ich()) {
   $("bestand-inhalt").hidden = false;
   richteAnfrageKnopfEin();

@@ -1,0 +1,39 @@
+/* Budgetkarte im persönlichen Ausrüstungsbereich. */
+.bestand-budget {
+  margin: 10px 0 14px;
+  padding: clamp(14px, 3vw, 20px);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.bestand-budget-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.bestand-budget-kopf h3 { margin: 0; font-size: 1rem; }
+.bestand-budget-kopf p { margin: 0; font-size: .9rem; }
+.bestand-budget-kopf strong { font-size: 1.3rem; }
+
+.bestand-budget-regeln {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bestand-budget-regeln li {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--marke-lighter);
+  color: var(--text);
+  font-size: .83rem;
+}
+
+.bestand-budget-stand { margin: 0; font-size: .9rem; }

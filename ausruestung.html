@@ -4,6 +4,7 @@
   <meta name="theme-color" content="#1f2937" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="stylesheet" href="stil/ausruestungsbudget.css" />
   <meta name="apple-mobile-web-app-title" content="Kickers SR" /><title>Mein Ausrüstungsbestand – FV Löbtauer Kickers</title><meta name="robots" content="noindex"><link rel="icon" href="bilder/logo.png"><link rel="stylesheet" href="stil/basis.css"><link rel="stylesheet" href="stil/kopf-fuss.css"><link rel="stylesheet" href="stil/bausteine.css"><link rel="stylesheet" href="stil/anmeldung.css"><link rel="stylesheet" href="stil/profil.css"><link rel="stylesheet" href="stil/ausruestung.css"><link rel="stylesheet" href="stil/ausruestung-buendel.css"><link rel="stylesheet" href="stil/prozess-linie.css"><link rel="stylesheet" href="stil/anfrage-ruecknahme.css"></head>
 <body>
   <a class="sprungmarke" href="#inhalt">Zum Inhalt springen</a>
@@ -101,6 +102,20 @@
         <h2>Meine Ausrüstungsanfragen</h2>
         <button id="bestand-anfrage-stellen" type="button" class="bestand-knopf">Ausrüstung anfragen</button>
       </div>
+      <section id="bestand-budget" class="bestand-budget" aria-labelledby="bestand-budget-titel" hidden>
+        <div class="bestand-budget-kopf">
+          <h3 id="bestand-budget-titel">Ausrüstungsbudget</h3>
+          <p><strong>100&nbsp;€</strong> pro Saison für aktive Schiris</p>
+        </div>
+        <ul class="bestand-budget-regeln">
+          <li>Reste vier weitere Saisons nutzbar</li>
+          <li>Versand zählt mit</li>
+          <li>Auch für Funkfahnen</li>
+        </ul>
+        <p class="bestand-budget-stand" aria-live="polite"><strong id="bestand-budget-saldo">Persönlicher Restbetrag noch nicht abrufbar</strong></p>
+        <button id="bestand-budget-verlauf-knopf" class="bestand-knopf" type="button" aria-controls="bestand-budget-verlauf" aria-expanded="false" hidden>Buchungen und Saisons</button>
+        <div id="bestand-budget-verlauf" hidden></div>
+      </section>
       <details class="faltung bestand-ablauf">
         <summary>So läuft eine Anfrage ab</summary>
         <ol>
