@@ -9,11 +9,11 @@ export const REGELN_STANDARD = {
   "quellen": {
     "svfd": {
       "titel": "Stadtverband Fußball Dresden",
-      "stand": "Kurzübersicht 2024, ergänzt um die Handreichung 2025/2026",
-      "warnung": true,
-      "hinweis": "Die Kurzübersicht ist weiterhin die veröffentlichte Fassung des Stadtverbands. Für C- und D-Junioren gilt sie aber nicht mehr unverändert: Die Handreichung des Jugendausschusses für 2025/2026 hat sie dort ersetzt, und die Angaben hier sind bereits danach aktualisiert. Was diese Übersicht gar nicht nennt, ist eine Temperatur-Obergrenze – auf Landesebene sind das +35 °C, bei D-Junioren +32 °C, und am Spieltag entscheidet der Schiedsrichter.",
-      "link": "https://www.svf-dresden.de/docs/schiedsrichter/regelwerk/kurzuebersicht-regeln/",
-      "linkText": "Kurzübersicht beim Stadtverband"
+      "stand": "Spieljahr 2026/27 · Kurzübersicht und Wettkampfausschreibungen",
+      "warnung": false,
+      "hinweis": "Die Angaben stammen aus der Kurzübersicht 2026/27, ergänzt um die Spiel- und Pokalbestimmungen des Stadtverbands. Bei Abweichungen gilt die Ausschreibung des jeweiligen Wettbewerbs. Für Landeswettbewerbe die Landesebene wählen.",
+      "link": "https://www.svf-dresden.de/wp-content/uploads/2026/04/Anlage-21-2026-Durchfuehrungsbestimmung-und-AuA-JGA.pdf",
+      "linkText": "SVFD-Durchführungsbestimmungen 2026/27"
     },
     "sfv": {
       "titel": "Sächsischer Fußball-Verband",
@@ -35,7 +35,7 @@ export const REGELN_STANDARD = {
       "w": 5,
       "wieder": "nicht möglich",
       "gr": "ja",
-      "t": "< −9 °C"
+      "t": "über −9 °C"
     },
     {
       "a": "Frauen",
@@ -47,7 +47,7 @@ export const REGELN_STANDARD = {
       "w": 5,
       "wieder": "nicht möglich",
       "gr": "ja",
-      "t": "< −9 °C"
+      "t": "über −9 °C"
     },
     {
       "a": "Frauen",
@@ -59,7 +59,7 @@ export const REGELN_STANDARD = {
       "w": 5,
       "wieder": "möglich",
       "gr": "ja",
-      "t": "< −9 °C"
+      "t": "über −9 °C"
     },
     {
       "a": "Frauen",
@@ -71,7 +71,7 @@ export const REGELN_STANDARD = {
       "w": 7,
       "wieder": "möglich",
       "gr": "ja",
-      "t": "< −9 °C"
+      "t": "über −9 °C"
     },
     {
       "a": "A-Junioren",
@@ -83,7 +83,7 @@ export const REGELN_STANDARD = {
       "w": 7,
       "wieder": "möglich",
       "gr": "ja",
-      "t": "< −9 °C"
+      "t": "−9 °C bis +35 °C"
     },
     {
       "a": "A-Junioren",
@@ -95,7 +95,7 @@ export const REGELN_STANDARD = {
       "w": 7,
       "wieder": "möglich",
       "gr": "ja",
-      "t": "< −9 °C"
+      "t": "−9 °C bis +35 °C"
     },
     {
       "a": "B-Junioren",
@@ -107,7 +107,7 @@ export const REGELN_STANDARD = {
       "w": 7,
       "wieder": "möglich",
       "gr": "ja",
-      "t": "< −9 °C"
+      "t": "−9 °C bis +35 °C"
     },
     {
       "a": "B-Junioren",
@@ -119,7 +119,7 @@ export const REGELN_STANDARD = {
       "w": 7,
       "wieder": "möglich",
       "gr": "ja",
-      "t": "< −9 °C"
+      "t": "−9 °C bis +35 °C"
     },
     {
       "a": "B-Juniorinnen",
@@ -131,45 +131,44 @@ export const REGELN_STANDARD = {
       "w": 7,
       "wieder": "möglich",
       "gr": "ja",
-      "t": "< −6 °C",
-      "fuss": "Abhängig von der Mannschaftsstärke, ob mit 9 oder 11 Spielerinnen gespielt wird."
+      "t": "−6 °C bis +35 °C"
     },
     {
       "a": "B-Juniorinnen",
-      "k": "Landesliga (verkürztes Großfeld)",
+      "k": "Landesklasse (9 gegen 9)",
       "zeit": "2×40 min",
-      "feld": "verkürztes Großfeld",
+      "feld": "verkürztes Großfeld · Großfeldtore",
       "max": 9,
       "min": 7,
       "w": 7,
       "wieder": "möglich",
       "gr": "ja",
-      "t": "< −6 °C",
-      "fuss": "Abhängig von der Mannschaftsstärke, ob mit 9 oder 11 Spielerinnen gespielt wird."
+      "t": "−6 °C bis +35 °C",
+      "fuss": "Die Formatwahl bei der Ansetzung prüfen. Auf dem verkürzten Großfeld werden hier Großfeldtore verwendet."
     },
     {
       "a": "B-Juniorinnen",
-      "k": "Landesklasse",
+      "k": "Landesklasse (7 gegen 7)",
       "zeit": "2×40 min",
       "feld": "halbes Großfeld",
       "max": 7,
       "min": 5,
       "w": 7,
       "wieder": "möglich",
-      "gr": "5 min",
-      "t": "< −6 °C"
+      "gr": "Gelbe und rote Karten",
+      "t": "−6 °C bis +35 °C"
     },
     {
       "a": "C-Junioren",
-      "k": "alle Spielklassen (9 gegen 9)",
-      "zeit": "2×40 min in vier Vierteln à 20 min",
+      "k": "Stadtspielbetrieb (9 gegen 9)",
+      "zeit": "4×20 min",
       "feld": "65×45 bis 75×55 m",
       "max": 9,
-      "min": null,
+      "min": 7,
       "w": 7,
       "wieder": "möglich",
       "gr": "ja",
-      "t": "< −6 °C",
+      "t": "−6 °C bis +35 °C",
       "extra": [
         [
           "Tore",
@@ -181,7 +180,7 @@ export const REGELN_STANDARD = {
         ],
         [
           "Ball",
-          "Größe 5 (430 g)"
+          "Größe 5 · Normalball 430 g oder Leichtspielball 350 g"
         ],
         [
           "Abseits",
@@ -200,19 +199,19 @@ export const REGELN_STANDARD = {
           "höchstens 16 (9 Spieler und 7 Wechselspieler)"
         ]
       ],
-      "fuss": "Pause 1 und 3 sind Trinkpausen von höchstens 2 Minuten – ohne Seitenwechsel und ohne Nachspielzeit am Ende dieser Viertel. Fortgesetzt wird am Ort der Unterbrechung. Pause 2 ist die klassische Halbzeitpause von 10 Minuten."
+      "fuss": "Seitenwechsel in der zweiten Pause. Die erste und dritte Pause sind Trinkpausen von jeweils höchstens zwei Minuten."
     },
     {
       "a": "C-Juniorinnen",
       "k": "Landesklasse",
       "zeit": "2×35 min",
-      "feld": "halbes Großfeld",
+      "feld": "halbes Großfeld · Strafraumlinie",
       "max": 7,
       "min": 5,
       "w": 7,
       "wieder": "möglich",
-      "gr": "5 min",
-      "t": "< −3 °C"
+      "gr": "Gelbe und rote Karten",
+      "t": "−3 °C bis +32 °C"
     },
     {
       "a": "D-Junioren",
@@ -223,8 +222,8 @@ export const REGELN_STANDARD = {
       "min": 5,
       "w": 7,
       "wieder": "möglich",
-      "gr": "KEINE Gelb-Rote Karte",
-      "t": "< −6 °C",
+      "gr": "Gelb/Rot: ja · Gelb-Rot im SVFD nicht eindeutig",
+      "t": "−6 °C bis +32 °C",
       "extra": [
         [
           "Spielform",
@@ -236,61 +235,66 @@ export const REGELN_STANDARD = {
         ],
         [
           "Mittellinienregel",
-          "in der Mitte des Spielfeldes"
+          "Abstoß, Abschlag und Abwurf des Torwarts nicht direkt über die Mittellinie"
+        ],
+        [
+          "Sonderregel Stadtliga A",
+          "Ab drei Toren Rückstand darf das zurückliegende Team einen zusätzlichen Spieler einsetzen. Unter drei Toren Rückstand wieder reduzieren. Nicht für Stadtoberliga oder Stadtpokal."
         ]
       ],
-      "fuss": "Das DFBnet kann die Drittel nicht abbilden: alle Angaben – Tore, persönliche Strafen, Wechsel – mit der Spielminute eintragen, keinen Halbzeitstand, und die Nachspielzeit aller Drittel summiert am Ende eingeben."
+      "fuss": "Im DFBnet die tatsächliche Spielminute erfassen; die Drittel vor dem Spiel mit beiden Teams absprechen.",
+      "warnung": "Die Kurzübersicht 2026/27 führt Gelb/Rot, die ältere SVFD-Handreichung schließt Gelb-Rot aus. Die SFV-Kleinfeldbestimmungen sehen sie vor. Vor einem Stadtspiel die Vorgabe zur Matchstrafe beim Staffelleiter klären."
     },
     {
       "a": "D-Junioren",
-      "k": "Landesklasse (Landesebene)",
+      "k": "Sachsenliga / Sachsenklasse (Landesebene)",
       "zeit": "3×25 min",
-      "feld": "halbes Großfeld",
+      "feld": "50×30 bis 60×40 m",
       "max": 7,
       "min": 5,
       "w": 7,
       "wieder": "möglich",
-      "gr": "5 min",
-      "t": "< −6 °C",
-      "warnung": "Landesebene, also gilt der SFV. Dort weicht zweierlei ab: die Mittellinienregel liegt am gegenüberliegenden Strafraum statt in der Feldmitte, und es gibt sehr wohl eine Gelb-Rote Karte – nur ohne Sperre für das nächste Spiel. Siehe den Reiter „Landesebene Sachsen“."
+      "gr": "Gelb, Gelb-Rot und Rot",
+      "t": "−6 °C bis +32 °C",
+      "warnung": "Auf Landesebene gilt die gegenüberliegende Strafraumlinie statt der Mittellinie. Siehe auch „Landesebene Sachsen“."
     },
     {
       "a": "E-Junioren",
-      "k": "alle Spielklassen",
-      "zeit": "2×25 min",
-      "feld": "verkleinertes Kleinfeld",
-      "max": 6,
-      "min": 4,
-      "w": 6,
-      "wieder": "möglich",
-      "gr": "5 min",
-      "t": "< −3 °C",
-      "warnung": "Die SFV-Kleinfeldbestimmungen (gültig ab 01.07.2025) sehen für E-Junioren ein Rundensystem vor – bis zu 6 Runden à 10–12 min, ohne Verwarnungen. Vor dem Spiel klären, was in dieser Staffel gilt."
+      "k": "Kinderfußball · Stadtspielbetrieb",
+      "zeit": "Turnierrunden nach Ausschreibung",
+      "feld": "verkürztes Kleinfeld oder Viertelfeld",
+      "max": "6 oder 5",
+      "min": null,
+      "w": "nach Spielform",
+      "wieder": "nach Spielform",
+      "gr": "Siehe Kinderfußball-Bestimmungen",
+      "t": "laut Ausschreibung",
+      "warnung": "6 gegen 6 auf verkürztem Kleinfeld oder 5 gegen 5 auf dem Viertelfeld. Keine Ergebniserfassung im Stadtspielbetrieb."
     },
     {
       "a": "F-Junioren",
-      "k": "alle Spielklassen",
-      "zeit": "2×20 min",
-      "feld": "verkleinertes Kleinfeld",
-      "max": 6,
-      "min": 4,
-      "w": 6,
-      "wieder": "möglich",
-      "gr": "5 min",
-      "t": "< −3 °C",
-      "warnung": "Die SFV-Kleinfeldbestimmungen sehen für F-Junioren 3 gegen 3 oder 5 gegen 5 im Rundensystem vor, mit Minitoren und ohne Strafstoß."
+      "k": "Kinderfußball · Stadtspielbetrieb",
+      "zeit": "Turnierrunden nach Ausschreibung",
+      "feld": "Viertelfeld oder Kleinfeld mit Minitoren",
+      "max": "5 oder 3",
+      "min": null,
+      "w": "nach Spielform",
+      "wieder": "nach Spielform",
+      "gr": "Siehe Kinderfußball-Bestimmungen",
+      "t": "laut Ausschreibung",
+      "warnung": "5 gegen 5 auf dem Viertelfeld oder 3 gegen 3. Keine Ergebniserfassung im Stadtspielbetrieb."
     },
     {
-      "a": "Altherren",
+      "a": "Herren Ü35",
       "k": "Stadtklassen bis Stadtliga",
       "zeit": "2×45 min",
       "feld": "Großfeld",
       "max": 11,
       "min": 7,
       "w": 7,
-      "wieder": "nicht möglich",
+      "wieder": "möglich",
       "gr": "ja",
-      "t": "< −9 °C"
+      "t": "über −9 °C"
     },
     {
       "a": "Ü40",
@@ -302,7 +306,7 @@ export const REGELN_STANDARD = {
       "w": 7,
       "wieder": "möglich",
       "gr": "ja",
-      "t": "< −9 °C"
+      "t": "über −9 °C"
     },
     {
       "a": "Ü50",
@@ -314,7 +318,7 @@ export const REGELN_STANDARD = {
       "w": 7,
       "wieder": "möglich",
       "gr": "ja",
-      "t": "< −9 °C"
+      "t": "über −9 °C"
     },
     {
       "a": "Ü60",
@@ -326,7 +330,7 @@ export const REGELN_STANDARD = {
       "w": 7,
       "wieder": "möglich",
       "gr": "ja",
-      "t": "< −9 °C"
+      "t": "über −9 °C"
     }
   ],
   "svfdPokal": [
@@ -376,9 +380,10 @@ export const REGELN_STANDARD = {
     {
       "a": "C-Junioren",
       "k": "Stadtpokal",
-      "zeit": "2×40 min in vier Vierteln à 20 min",
-      "verl": "2×5 min",
-      "elfer": "9 m, 5 Schützen"
+      "zeit": "4×20 min",
+      "verl": "keine",
+      "elfer": "9 m, 5 Schützen",
+      "bes": "Verkürztes Großfeld mit Kleinfeldtoren."
     },
     {
       "a": "C-Juniorinnen",
@@ -386,14 +391,15 @@ export const REGELN_STANDARD = {
       "zeit": "2×35 min",
       "verl": "2×5 min",
       "elfer": "9 m, 5 Schützen",
-      "bes": "verkürztes Großfeld, 9 Spielerinnen, mind. 7, 7 Wechsler"
+      "bes": "Verkürztes Großfeld, Kleinfeldtore, 9 Spielerinnen, mindestens 7, bis zu 7 Wechslerinnen."
     },
     {
       "a": "D-Junioren",
       "k": "Stadtpokal",
       "zeit": "3×25 min",
-      "verl": "keine Verlängerung, direkt 9-Meter-Entscheidungsschießen",
-      "elfer": "9 m, 5 Schützen"
+      "verl": "keine",
+      "elfer": "9 m, 5 Schützen",
+      "bes": "Achtung Final Four: Halbfinale, Spiel um Platz 3 und Finale jeweils 2×20 Minuten."
     },
     {
       "a": "D-Juniorinnen",
@@ -403,14 +409,7 @@ export const REGELN_STANDARD = {
       "elfer": "9 m, 5 Schützen"
     },
     {
-      "a": "E-Junioren",
-      "k": "Stadtpokal",
-      "zeit": "2×25 min",
-      "verl": "2×5 min",
-      "elfer": "9 m, 5 Schützen"
-    },
-    {
-      "a": "Senioren",
+      "a": "Herren Ü35",
       "k": "Stadtpokal",
       "zeit": "2×45 min",
       "verl": "keine",
@@ -748,7 +747,7 @@ export const UNTERLAGEN_STANDARD = {
       "aktiv": true,
       "g": "vor",
       "titel": "Kurzübersicht Regeln des Stadtverbands",
-      "sub": "Das Original zu unserer Tabelle. Weiterhin die Fassung von 2024 – für C- und D-Junioren gilt die Handreichung darüber.",
+      "sub": "Offizielle Dokumentenseite. Für Nachwuchs und Pokal sind zusätzlich die Wettbewerbsunterlagen der jeweiligen Saison maßgeblich.",
       "href": "https://www.svf-dresden.de/docs/schiedsrichter/regelwerk/kurzuebersicht-regeln/",
       "q": "svfd"
     },
@@ -757,8 +756,26 @@ export const UNTERLAGEN_STANDARD = {
       "aktiv": true,
       "g": "vor",
       "titel": "Handreichung des SVFD 2025/2026",
-      "sub": "Was in Dresden bei C- und D-Junioren gilt: 9 gegen 9, Viertel statt Halbzeiten, Mittellinienregel in der Feldmitte – und in den D-Junioren gibt es KEINE Gelb-Rote Karte.",
+      "sub": "Vorjahresfassung zum Vergleich. Für ein Spiel 2026/27 aktuelle Wettbewerbsbestimmungen beachten.",
       "href": "https://www.svf-dresden.de/dokumente/handreichung-regeln-c-und-d-junioren/",
+      "q": "svfd"
+    },
+    {
+      "id": "svfd-nachwuchs-2026-27",
+      "aktiv": true,
+      "g": "vor",
+      "titel": "SVFD-Durchführungsbestimmungen Nachwuchs 2026/27",
+      "sub": "Meisterschaft: Spielformen und Sonderregeln, darunter die Drei-Tore-Regel in der D-Junioren-Stadtliga A.",
+      "href": "https://www.svf-dresden.de/wp-content/uploads/2026/04/Anlage-21-2026-Durchfuehrungsbestimmung-und-AuA-JGA.pdf",
+      "q": "svfd"
+    },
+    {
+      "id": "svfd-pokal-2026-27",
+      "aktiv": true,
+      "g": "vor",
+      "titel": "SVFD-Pokalausschreibung Nachwuchs 2026/27",
+      "sub": "Stadtpokal: Modus, Entscheidung bei Gleichstand und Sonderregeln für das Final Four.",
+      "href": "https://www.svf-dresden.de/wp-content/uploads/2026/04/Anlage-19-2026-Pokalausschreibung-Nachwuchs-26-27.pdf",
       "q": "svfd"
     },
     {

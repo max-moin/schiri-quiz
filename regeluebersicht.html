@@ -159,7 +159,7 @@
          Wer nachschlaegt, braucht sie selten - jede Regelkarte nennt ihre
          Belege ohnehin selbst ("Dazu gehört"). Deshalb eingeklappt. -->
     <details class="faltung quellen-falt" style="margin-top:40px">
-      <summary><h2 class="quellen-titel">Wo das herkommt</h2><span class="quellen-zahl">5 Dokumente</span></summary>
+      <summary><h2 class="quellen-titel">Wo das herkommt</h2><span class="quellen-zahl">6 Dokumente</span></summary>
       <div class="liste">
         <a class="lz" href="https://www.sfv-online.de/fileadmin/content/PDFs/Spielbetrieb/Junioren/Saison_2026_2027/regelungsuebersicht.pdf"
            target="_blank" rel="noopener noreferrer">
@@ -189,12 +189,12 @@
           </span>
           <span class="lz-rechts"><span class="abzeichen abz-land">Landesverband</span><span class="lz-pfeil" aria-hidden="true">↗</span></span>
         </a>
-        <a class="lz" href="https://www.svf-dresden.de/docs/schiedsrichter/regelwerk/kurzuebersicht-regeln/"
+        <a class="lz" href="https://www.svf-dresden.de/dokumente/durchfuehrungsbestimmungen-mit-auf-und-abstiegsregelung-202526/"
            target="_blank" rel="noopener noreferrer">
           <span class="lz-marke extern" aria-hidden="true"></span>
           <span class="lz-text">
-            <span class="lz-titel">Kurzübersicht Regeln des Stadtverbands</span>
-            <span class="lz-sub">Die Grundlage für die Stadtebene. Weiterhin die Fassung von 2024.</span>
+            <span class="lz-titel">Durchführungsbestimmungen Junioren 2026/27</span>
+            <span class="lz-sub">Unter anderem C-Junioren-Viertel, D-Junioren-Mittellinienregel und Kinderfußball.</span>
           </span>
           <span class="lz-rechts"><span class="abzeichen abz-extern">Stadtverband</span><span class="lz-pfeil" aria-hidden="true">↗</span></span>
         </a>
@@ -203,9 +203,14 @@
           <span class="lz-marke extern" aria-hidden="true"></span>
           <span class="lz-text">
             <span class="lz-titel">Handreichung für die Schiedsrichter 2025/2026</span>
-            <span class="lz-sub">Vom Jugendausschuss des SVFD. Ersetzt die Kurzübersicht für C- und
-              D-Junioren – 9 gegen 9, Viertel statt Halbzeiten, keine Gelb-Rote Karte.</span>
+            <span class="lz-sub">Ältere Handreichung. Für die Saison 2026/27 zuerst die aktuellen Wettbewerbsbestimmungen prüfen.</span>
           </span>
+          <span class="lz-rechts"><span class="abzeichen abz-extern">Stadtverband</span><span class="lz-pfeil" aria-hidden="true">↗</span></span>
+        </a>
+        <a class="lz" href="https://www.svf-dresden.de/dokumente/pokalausschreibung-junioren-202526/" target="_blank" rel="noopener noreferrer">
+          <span class="lz-marke extern" aria-hidden="true"></span>
+          <span class="lz-text"><span class="lz-titel">Pokalausschreibung Junioren 2026/27</span>
+            <span class="lz-sub">Keine Verlängerung bei C und D; Sondermodus Final Four der D-Junioren.</span></span>
           <span class="lz-rechts"><span class="abzeichen abz-extern">Stadtverband</span><span class="lz-pfeil" aria-hidden="true">↗</span></span>
         </a>
       </div>
@@ -331,17 +336,12 @@
         return [
           ["Spielzeit", r.zeit],
           ["Spielfeld", r.feld],
-          /* Die Handreichung nennt für die C-Junioren keine Mindestzahl.
-             "mind. null" wäre eine Behauptung, die dort nicht steht. */
           ["Spieler", r.min == null ? String(r.max) : `${r.max} · mind. ${r.min}`],
           ["Wechsler", r.w],
           ["Wiedereinwechslung", r.wieder],
           ["Gelb/Rot", r.gr],
-          ["Abbruch ab", r.t],
-          /* Zusatzangaben aus der Handreichung 2025/2026. Die Kurzübersicht
-             führt diese Spalten nicht, für C- und D-Junioren gibt es sie
-             inzwischen aber - und gerade Strafstoßentfernung und
-             Rückpassregel schlägt man auf dem Platz nach. */
+          ["Temperatur-Richtwert", r.t],
+          /* Zusatzangaben zu alters- und wettbewerbsspezifischen Regeln. */
           ...(r.extra || []),
         ];
       }
@@ -396,7 +396,9 @@
       if (r.spieler || r.max != null) basis.push({ typ: "spieler", label: "Spieler", ...spieler });
       if (r.w != null || ebene === "sfv") basis.push({ typ: "wechsel", label: "Wechsel", ...wechsel });
       if (r.wieder != null || ebene === "sfv") {
-        basis.push({ typ: "wieder", label: "Wiedereinwechslung", jaNein: wiedereinwechslung(r) });
+        const ausdrücklich = ebene === "sfv" || /möglich|unbegrenzt/i.test(String(r.wieder));
+        basis.push({ typ: "wieder", label: "Wiedereinwechslung",
+          ...(ausdrücklich ? { jaNein: wiedereinwechslung(r) } : { haupt: r.wieder }) });
       }
       return basis;
     }

@@ -71,6 +71,9 @@
     <section id="spesenUebersicht" aria-labelledby="spesenUebersichtTitel">
       <h2 id="spesenUebersichtTitel">Spesen auf einen Blick</h2>
       <p>Hier kannst du die hinterlegten Sätze nachschlagen. Für eine konkrete Berechnung öffne „Abrechnung erstellen“. Maßgeblich bleiben die aktuellen Vorgaben des zuständigen Verbandes.</p>
+      <p><a href="https://www.svf-dresden.de/dokumente/entschaedigungssaetze-im-svfd/" target="_blank" rel="noopener noreferrer">Entschädigungssätze des SVFD</a> ·
+        <a href="https://www.svf-dresden.de/dokumente/finanzordnung/" target="_blank" rel="noopener noreferrer">Finanzordnung 2026, Anlage 1</a></p>
+      <p>Stadtturniere: 32 € für die ersten vier Stunden inklusive Fahrtkosten, danach 8 € je angefangener weiterer Stunde. Bei Stadtspielen zählt fürs Fahrgeld der günstigste Nahverkehrstarif, begrenzt auf drei Tarifzonen. Der Rechner schätzt den Betrag; prüfe ihn für deine Verbindung im <a href="https://www.vvo-online.de/de/tarif-tickets/tickets/fahrpreise-auf-einen-blick-118.cshtml" target="_blank" rel="noopener noreferrer">VVO-Tarif</a> und korrigiere ihn bei Bedarf.</p>
       <div class="satz-uebersicht" id="satzUebersicht"></div>
     </section>
     <div id="spesenWerkzeug" hidden>
@@ -747,8 +750,8 @@
       $("ausfallHinweis").textContent = turnier
         ? "Für Turniere ist die 50-Prozent-Regel nicht belegt – deshalb hier gesperrt."
         : $("cbAusfall").checked
-          ? "50 % der Entschädigung. So steht es in der Finanzordnung des "
-            + "Landesverbands; ob der Stadtverband es genauso hält, ist nicht belegt."
+          ? (aufLandesebene ? "50 % der Entschädigung plus Fahrtkosten nach SFV-Finanzordnung."
+            : "Fahrtkosten plus 50 % der Entschädigung nach SVFD-Finanzordnung (Anlage 1). Die Ausnahme bei missachteter Spielabsetzung durch die Platzbegutachtung beachten.")
           : "";
 
       $("ligaSchritt").classList.toggle("gedaempft", turnier);
@@ -823,7 +826,10 @@
       personen.push({
         sitz: ichBinAssistent ? "a1" : "sr",
         rolle: ichBinAssistent ? "Assistent 1 (du)" : "Schiedsrichter (du)",
-        satz: satz(ichBinAssistent), fahrt: fahrtkosten($("plz").value, true),
+        satz: satz(ichBinAssistent),
+        fahrt: turnier && liga.verband !== "sfv"
+          ? { betrag: 0, text: "Fahrtkosten in der SVFD-Turnierpauschale enthalten" }
+          : fahrtkosten($("plz").value, true),
       });
       if ($("cbAss").checked) {
         if (ichBinAssistent) {

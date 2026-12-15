@@ -41,10 +41,8 @@ test("Max' Beispiel: C-Junioren auf Landesebene bekommen die SFV-Fassung", () =>
 });
 
 test("eine Zeile, die selbst auf die Landesebene zeigt, bekommt auch die Landesdokumente", () => {
-  // Die D-Junioren-Landesklasse steht in der Stadtverbands-Liste, sagt
-  // aber in ihrem eigenen Warnhinweis "Landesebene, also gilt der SFV".
-  // Fuer die Belege zaehlt, was die Zeile sagt, nicht wo sie steht.
-  const zeile = finde(REGELN_STANDARD.svfdMeister, "D-Junioren", "Landesklasse");
+  // Die Sachsenklasse steht in der Stadtverbands-Liste, gehört aber zur Landesebene.
+  const zeile = finde(REGELN_STANDARD.svfdMeister, "D-Junioren", "Sachsenklasse");
   assert.ok(zeile);
   assert.equal(wirksameQuelle(zeile, "svfd"), "sfv");
   const belege = ids(zeile, "svfd");

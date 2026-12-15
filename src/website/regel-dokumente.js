@@ -55,15 +55,21 @@ export function wirksameQuelle(zeile, ebene) {
 //  2. Hier einen Eintrag ergaenzen: Kennung, ein Satz Begruendung, und
 //     wann er gilt. Fehlt das Dokument in der Datenbank, passiert nichts -
 //     die Zeile bleibt einfach ohne diesen Beleg.
-//  Noch NICHT hinterlegt (Stand 12.09.2026): die Regelung, dass eine
-//  Mannschaft bei drei Toren Rueckstand einen zusaetzlichen Spieler
-//  holen darf. Sie ist unter keinem der 23 Dokumente zu finden - erst
-//  anlegen, dann hier eintragen. Nicht erfinden.
 //
 // Jeder Eintrag: welches Dokument, wann es gilt, und in einem Satz warum.
 // Der Satz erscheint neben dem Link - ein Dokumententitel allein sagt
 // nicht, warum er ausgerechnet hier steht.
 const ZUORDNUNG = [
+  {
+    id: "svfd-nachwuchs-2026-27",
+    grund: "Aktuelle Bestimmungen zur Meisterschaft, einschließlich der Drei-Tore-Regel für die D-Junioren-Stadtliga A.",
+    gilt: (zeile, quelle) => quelle === "svfd" && JUNIOREN.test(String(zeile?.a || "")) && !zeile.verl,
+  },
+  {
+    id: "svfd-pokal-2026-27",
+    grund: "Aktuelle Ausschreibung für Spielzeit und Entscheidung im Nachwuchs-Stadtpokal.",
+    gilt: (zeile, quelle) => quelle === "svfd" && JUNIOREN.test(String(zeile?.a || "")) && Boolean(zeile.verl),
+  },
   {
     id: "dokument-1",
     grund: "Das Original, aus dem diese Tabelle stammt.",
@@ -71,7 +77,7 @@ const ZUORDNUNG = [
   },
   {
     id: "dokument-2",
-    grund: "Gilt in Dresden vor der Kurzübersicht: 9 gegen 9, Viertel, Mittellinienregel.",
+    grund: "Handreichung der Vorsaison zum Vergleich. Aktuelle Bestimmungen gehen vor.",
     gilt: (zeile, quelle) => quelle === "svfd" && HANDREICHUNG.test(String(zeile?.a || "")),
   },
   {

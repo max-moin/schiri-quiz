@@ -54,31 +54,40 @@ function v2(x: Record<string, unknown>, aktion: string): Record<string, unknown>
   const testpasswort = clean(x.testpasswort,256);
   if (x.testpasswort != null && !testpasswort) return null;
   const basis = { aktion, passwort, ...(["v2-verwaltung","v2-planen"].includes(aktion) && testpasswort ? {testpasswort} : {}) };
+  if (x.namen_anzeigen != null && typeof x.namen_anzeigen !== "boolean") return null;
+  const sichtbarkeit = typeof x.namen_anzeigen === "boolean" ? { namen_anzeigen:x.namen_anzeigen } : {};
   if (aktion === "v2-verwaltung" || aktion === "v2-upload") return basis;
   if (aktion === "v2-planen" || aktion === "v2-wochenplanen") {
     const rundendaten = params({ ...x, aktion:"planen" });
-    const vorschau = time(x.vorschau), aufloesung = time(x.aufloesung);
+    const vorschau = time(x.vorschau), aufloesung = time(x.aufloesung), auswertung_bis = time(x.auswertung_bis);
     if (!rundendaten || !["aktuell","reserve"].includes(String(x.typ)) || typeof x.freigabe !== "boolean" ||
       (x.typ === "reserve" && x.freigabe) || (x.vorschau != null && !vorschau) ||
-      (x.aufloesung != null && !aufloesung) || !Array.isArray(x.tester) ||
+      (x.aufloesung != null && !aufloesung) || (x.auswertung_bis != null && (!auswertung_bis || !aufloesung || Date.parse(auswertung_bis)<=Date.parse(aufloesung))) || !Array.isArray(x.tester) ||
       x.tester.length > 30 || x.tester.some(t => !id(t)) || Boolean(vorschau) !== Boolean(x.tester.length)) return null;
     if (aktion === "v2-wochenplanen" &&
       (typeof x.woche !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(x.woche) ||
        typeof x.revision !== "number" || !Number.isSafeInteger(x.revision) || x.revision < 1 || x.testpasswort != null)) return null;
-    return { ...rundendaten, ...basis, typ:x.typ, freigabe:x.freigabe, tester:x.tester, vorschau, aufloesung,
+    if (x.namen_anzeigen === true && !auswertung_bis) return null;
+    return { ...rundendaten, ...basis, ...sichtbarkeit, typ:x.typ, freigabe:x.freigabe, tester:x.tester, vorschau, aufloesung, auswertung_bis,
       ...(aktion === "v2-wochenplanen" ? { woche: x.woche, revision: x.revision } : {}) };
   }
   const runde = id(x.runde);
   if (!runde) return null;
   const ziel = { ...basis, runde };
+  if (aktion === "v2-einzelantworten") return ziel;
   if (aktion === "v2-zurueckziehen") return ziel;
   if (aktion === "v2-pause") return typeof x.pausiert === "boolean" ? { ...ziel, pausiert:x.pausiert } : null;
-  if (aktion === "v2-freigeben") {
-    if (typeof x.sofort !== "boolean") return null;
-    if (x.beginn == null && x.schluss == null && x.aufloesung == null) return { ...ziel, sofort:x.sofort };
-    const beginn = time(x.beginn), schluss = time(x.schluss), aufloesung = time(x.aufloesung);
+  if (aktion === "v2-freigeben" || aktion === "v2-zeitfenster") {
+    const freigeben = aktion === "v2-freigeben";
+    if (freigeben && typeof x.sofort !== "boolean") return null;
+    if (freigeben && x.beginn == null && x.schluss == null && x.aufloesung == null && x.auswertung_bis == null) return { ...ziel, sofort:x.sofort, ...sichtbarkeit };
+    const beginn = time(x.beginn), schluss = time(x.schluss), aufloesung = time(x.aufloesung), auswertung_bis = time(x.auswertung_bis);
     if (!beginn || !schluss || Date.parse(beginn)>=Date.parse(schluss) || (x.aufloesung != null && !aufloesung)) return null;
-    return { ...ziel, sofort:x.sofort, beginn, schluss, aufloesung };
+    if (!freigeben && (!aufloesung || !auswertung_bis)) return null;
+    if (aufloesung && Date.parse(aufloesung)<Date.parse(schluss)) return null;
+    if (x.auswertung_bis != null && (!auswertung_bis || !aufloesung || Date.parse(auswertung_bis)<=Date.parse(aufloesung))) return null;
+    return { ...ziel, ...sichtbarkeit, ...(freigeben ? { sofort:x.sofort } : {}), beginn, schluss, aufloesung,
+      ...("auswertung_bis" in x ? { auswertung_bis } : {}) };
   }
   if (aktion === "v2-einordnen") {
     if (typeof x.sofort !== "boolean" || !object(x.einordnungen) || Object.keys(x.einordnungen).length > 30) return null;

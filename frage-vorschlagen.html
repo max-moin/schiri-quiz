@@ -38,12 +38,29 @@
            Rueckweg hatte; inzwischen setzt src/ui/wegweiser.js oben den
            Knopf "‹ Ideen & Feedback" - beide standen direkt untereinander. -->
       <div class="vorschlag-kopf">
-        <div><h1>Frage vorschlagen</h1><p>Arbeite die Frage mit Lösung und belastbarem Regelbeleg aus. Veröffentlicht wird sie erst nach Prüfung durch den Obmann.</p></div>
-        <button id="neuer-vorschlag" type="button" class="neben-knopf">Neue Frage</button>
+        <div><h1>Frage oder Szene vorschlagen</h1><p>Dein Vorschlag geht zur Prüfung an den Obmann.</p></div>
+        <button id="neuer-vorschlag" type="button" class="neben-knopf">Neuer Vorschlag</button>
       </div>
       <section class="vorschlag-layout">
         <form id="vorschlag-formular" class="vorschlag-karte">
           <input id="vorschlag-id" type="hidden" />
+          <fieldset id="vorschlag-ziel" class="vorschlag-ziel">
+            <legend>Wofür ist dein Vorschlag?</legend>
+            <label><input id="ziel-wochenquiz" type="radio" name="ziel" value="wochenquiz" checked /> Wochenquiz</label>
+            <label><input id="ziel-entscheiden" type="radio" name="ziel" value="entscheiden" /> Entscheiden</label>
+          </fieldset>
+          <fieldset id="szene-felder" class="vorschlag-felder" hidden disabled aria-label="Szenenvorschlag">
+            <h2>Videoszene</h2>
+            <div class="formular-raster">
+              <label>Partie<input id="szene-partie" required minlength="3" maxlength="62" placeholder="z. B. Betis – Como" /></label>
+              <label>Was soll entschieden werden?<input id="szene-stichwort" required minlength="3" maxlength="56" placeholder="z. B. Rote Karte?" /></label>
+            </div>
+            <p class="vorschlag-titelvorschau">Titel: <strong id="szene-titelvorschau">Partie: Entscheidungsfrage</strong></p>
+            <label>Videolink<input id="szene-link" type="url" required maxlength="2000" placeholder="https://…" /></label>
+            <label>Zeitmarke oder Ausschnitt <span class="feld-marke">Optional</span><input id="szene-ausschnitt" maxlength="120" placeholder="z. B. 07:29–08:24" /></label>
+            <label>Hinweis an den Obmann <span class="feld-marke">Optional</span><textarea id="szene-notiz" maxlength="2000" rows="3"></textarea></label>
+          </fieldset>
+          <fieldset id="wochenquiz-felder" class="vorschlag-felder" aria-label="Wochenquiz-Vorschlag">
           <h2>1. Frage</h2>
           <label>Die Frage selbst<textarea id="fragetext" required minlength="10" rows="5" placeholder="Wortlaut im Quiz · mindestens 10 Zeichen"></textarea></label>
           <label>Kurztitel<input id="kurztitel" maxlength="120" placeholder="Für Listen · 3–6 Wörter" /></label>
@@ -64,16 +81,17 @@
           </fieldset>
           <h2>4. Regelnummer <span class="feld-marke">Optional</span></h2>
           <label>Regelnummer<small class="feld-hinweis">Du weißt die Nummer nicht? Dann lass das Feld leer – der Obmann ergänzt sie bei der Prüfung.</small><input id="regelnummer" inputmode="numeric" placeholder="z. B. 12" /></label>
+          </fieldset>
           <p id="formular-meldung" class="vorschlag-meldung" aria-live="polite"></p>
           <div class="formular-aktionen"><button id="entwurf-speichern" type="button" class="neben-knopf">Als Entwurf speichern</button><button id="einreichen" type="submit" class="haupt-knopf">Zur Prüfung einreichen</button></div>
         </form>
         <div id="vorschlag-erfolg" class="vorschlag-karte vorschlag-erfolg" hidden tabindex="-1">
           <p class="erfolg-marke">Eingereicht</p>
-          <h2>Deine Frage liegt jetzt beim Obmann</h2>
+          <h2 id="vorschlag-erfolg-titel">Deine Frage liegt jetzt beim Obmann</h2>
           <p>Du musst nichts weiter tun. Sobald der Obmann sie angenommen, abgelehnt oder eine Änderung erbeten hat, siehst du das unter „Meine Anliegen“. In der Liste „Meine Vorschläge“ auf dieser Seite steht dein Vorschlag ab sofort mit dem Stand <strong>Eingereicht</strong>.</p>
           <h3>Wie es weitergeht</h3>
           <div class="erfolg-wege">
-            <button id="erfolg-neue-frage" type="button" class="haupt-knopf">Noch eine Frage vorschlagen</button>
+            <button id="erfolg-neue-frage" type="button" class="haupt-knopf">Noch einen Vorschlag einreichen</button>
             <a class="neben-knopf" href="meine-anliegen.html">Zu meinen Anliegen</a>
             <a class="neben-knopf" href="melden.html">Zurück zu Ideen &amp; Feedback</a>
           </div>
