@@ -1,0 +1,80 @@
+// ============================================================
+//  Gestaltungs-Drift: es darf nur besser werden, nicht schlechter
+// ------------------------------------------------------------
+//  Stand 16.12.2026: In den Stildateien standen 1.383 feste Hex-Farben,
+//  zwölf verschiedene Schriftstärken und 42 verschiedene Eckenradien.
+//  Allein sechs fast gleiche Dunkelgrüns. Das ist kein Fehler, den man
+//  an einem Abend behebt - aber es darf nicht weiter wachsen.
+//
+//  Darum ein "Sperrklinken"-Test: Die Obergrenzen unten sind der
+//  gemessene Ist-Stand. Wer Werte durch Tokens aus stil/basis.css
+//  ersetzt, darf die Grenze im selben Commit senken. Wer neue feste
+//  Werte einbaut, bekommt hier einen roten Test und nimmt stattdessen
+//  ein Token (--abstand-*, --radius-*, --gewicht-*, Farbrollen).
+//  Regeln und Begründung: docs/gestaltung.md
+// ============================================================
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+
+const OBERGRENZE = {
+  hexFarben: 1383,
+  grossbuchstabenLabels: 43,
+  eckenradien: 42,
+};
+// Erlaubte Schriftstärken. Neue Zwischenwerte (450, 550, 680 …) nicht
+// hinzufügen; Ziel ist 400/500/600/700 plus 800 für den Aufmacher.
+const ERLAUBTE_STAERKEN = new Set(["400", "450", "500", "550", "600", "650", "680", "700", "750", "760", "800", "850"]);
+
+function stilQuellen() {
+  const ordner = new URL("../stil/", import.meta.url);
+  const dateien = readdirSync(ordner).filter((d) => d.endsWith(".css") && !d.startsWith("._"))
+    .map((d) => ["stil/" + d, readFileSync(new URL(d, ordner), "utf8")]);
+  dateien.push(["style.css", readFileSync(new URL("../style.css", import.meta.url), "utf8")]);
+  return dateien.map(([name, text]) => {
+    let ohneKommentar = text.replace(/\/\*[\s\S]*?\*\//g, "");
+    // Die Token-Definitionen selbst sind gewollt.
+    if (name === "stil/basis.css") ohneKommentar = ohneKommentar.replace(/:root\s*\{[\s\S]*?\}/, "");
+    return [name, ohneKommentar];
+  });
+}
+
+function messen() {
+  let hexFarben = 0, grossbuchstabenLabels = 0, transitionAll = 0, verlaufstext = 0;
+  const staerken = new Set(), radien = new Set();
+  for (const [, css] of stilQuellen()) {
+    hexFarben += (css.match(/#[0-9a-fA-F]{3,8}\b/g) || []).length;
+    grossbuchstabenLabels += (css.match(/text-transform:\s*uppercase/g) || []).length;
+    transitionAll += (css.match(/transition:\s*all\b/g) || []).length;
+    verlaufstext += (css.match(/background-clip:\s*text/g) || []).length;
+    for (const m of css.matchAll(/font-weight:\s*(\d+)/g)) staerken.add(m[1]);
+    for (const m of css.matchAll(/border-radius:\s*([0-9.]+(?:px|rem))\s*[;}]/g)) radien.add(m[1]);
+  }
+  return { hexFarben, grossbuchstabenLabels, transitionAll, verlaufstext, staerken, eckenradien: radien.size };
+}
+
+test("keine neuen festen Farben, Großbuchstaben-Labels oder Eckenradien", () => {
+  const ist = messen();
+  for (const [schluessel, grenze] of Object.entries(OBERGRENZE)) {
+    assert.ok(ist[schluessel] <= grenze,
+      `${schluessel}: ${ist[schluessel]} statt höchstens ${grenze}. Bitte Tokens aus stil/basis.css nehmen (docs/gestaltung.md).`);
+  }
+});
+
+test("keine neuen Schriftstärken-Zwischenwerte", () => {
+  const fremd = [...messen().staerken].filter((s) => !ERLAUBTE_STAERKEN.has(s));
+  assert.deepEqual(fremd, [], `Neue Schriftstärke(n) ${fremd.join(", ")} - bitte --gewicht-* verwenden.`);
+});
+
+test("keine Animation auf alles und kein Verlaufstext", () => {
+  const ist = messen();
+  assert.equal(ist.transitionAll, 0, "transition: all animiert auch Layout - Eigenschaften einzeln nennen.");
+  assert.equal(ist.verlaufstext, 0, "Verlaufstext (background-clip: text) wirkt generisch und ist schlecht lesbar.");
+});
+
+test("das Gestaltungsraster steht in stil/basis.css bereit", () => {
+  const basis = readFileSync(new URL("../stil/basis.css", import.meta.url), "utf8");
+  for (const token of ["--abstand-4", "--radius-steuer", "--radius-karte", "--gewicht-stark", "--bewegung"]) {
+    assert.match(basis, new RegExp(token + ":"), token);
+  }
+});

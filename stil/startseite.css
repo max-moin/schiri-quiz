@@ -317,3 +317,11 @@
 .fuer-dich-punkt.antwort { border-left-color: var(--green); }
 .fuer-dich-punkt .lz-rechts { padding-top: 2px; }
 .fuer-dich-leer { margin: 0; padding: 14px 16px; font-size: .88rem; color: var(--muted); }
+
+/* 16.12.2026: Auf schmalen Handys lag der Ball des Standardmotivs über der
+   Dachzeile (bei 390 px nachgemessen). Nur das mitgelieferte Motiv wird
+   nach links ausgerichtet, damit der Ball an den rechten Rand rutscht;
+   redaktionell gesetzte Fotos behalten ihren Bildausschnitt. */
+@media (max-width: 560px) {
+  .aufmacher .bildflaeche > img[src$="motiv-aufmacher.svg"] { object-position: 0% 50%; }
+}

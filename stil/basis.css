@@ -57,6 +57,27 @@
   --shadow-hover: 0 12px 28px rgba(16, 24, 40, .12);
   --font-titel: "Poppins", "Segoe UI", sans-serif;
   --font-text: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Gestaltungsraster (16.12.2026, docs/gestaltung.md). Neue Regeln nehmen
+     diese Werte statt eigener Zahlen; bestehende Dateien wandern schrittweise
+     um. tests/gestaltung-drift.test.js verhindert, dass es mehr Einzelwerte
+     werden. */
+  --abstand-1: 4px;  --abstand-2: 8px;  --abstand-3: 12px; --abstand-4: 16px;
+  --abstand-5: 20px; --abstand-6: 24px; --abstand-8: 32px; --abstand-10: 40px;
+  --abstand-12: 48px; --abstand-16: 64px;
+  --radius-marke: 6px;     /* kleine Marken, Tasten, Zähler */
+  --radius-steuer: 10px;   /* Knöpfe, Eingabefelder, Listenzeilen */
+  --radius-karte: 14px;    /* Karten */
+  --radius-flaeche: 18px;  /* große Flächen, Aufmacher (= --radius) */
+  --radius-pille: 999px;
+  --gewicht-text: 400; --gewicht-betont: 500; --gewicht-stark: 600;
+  --gewicht-titel: 700; --gewicht-aufmacher: 800;
+  --bewegung: cubic-bezier(.22, 1, .36, 1);
+  --dauer-kurz: 150ms; --dauer-mittel: 200ms;
+  --flaeche: var(--card);
+  --flaeche-ruhig: #f7f8fa;
+  --linie: var(--border);
+  --text-leise: var(--muted);
 }
 
 * { box-sizing: border-box; }

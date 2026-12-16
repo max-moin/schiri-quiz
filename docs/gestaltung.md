@@ -1,0 +1,86 @@
+# Gestaltung der Vereinsseite – Regeln für Menschen und KI
+
+Stand 16.12.2026. Gilt für Claude, Codex und jede weitere Hilfe am Code.
+Ausführliche Begründung, Quellen und Prüfvorgehen stehen im kanonischen
+UI-Skill im Vault (`03 Resources/Skills/max-ui-design.md`). Diese Datei ist
+die kurze, codenahe Fassung.
+
+## Richtung
+
+- **Produkt:** Arbeits- und Lernseite der Schiedsrichter des FV Löbtauer Kickers.
+  Nutzer kommen mit einer Aufgabe (Quiz machen, absagen, Termin zusagen,
+  Ausrüstung anfragen), nicht zum Stöbern.
+- **Charakter:** sportlich, verlässlich, vereinsnah. Kein Start-up-Look.
+- **Welt:** Rasen, Linien, Karten, Pfeife. Vereinsgrün und Anthrazit tragen die
+  Marke. Gelb und Rot gehören den Karten und Rückmeldungen.
+- **Starke Momente:** der Aufmacher der Startseite und der Wochenquiz-Einstieg.
+  Alles andere bleibt ruhig.
+- **Signatur:** das Vereinswappen und echte Spielszenen, keine austauschbaren
+  Illustrationen.
+
+## Tokens statt fester Werte
+
+Alle Tokens stehen in `stil/basis.css` unter `:root`.
+
+| Zweck | Token | Regel |
+| --- | --- | --- |
+| Abstände | `--abstand-1` … `--abstand-16` (4-px-Raster) | Innerhalb einer Gruppe kleiner als zwischen Gruppen. Keine Einzelwerte wie 13px oder 7px. |
+| Ecken | `--radius-marke` 6, `--radius-steuer` 10, `--radius-karte` 14, `--radius-flaeche` 18, `--radius-pille` | Verschachtelt: innen = außen minus Innenabstand, nie unter 4px. |
+| Schriftstärke | `--gewicht-text` 400, `--gewicht-betont` 500, `--gewicht-stark` 600, `--gewicht-titel` 700, `--gewicht-aufmacher` 800 | Keine Zwischenwerte (650, 750 …). 800 nur im Aufmacher. |
+| Farben | `--text`, `--text-leise`, `--flaeche`, `--flaeche-ruhig`, `--linie`, `--marke*`, `--green*`, `--red*`, `--karte-gelb*`, `--blau*` | Neue Farben nur als Token. Grün/Rot = Rückmeldung, Gelb/Rot = Karten, Blau = Wochenquiz. Bedeutung nie nur über Farbe. |
+| Bewegung | `--bewegung`, `--dauer-kurz` 150 ms, `--dauer-mittel` 200 ms | Nur Farbe, Hintergrund, Rand, Deckkraft, Transform animieren. |
+
+`tests/gestaltung-drift.test.js` misst die festen Werte und lässt sie nur
+sinken. Wer Werte auf Tokens umstellt, senkt dort im selben Commit die
+Obergrenze.
+
+## Bedienung
+
+- Pro Bildschirm **eine** erkennbare Hauptaktion, höchstens eine Nebenaktion
+  daneben. Zwei gleich laute Knöpfe nebeneinander gibt es nicht.
+- Links navigieren, Knöpfe lösen etwas aus. Kein `div` mit Klickhandler.
+- Absenden-Knöpfe bleiben anklickbar und zeigen beim Klick, was fehlt (rote
+  Markierung am Feld, Fokus aufs erste fehlende Feld). Kein stummer grauer Knopf.
+- Speichern zeigt „Speichert …“ und danach „Gespeichert“ nur bei echter
+  Bestätigung. Bei Fehlern bleiben Eingaben erhalten.
+- Hinweise, die man beim Tippen braucht, stehen als Text unter dem Label, nicht
+  nur im Platzhalter (der verschwindet beim Tippen).
+- Folgenreiche Aktionen (löschen, freigeben, ablehnen) sagen vorher, was passiert.
+- Klick- und Tippflächen mindestens 24px, auf dem Handy etwa 44px.
+- Eingabefelder auf dem Handy mit mindestens 16px Schrift (sonst zoomt iOS).
+
+## Texte
+
+- Wörter statt bloßer Icons. Allein stehen dürfen nur gelernte Symbole (Plus,
+  Suche, Schließen, Zahnrad), mit `aria-label`.
+- Kurze Verben auf Knöpfen: „Antwort speichern“, nicht „Weiter“ oder „Absenden“.
+- Keine Ausrufezeichen, keine Begrüßungsüberschriften, keine Werbesätze,
+  keine Versprechen, die niemand geprüft hat.
+- Keine erklärenden hellgrauen Kleinsttexte unter jedem Knopf. Längere
+  Erklärungen hinter einen klar benannten Aufklapper (nicht das schwarze
+  Standarddreieck von `details`).
+- Zahlen in Tabellen und Vergleichen mit `font-variant-numeric: tabular-nums`.
+  Datum und Geld deutsch formatiert (`Intl`).
+
+## Was wir nicht (mehr) bauen
+
+Aus Unslop, Anthropic frontend-design, Impeccable und den Vercel Web Interface
+Guidelines übernommen und auf diese Seite angepasst:
+
+- Großbuchstaben-Dachzeilen mit Sperrung über Überschriften („SCHIEDSRICHTER · …“).
+- Bunte Icon-Kacheln in vier verschiedenen Farben nebeneinander.
+- Verlaufstext, Leuchtschatten, farbige Schatten, Glas-Effekte, Neonränder.
+- Karten in Karten. Ein Rand in Akzentfarbe nur an einer Seite als Deko.
+- Endlos pulsierende Punkte, Hüpf-Animationen, `transition: all`, Skalieren beim Überfahren von Karten.
+- Emoji als Symbole. Abzeichen wie „Neu“ oder „Beta“ ohne Funktion.
+- Mittelpunkt-Ketten in Platzhaltern („Wortlaut · mindestens 10 Zeichen“).
+- Jede Seite mit Bild-Kopf. Ein Bild braucht einen Grund.
+
+## Prüfen vor dem Commit
+
+1. `npm run check` (enthält den Drift-Test).
+2. `python3 werkzeuge/ui-pruefung/pruefen.py --seiten <seite>.html` für
+   Tastatur, Kontrast, Überlauf und Bildschirmfotos bei 390 und 1280 px.
+3. Optional auf dem Mac: `npx impeccable detect <seite>.html` als zweite
+   Meinung zu generischen Mustern. Nur als Hinweisliste, nicht als Pflicht.
+4. Bildschirmfoto ansehen. Nie „sieht gut aus“ nur aus dem Code behaupten.
