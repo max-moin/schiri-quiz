@@ -1,8 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {HAUSREGELTEST,auswerterAdresse,textdatei,dateiname,mitExportname,abgabeMail,erstelleHrtSpeicher,erstelleHrtZugriff} from '../src/website/hausregeltest.js';
+import {HAUSREGELTEST,auswerterAdresse,textdatei,dateiname,mitExportname,abgabeMail,erstelleHrtSpeicher,erstelleHrtZugriff,originalAufgabenblatt} from '../src/website/hausregeltest.js';
+import {hrtInsertEntwurf,pruefeHrtImport} from '../werkzeuge/hausregeltest-import.mjs';
 const muster={kopf:{name:'Max Müller',verein:'Löbtauer Kickers',einstufung:'Kreisliga'},antworten:Array.from({length:10},(_,i)=>`Antwort ${i+1}: ÄÖÜ\nEigene Begründung`),bestaetigt_am:'2026-11-09',revision:5};
+const weitererTest={kennung:'hrt-2-2027-28',verein_id:'a0000000-0000-4000-9000-000000000001',verein_name:'Testverein',
+ fragen:['Erste vollständige Testfrage.','Zweite vollständige Testfrage.'],
+ vorbereitung_bis:'2028-01-03T00:00:00+01:00',endfassung_ab:'2028-01-04T00:00:00+01:00',abgabe_bis:'2028-01-22T18:00:00+01:00'};
+
+test('Weitere Nummer und Saison: kein falsches Original, Dateiname oder alter Empfänger',()=>{
+ assert.equal(originalAufgabenblatt(weitererTest),'dokumente/hausregeltest-2-2027-2028.pdf');
+ assert.equal(originalAufgabenblatt(HAUSREGELTEST),'dokumente/hausregeltest-1-2026-2027.pdf');
+ assert.equal(originalAufgabenblatt({kennung:'../../manifest'}),null);
+ assert.equal(originalAufgabenblatt({kennung:'hrt-3-2027-29'}),null);
+ assert.equal(auswerterAdresse(muster.kopf.name,weitererTest),'');
+ assert.equal(dateiname(muster,weitererTest),'Hausregeltest_2_2027-28_Max_Müller_v5.txt');
+ assert.throws(()=>textdatei(muster,weitererTest));
+ assert.match(textdatei({...muster,antworten:['Eins','Zwei']},weitererTest),/\(2\)\r\nZwei/);
+});
+test('Import verlangt echte Fristen, schützt Zielverein und erzeugt keinen Ersatz bestehender Tests',()=>{
+ const entwurf=pruefeHrtImport(weitererTest);
+ assert.equal(entwurf.titel,'Hausregeltest 2 · 2027/28');
+ assert.equal(entwurf.abgabe_bis,'2028-01-22T17:00:00.000Z');
+ assert.throws(()=>pruefeHrtImport({...weitererTest,abgabe_bis:'2028-02-31T18:00:00+01:00'}));
+ assert.throws(()=>pruefeHrtImport({...weitererTest,vorbereitung_bis:'2028-02-01T18:00:00'}));
+ assert.throws(()=>pruefeHrtImport({...weitererTest,abgabe_bis:'2028-01-02T18:00:00+01:00'}));
+ const sql=hrtInsertEntwurf({...weitererTest,fragen:["Ein Text mit $hrt$ und einer 'Frage'."]});
+ assert.match(sql,/do \$hrtx\$[\s\S]+end \$hrtx\$/);
+ assert.match(sql,/''Frage''/);
+ assert.match(sql,/name=E'Testverein'/);
+ assert.doesNotMatch(sql,/update private\.hausregeltest|delete from/i);
+});
 test('HRT hat exakt die zehn Originalfragen und getrennte Berliner Fristen',()=>{
  assert.equal(HAUSREGELTEST.fragen.length,10);
  assert.equal(new Date(HAUSREGELTEST.vorbereitung_bis).toISOString(),'2026-11-08T23:00:00.000Z');

@@ -2,7 +2,6 @@
 // den Wochenfragen. Fehlende Anmeldung ist kein Wunsch nach dem Gastquiz.
 import { DATENBANK } from "../../verein.config.js";
 import { erstelleWochenZaehler } from "./szenario-zugriff.js";
-import { HAUSREGELTEST } from "./hausregeltest.js";
 
 const bereich = document.getElementById("modusBereich");
 const zaehleWoche = erstelleWochenZaehler({
@@ -57,7 +56,7 @@ function zeichne({woche, angemeldet}) {
     <nav class="quiz-untermenue" aria-label="Dein Quiz"><a href="modus.html" aria-current="page">Quiz</a><a href="meine-statistik.html">Quiz-Statistik</a><a href="sammlung.html">Sammlung</a></nav>
     <div class="modus-liste">
       ${wochenKachel(woche,angemeldet)}
-      <a class="modus-kachel" href="hausregeltest.html"><div class="modus-kopf"><span class="modus-name">${symbol('woche')}${HAUSREGELTEST.titel}</span></div><p class="modus-text">Aufgaben und gemeinsame Überarbeitung öffnen.</p></a>
+      <a class="modus-kachel" href="hausregeltest.html"><div class="modus-kopf"><span class="modus-name">${symbol('woche')}Hausregeltest</span></div><p class="modus-text">Aktuellen Test öffnen.</p></a>
       <a class="modus-kachel" href="szenencheck.html"><div class="modus-kopf"><span class="modus-name">${symbol('duell')}Entscheiden</span></div><p class="modus-text">Spielszenen beurteilen und später vergleichen. Ohne Quizwertung.</p></a>
       <div class="modus-weitere" data-tour-ueben-duell>${uebenKachel(angemeldet && fertig)}
       <a class="modus-kachel" href="duell.html"><div class="modus-kopf"><span class="modus-name">${symbol('duell')}Quiz-Duell</span></div><p class="modus-text">Per Einladung gegeneinander spielen.</p></a>

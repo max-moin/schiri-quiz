@@ -1,4 +1,5 @@
 export const HAUSREGELTEST = Object.freeze({
+ kennung: 'hrt-1-2026-27',
  titel: 'Hausregeltest 1 · 2026/27',
  vorbereitung_bis: '2026-11-09T00:00:00+01:00',
  endfassung_ab: '2026-11-09T00:00:00+01:00',
@@ -17,21 +18,35 @@ export const HAUSREGELTEST = Object.freeze({
  ],
 });
 
-export function auswerterAdresse(name) {
+export function hrtKennung(test) {
+ const kennung=test?.kennung;
+ if(typeof kennung!=='string')return null;
+ const m=/^hrt-([1-9][0-9]?)-([0-9]{4})-([0-9]{2})$/.exec(kennung);
+ return m && (Number(m[2])+1)%100===Number(m[3]) ? m.slice(1) : null;
+}
+export function originalAufgabenblatt(test) {
+ const teile=hrtKennung(test);
+ return teile ? `dokumente/hausregeltest-${teile[0]}-${teile[1]}-${Number(teile[1])+1}.pdf` : null;
+}
+export function auswerterAdresse(name, test=HAUSREGELTEST) {
+ // Für andere Ausgaben gilt der Empfänger ihres jeweiligen Aufgabenblatts.
+ if(test?.kennung!==HAUSREGELTEST.kennung)return '';
  const worte=String(name||'').trim().split(/\s+/);
  const nachname=worte.at(-1)?.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^ß/i,'s').toUpperCase();
  if(!nachname || !/^[A-Z]/.test(nachname)) return '';
  return `auswerter${nachname[0]<='J'?1:nachname[0]<='Q'?2:3}@svf-dresden.de`;
 }
-export function textdatei(fassung) {
+export function textdatei(fassung,test=HAUSREGELTEST) {
  const k=fassung?.kopf,a=fassung?.antworten;
- if(!fassung?.bestaetigt_am || !k || !['name','verein','einstufung'].every(f=>typeof k[f]==='string'&&k[f].trim()&&!/[\r\n]/.test(k[f])) || !Array.isArray(a)||a.length!==10||!a.every(x=>typeof x==='string'&&x.trim()))throw new Error('Bitte zuerst die vollständige Endfassung bestätigen.');
+ const n=test?.fragen?.length;
+ if(!fassung?.bestaetigt_am || !k || !['name','verein','einstufung'].every(f=>typeof k[f]==='string'&&k[f].trim()&&!/[\r\n]/.test(k[f])) || !Array.isArray(a)||!n||a.length!==n||!a.every(x=>typeof x==='string'&&x.trim()))throw new Error('Bitte zuerst die vollständige Endfassung bestätigen.');
  return [`Name: ${k.name}`,`Verein: ${k.verein}`,`Einstufung: ${k.einstufung}`,'__________________________________________________________________________','',
  ...a.flatMap((x,i)=>[`(${i+1})`,x.replace(/\r\n?/g,'\n'),'','    Punkte:','--------------------------------------------------------------------------',''])].join('\r\n').replace(/(?<!\r)\n/g,'\r\n');
 }
-export function dateiname(fassung) {
+export function dateiname(fassung,test=HAUSREGELTEST) {
  const name=String(fassung?.kopf?.name||'Abgabe').normalize('NFKC').replace(/[^\p{L}\p{N}_-]+/gu,'_').slice(0,70);
- return `Hausregeltest_1_2026-27_${name}_v${Number(fassung.revision)||1}.txt`;
+ const teile=hrtKennung(test);
+ return `Hausregeltest${teile?`_${teile[0]}_${teile[1]}-${teile[2]}`:''}_${name}_v${Number(fassung.revision)||1}.txt`;
 }
 // Nur für den eigenen Download und die Mailvorlage. Dieses Objekt geht nie an eine RPC.
 export function mitExportname(fassung,name='') {
@@ -47,9 +62,9 @@ export function abgabeMail(fassung,titel=HAUSREGELTEST.titel) {
   text:`Hallo,\n\nim Anhang ist mein Hausregeltest.\n\nViele Grüße\n${name}`,
  };
 }
-export function ladeTextdatei(fassung,doc=document) {
- const url=URL.createObjectURL(new Blob([textdatei(fassung)],{type:'text/plain;charset=utf-8'}));
- const a=doc.createElement('a');a.href=url;a.download=dateiname(fassung);doc.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+export function ladeTextdatei(fassung,doc=document,test=HAUSREGELTEST) {
+ const url=URL.createObjectURL(new Blob([textdatei(fassung,test)],{type:'text/plain;charset=utf-8'}));
+ const a=doc.createElement('a');a.href=url;a.download=dateiname(fassung,test);doc.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 export function erstelleHrtZugriff({adresse,oeffentlicherSchluessel}) {
  async function rpc(name,params){

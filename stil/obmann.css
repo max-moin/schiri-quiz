@@ -27,6 +27,9 @@
   box-shadow: var(--shadow);
 }
 .admin-auth-karte { max-width: 560px; margin: 6vh auto; padding: clamp(24px, 5vw, 42px); }
+.admin-hrt-status { color: #53606a; font-weight: 650; }
+.admin-hrt-status[data-stand="begonnen"] { color: #a44f08; }
+.admin-hrt-status[data-stand="bestaetigt"] { color: #206840; }
 .admin-auth-karte h1,
 .admin-editor-kopf h1 { font-family: var(--font-titel); margin: 2px 0 10px; line-height: 1.08; }
 .admin-kicker { color: var(--green-dark); text-transform: uppercase; letter-spacing: .08em; font-size: .74rem; font-weight: 800; margin: 0 0 5px; }

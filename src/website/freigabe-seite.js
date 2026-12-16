@@ -41,6 +41,7 @@ import {
   bestandsBezeichnung, bestandsFarbwert, bestandsgruppe, bestandsInhalt,
   bestandsKurztext, bestandsSymbol,
 } from "./freigabe-bestand.js";
+import { kostenstelle, finanzAnsicht, vereinsbedarfAnsicht } from "./freigabe-finanzen.js";
 
 const bereich = document.getElementById("freigabeBereich");
 const zugriff = erstelleFreigabeZugriff({
@@ -59,6 +60,12 @@ let bestandsfehler = "";
 let zahlungenFehler = "";
 let bestandsOffen = false;
 let buendelZuordnung = new Map();
+let kostenstellen = null;
+let kostenFehler = false;
+let finanzen = null;
+let finanzJahr = null;
+let finanzOffen = false;
+let vereinsbedarf = [];
 
 const sicher = (wert) => String(wert ?? "").replace(/[&<>"']/g,
   (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]));
@@ -79,6 +86,9 @@ function nameFehlt() {
 
 function bestaetigeAuswahl({ art, zeilen, buendelId = null, entscheidung = null }) {
   if (nameFehlt()) return;
+  if (art !== "zahlung" && entscheidung === "freigegeben" && kostenFehler) {
+    meldung("Kostenstellen fehlen. Bitte die Seite neu laden.", "fehler"); return;
+  }
   const dialog = document.getElementById("fgBestaetigung");
   const ziel = document.getElementById("fgDialogInhalt");
   const zahlung = art === "zahlung";
@@ -93,7 +103,8 @@ function bestaetigeAuswahl({ art, zeilen, buendelId = null, entscheidung = null 
     <fieldset class="fg-dialog-auswahl"><legend>${mehrere ? "Positionen auswählen" : "Position"}</legend>
       ${zeilen.map((z) => `<label><input type="checkbox" value="${sicher(z.id)}" checked>
         <span><b>${sicher(stueckText(z))}</b><small>${sicher(z.person)} · ${euro(z.preis_cent) || "kein Betrag"}</small></span>
-      </label>`).join("")}</fieldset>
+      </label>${!zahlung && entscheidung === "freigegeben" && kostenstellen
+        ? kostenstelle(kostenstellen[z.id]?.vorschlag, z.id) : ""}`).join("")}</fieldset>
     <p class="fg-dialog-summe">Ausgewählt: <strong data-auswahl-summe>${euro(ausgang.cent)}${ausgang.ohnePreis
       ? ` · ${ausgang.ohnePreis} ohne Preis` : ""}</strong></p>
     ${!zahlung ? `<label class="fg-notiz">${entscheidung === "abgelehnt" ? "Begründung (Pflicht)" : "Notiz (optional)"}
@@ -132,6 +143,10 @@ function bestaetigeAuswahl({ art, zeilen, buendelId = null, entscheidung = null 
         if (buendelId) await zugriff.buendelZahlungBestaetigen(
           token, buendelId, auswahl.map((z) => z.id), name.trim());
         else await zugriff.zahlungAngewiesen(token, auswahl[0].id, name.trim());
+      } else if (entscheidung === "freigegeben" && kostenstellen) {
+        const auswahlTopf = new Map([...ziel.querySelectorAll("[data-kosten-id]")].map(s => [s.dataset.kostenId, s.value]));
+        await zugriff.mitKostenstelleFreigeben(token, auswahl.map(z => ({ id: z.id, topf: auswahlTopf.get(String(z.id)) })),
+          name.trim(), notiz);
       } else {
         await zugriff.buendelEntscheiden(
           token, buendelId, auswahl.map((z) => z.id), entscheidung, name.trim(), notiz);
@@ -272,6 +287,7 @@ function entscheidungsKarte(zeile) {
       </div>
       ${zeile.anmerkung ? `<p class="fg-anmerkung">„${sicher(zeile.anmerkung)}"</p>` : ""}
       <p class="fg-kontext">${sicher(saisonKontext(zeile))} ${sicher(weg)}</p>
+      ${kostenstellen ? kostenstelle(kostenstellen[zeile.id]?.vorschlag, zeile.id) : ""}
       ${zugangsinfo?.art === "dauerhaft" ? `<button type="button" class="fg-bestand-sprung"
         data-bestand-oeffnen="${sicher(zeile.person)}" data-bestand-kategorie="${sicher(zeile.kategorie)}">
         Bestand von ${sicher(zeile.person)} ansehen</button>` : ""}
@@ -415,6 +431,9 @@ function zeichne() {
         : `<p class="fg-leer">Zurzeit liegt nichts zur Entscheidung an. Danke!</p>`}
     </details>
 
+    ${vereinsbedarfAnsicht(vereinsbedarf)}
+    ${finanzAnsicht(finanzen, finanzOffen)}
+
     ${zahlungenFehler ? `<p class="fg-warnung">Zahlungsaufträge konnten nicht geladen werden:
       ${sicher(zahlungenFehler)} <button type="button" data-zahlungen-neuladen>Erneut laden</button></p>` : ""}
     ${zahlungen.length ? `
@@ -440,6 +459,29 @@ function zeichne() {
 function verdrahte() {
   const feld = document.getElementById("fgName");
   if (feld) feld.addEventListener("input", () => { name = feld.value; });
+  verdrahteFinanzen();
+  bereich.querySelectorAll("[data-vereinsentscheidung]").forEach((knopf) => {
+    knopf.addEventListener("click", async () => {
+      if (nameFehlt()) return;
+      const karte = knopf.closest("[data-vereinsvorgang]");
+      const feld = karte.querySelector("[data-vereinsnotiz]");
+      const entscheidung = knopf.dataset.vereinsentscheidung;
+      const notiz = feld.value.trim();
+      if (entscheidung === "abgelehnt" && notiz.length < 3) {
+        meldung("Bitte die Ablehnung kurz begründen.", "fehler"); feld.focus(); return;
+      }
+      karte.querySelectorAll("button").forEach(b => { b.disabled = true; });
+      try {
+        await zugriff.vereinsbedarfEntscheiden(token, karte.dataset.vereinsvorgang,
+          entscheidung, karte.querySelector("[data-kosten-id]").value, name.trim(), notiz);
+        await laden();
+        meldung("Entscheidung zum Vereinsbedarf gespeichert.", "erfolg");
+      } catch (problem) {
+        karte.querySelectorAll("button").forEach(b => { b.disabled = false; });
+        meldung(problem.message, "fehler");
+      }
+    });
+  });
 
   bereich.querySelectorAll("[data-buendel-entscheidung]").forEach((knopf) => {
     knopf.addEventListener("click", () => {
@@ -458,6 +500,9 @@ function verdrahte() {
       const notiz = notizFeld?.value.trim() || "";
 
       if (nameFehlt()) return;
+      if (entscheidung === "freigegeben" && kostenFehler) {
+        meldung("Kostenstellen fehlen. Bitte die Seite neu laden.", "fehler"); return;
+      }
       // Eine Ablehnung ohne Grund ist für den Schiedsrichter wertlos -
       // und genau der bekommt sie weitergereicht. Der Server weist sie
       // ohnehin ab; hier steht es nur freundlicher da.
@@ -472,7 +517,10 @@ function verdrahte() {
       artikel.querySelectorAll("button").forEach((b) => { b.disabled = true; });
       meldung("Wird gespeichert …");
       try {
-        await zugriff.entscheiden(token, artikel.dataset.id, entscheidung, name.trim(), notiz || null);
+        if (entscheidung === "freigegeben" && kostenstellen) {
+          await zugriff.mitKostenstelleFreigeben(token, [{ id: artikel.dataset.id,
+            topf: artikel.querySelector("[data-kosten-id]").value }], name.trim(), notiz);
+        } else await zugriff.entscheiden(token, artikel.dataset.id, entscheidung, name.trim(), notiz || null);
         await laden();
         meldung(entscheidung === "freigegeben" ? "Freigegeben." : "Abgelehnt.", "erfolg");
       } catch (fehler) {
@@ -520,12 +568,44 @@ function verdrahte() {
   });
 }
 
+function verdrahteFinanzen() {
+  const finanz = bereich.querySelector("#fgFinanzen");
+  finanz?.addEventListener("toggle", () => { finanzOffen = finanz.open; });
+  finanz?.querySelector("[data-finanz-jahr]")?.addEventListener("change", async (e) => {
+    const auswahl = e.currentTarget;
+    auswahl.disabled = true;
+    try {
+      finanzen = await zugriff.finanzen(token, Number(auswahl.value));
+      finanzJahr = finanzen.jahr; finanzOffen = true;
+      // Nur den Finanzblock neu zeichnen, damit Notizen und Auswahlen in
+      // den offenen Freigaben nicht durch den Saisonwechsel verloren gehen.
+      finanz.outerHTML = finanzAnsicht(finanzen, true);
+      verdrahteFinanzen();
+      bereich.querySelector("[data-finanz-jahr]")?.focus();
+    } catch (problem) {
+      auswahl.value = String(finanzen.jahr);
+      auswahl.disabled = false;
+      meldung(problem.message || "Saison konnte nicht geladen werden.", "fehler");
+    }
+  });
+}
+
 async function laden() {
   try {
     [stand, zugangsinfo] = await Promise.all([
       zugriff.dashboard(token),
       zugriff.zugang(token),
     ]);
+    const [topf, summen, bedarf] = await Promise.allSettled([
+      zugriff.kostenstellen(token), zugriff.finanzen(token, finanzJahr), zugriff.vereinsbedarf(token),
+    ]);
+    kostenstellen = topf.status === "fulfilled" ? topf.value : null;
+    kostenFehler = topf.status === "rejected" && topf.reason?.code !== "PGRST202";
+    finanzen = summen.status === "fulfilled" ? summen.value : null;
+    vereinsbedarf = bedarf.status === "fulfilled" && Array.isArray(bedarf.value) ? bedarf.value : [];
+    if ([summen, bedarf].some(z => z.status === "rejected" && z.reason?.code !== "PGRST202")) {
+      meldung("Finanzübersicht oder Vereinsbedarf konnten nicht geladen werden.", "fehler");
+    }
     // Die alte Dashboard-Aggregation enthält noch beleg_geprueft.
     // Solche Vorgänge dürfen Tom nicht als Zahlungsauftrag angeboten werden.
     stand.zahlungen = [];

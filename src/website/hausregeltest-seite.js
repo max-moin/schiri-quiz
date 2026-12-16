@@ -1,5 +1,5 @@
 import {DATENBANK} from '../../verein.config.js';
-import {erstelleHrtZugriff,erstelleHrtSpeicher,ladeTextdatei,auswerterAdresse,mitExportname,abgabeMail} from './hausregeltest.js';
+import {erstelleHrtZugriff,erstelleHrtSpeicher,ladeTextdatei,auswerterAdresse,mitExportname,abgabeMail,originalAufgabenblatt} from './hausregeltest.js';
 
 const root=document.getElementById('hausregeltestBereich');
 // Gleiche Anmeldung wie im Wochenquiz, aber ohne die Navigation der Vereinsseite.
@@ -7,7 +7,12 @@ const anmeldung=globalThis.SchiriAnmeldung?.erstelleAnmeldung(DATENBANK);
 const loginDialog=globalThis.SchiriLoginDialog?.erstelleLoginDialog({anmeldung,maskierung:globalThis.SchiriQuizMaskedInputs});
 const api=erstelleHrtZugriff(DATENBANK);
 const sicher=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const datum=x=>new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeZone:'Europe/Berlin'}).format(new Date(x));
+function datum(x,exklusiv=false){
+ const d=new Date(x),opt={timeZone:'Europe/Berlin'};
+ const mitternacht=new Intl.DateTimeFormat('de-DE',{...opt,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(d)==='00:00:00';
+ return exklusiv&&mitternacht?new Intl.DateTimeFormat('de-DE',{...opt,dateStyle:'medium'}).format(d-1)
+  :new Intl.DateTimeFormat('de-DE',{...opt,dateStyle:'medium',timeStyle:'short'}).format(d);
+}
 let stand=null,ich=null,kopf={},antworten=[],frage=0,speicher=null,generation=0,bestaetigungLaeuft=false;
 let letzterStatus='',letzterFehler=false;
 let speicherGestoppt=false;
@@ -33,7 +38,9 @@ function downloadStand(){
  try{
   const lokal=exportFassung();
   const mail=abgabeMail(lokal,stand.test.titel);
-  empfaenger.textContent=auswerterAdresse(lokal.kopf.name)||'Bitte im Originalblatt nachsehen.';
+  const adresse=auswerterAdresse(lokal.kopf.name,stand.test);
+  empfaenger.textContent=adresse;
+  empfaenger.closest('[data-empfaenger-zeile]').hidden=!adresse;
   e.querySelector('[data-mail-betreff]').textContent=mail.betreff;
   e.querySelector('[data-mail-text]').textContent=mail.text;
   download.disabled=false;vorlage.hidden=false;
@@ -48,8 +55,9 @@ function fortschritt(){
 }
 function zeichne(){
  const phase=stand.phase,test=stand.test,offen=editierbar();
+ const original=originalAufgabenblatt(test);
  root.innerHTML=`<section class="hrt-kopf"><span class="hrt-kicker">In Ruhe vorbereiten · ohne Bewertung</span><h1>${sicher(test.titel)}</h1><ol class="hrt-phasen" aria-label="Dein Ablauf"><li ${phase==='vorbereitung'?'aria-current="step"':''}>1 · Vorbereiten</li><li ${phase==='endfassung'&&!stand.bestaetigt?'aria-current="step"':''}>2 · Besprechen</li><li ${stand.bestaetigt?'aria-current="step"':''}>3 · Textdatei</li></ol>
- <p>${phase==='vorbereitung'?`Deine Antworten bis ${datum(new Date(new Date(test.vorbereitung_bis)-1))}. Ab ${datum(test.endfassung_ab)} kannst du sie zur Besprechung überarbeiten.`:phase==='pause'?'Die Vorbereitung ist abgeschlossen. Die Überarbeitung öffnet zur Besprechung.':phase==='endfassung'?'Deine Vorantworten sind übernommen. Überarbeite sie und bestätige deine eigene Endfassung.':'Die Bearbeitungsfrist ist beendet. Bestätigte Textdateien bleiben herunterladbar.'}</p></section>
+ <p>${phase==='vorbereitung'?`Deine Antworten bis ${datum(test.vorbereitung_bis,true)}. Ab ${datum(test.endfassung_ab)} kannst du sie zur Besprechung überarbeiten.`:phase==='pause'?'Die Vorbereitung ist abgeschlossen. Die Überarbeitung öffnet zur Besprechung.':phase==='endfassung'?'Deine Vorantworten sind übernommen. Überarbeite sie und bestätige deine eigene Endfassung.':'Die Bearbeitungsfrist ist beendet. Bestätigte Textdateien bleiben herunterladbar.'}</p></section>
  <section class="hrt-meta hrt-panel" aria-label="Deine Angaben">
  <div><span class="hrt-feldname">Hinterlegter Name</span><strong>${sicher(kopf.name)}</strong><label>Vollständiger Name für die Abgabe<input data-export-name value="${sicher(exportName)}" maxlength="150" autocomplete="off" aria-describedby="hrt-name-hilfe"></label><small id="hrt-name-hilfe">Steht oben nur dein Vorname oder Kürzel? Trag hier Vor- und Nachnamen ein. So stehen sie in der Textdatei und der Mailvorlage. Nach Neuladen erneut eintragen.</small></div>
  <div><span class="hrt-feldname">Verein</span><strong>${sicher(kopf.verein)}</strong></div>
@@ -63,12 +71,13 @@ function zeichne(){
  <div class="hrt-aktionen"><button class="knopf" data-vor type="button" ${frage===0?'disabled':''}>Vorherige Frage</button><button class="knopf" data-nach type="button" ${frage===test.fragen.length-1?'disabled':''}>Nächste Frage</button></div></section>
  <aside class="hrt-panel hrt-hinweise" aria-labelledby="hrt-hinweise-titel"><h2 id="hrt-hinweise-titel">Das gehört in deine Antwort</h2><p>Wenn nicht anders gefragt: <strong>persönliche Strafe</strong> und <strong>Art, Ort, Mannschaft</strong> der Spielfortsetzung.</p>
  <dl class="hrt-kuerzel" aria-label="Abkürzungen">${[['IF','Indirekter Freistoß'],['DF','Direkter Freistoß'],['SRB','Schiedsrichterball'],['GK','Gelbe Karte'],['GRK','Gelb-rote Karte'],['RK','Rote Karte']].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
- <a href="dokumente/hausregeltest-1-2026-2027.pdf">Original-Aufgabenblatt (PDF)</a><p class="hrt-info">Dein Obmann sieht deine Antworten zur Vorbereitung. Andere Schiris sehen sie nicht. Keine KI-Bewertung und keine Musterlösungen.</p></aside>
- <div class="hrt-abschluss"><span class="hrt-info">Abgabe bis ${datum(new Date(new Date(test.abgabe_bis)-1))}</span>${phase==='endfassung'?'<button type="button" class="knopf knopf-primaer" data-final>Endfassung bestätigen</button>':''}</div>
+ ${original?`<a href="${original}">Original-Aufgabenblatt (PDF)</a>`:''}<p class="hrt-info">Dein Obmann sieht deine Antworten zur Vorbereitung. Andere Schiris sehen sie nicht. Keine KI-Bewertung und keine Musterlösungen.</p></aside>
+ <div class="hrt-abschluss"><span class="hrt-info">Abgabe bis ${datum(test.abgabe_bis,true)}</span>${phase==='endfassung'?'<button type="button" class="knopf knopf-primaer" data-final>Endfassung bestätigen</button>':''}</div>
  <section data-export class="hrt-panel hrt-erfolg" hidden aria-labelledby="hrt-export-titel">
  <h2 id="hrt-export-titel" tabindex="-1">Textdatei herunterladen und per E-Mail abgeben</h2>
  <button type="button" class="knopf knopf-primaer" data-download>Textdatei herunterladen</button>
- <p>Vorgeschlagener Auswerter: <strong data-empfaenger></strong><br>Bitte die Adresse für deinen Nachnamen am <a href="dokumente/hausregeltest-1-2026-2027.pdf">Original-Aufgabenblatt</a> prüfen.</p>
+ <p data-empfaenger-zeile hidden>Vorgeschlagener Auswerter: <strong data-empfaenger></strong></p>
+ <p>Empfänger ${original?`im <a href="${original}">Original-Aufgabenblatt</a>`:'beim Stadtverband'} prüfen.</p>
  <div class="hrt-mail" data-mail-vorlage hidden>
  <h3>E-Mail-Vorlage</h3>
  <div class="hrt-mail-inhalt" data-mail-inhalt><p><strong>Betreff:</strong> <span data-mail-betreff></span></p><p class="hrt-mail-text" data-mail-text></p></div>
@@ -89,7 +98,11 @@ async function laden(){
   if(!d){root.innerHTML='<h1>Hausregeltest</h1><p>Dein Verein hat hier noch keinen Hausregeltest bereitgestellt.</p><a href="modus.html">Zur Quizübersicht</a>';return;}
   stand=d;kopf={...d.kopf};antworten=d.test.fragen.map((_,i)=>d.antworten[i]||'');frage=Math.min(frage,antworten.length-1);zeichne();
   const person={...ich};
-  speicher=erstelleHrtSpeicher({senden:x=>api.speichern(person,{...x,p_revision:stand.revision}),
+  speicher=erstelleHrtSpeicher({senden:async x=>{
+   const data=await api.speichern(person,{...x,p_revision:stand.revision});
+   if(data?.test?.id!==x.p_test_id)throw new Error('Der Hausregeltest hat gewechselt. Bitte Eingabe sichern und den Stand neu laden.');
+   return data;
+  },
    erfolg:(data,x,mehr)=>{if(n!==generation)return;speicherGestoppt=false;stand.revision=data.revision;stand.bestaetigt=mehr?null:data.bestaetigt;
     if(data.phase!==stand.phase){meldung('Die Phase hat gewechselt. Bitte Stand neu laden.',true);return;}
     meldung(mehr?'Weitere Änderungen werden gespeichert …':x.p_bestaetigen?'Endfassung bestätigt. Textdatei jetzt herunterladen.':'Gespeichert.');
@@ -110,7 +123,7 @@ root.addEventListener('click',async e=>{
  if(b.hasAttribute('data-login')){await loginDialog?.oeffne({grund:'Melde dich für deinen Hausregeltest an.',gastErlaubt:false});return;}
  if(b.hasAttribute('data-reload')){if(speicher?.offen()&&!confirm('Es gibt ungespeicherte Antworten. Vor dem Neuladen bitte kopieren. Trotzdem neu laden?'))return;void laden();return;}
  if(b.hasAttribute('data-retry')){void speicher.retry();return;}
- if(b.hasAttribute('data-download')){try{ladeTextdatei(exportFassung());}catch(err){exportMeldung(err.message);}return;}
+ if(b.hasAttribute('data-download')){try{ladeTextdatei(exportFassung(), document, stand.test);}catch(err){exportMeldung(err.message);}return;}
  if(b.hasAttribute('data-mail-kopieren')){
   const vorlage=root.querySelector('[data-mail-inhalt]');
   try{
@@ -130,7 +143,7 @@ root.addEventListener('click',async e=>{
  if(bestaetigungLaeuft)return;
  if(b.hasAttribute('data-final')){
   if(speicherGestoppt){meldung('Bitte zuerst „Speichern erneut versuchen“ wählen.',true);return;}
-  if(!antworten.every(x=>x.trim())){meldung('Bitte alle zehn Fragen beantworten.',true);return;}
+  if(!antworten.every(x=>x.trim())){meldung('Bitte alle Fragen beantworten.',true);return;}
   if(!['name','verein','einstufung'].every(k=>kopf[k]?.trim())){meldung('Deine Vereinsdaten sind noch unvollständig. Bitte deinen Obmann um Ergänzung der Einstufung bitten und danach den Stand neu laden.',true);return;}
   if(!confirm('Diese eigene Endfassung bestätigen und als Textdatei bereitstellen? Es wird noch keine E-Mail verschickt.'))return;
   bestaetigungLaeuft=true;root.querySelectorAll('textarea,[data-final]').forEach(el=>el.disabled=true);speicher.merken(snapshot(true));void speicher.flush();return;

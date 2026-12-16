@@ -1,5 +1,14 @@
 # Hausregeltest 1 der Saison 2026/27
 
+## Weitere Tests ab 2026/27
+
+Für HRT 2, HRT 3 und spätere Saisons das veröffentlichte Original-PDF abgleichen. Fragen in ihrer Reihenfolge und Abgabebedingungen daraus übernehmen, insbesondere Empfänger und Dateiformat. Den vereinsinternen Termin für die Überarbeitung getrennt abstimmen; keine Frist oder Musterlösung raten.
+
+- Vorhandene Vereins-ID und Namen gezielt prüfen. Den Test mit `hrt-2-2026-27`, `hrt-3-2026-27` oder z. B. `hrt-1-2027-28` identifizieren, nicht einen früheren Test ändern.
+- PDF unter `dokumente/hausregeltest-2-2026-2027.pdf` (entsprechend Nummer und beiden vollständigen Jahreszahlen) übernehmen. Die Website verwendet die zur Kennung passende Datei. Für neue Tests keine vom alten Blatt übernommenen Mailadressen. Die Seite verschickt nichts.
+- Geprüfte Datenfelder: `verein_id`, `verein_name`, `kennung`, `fragen` (Textliste), `vorbereitung_bis`, `endfassung_ab`, `abgabe_bis` (ISO mit Zeitzone). `node werkzeuge/hausregeltest-import.mjs <datei.json>` prüft die Angaben und das PDF; es schreibt **nur einen SQL-Entwurf auf stdout**. Kein Auto-Upload, kein Datenbankzugriff. Erst Web/App prüfen, dann nach ausdrücklicher Freigabe den Test bereitstellen.
+- Der Modus zeigt den neuesten Test. Erst freigeben, wenn der bisherige Test abgeschlossen ist: Ein bestehender Test wird nicht überschrieben; frühere Antworten bleiben gespeichert. Auswahl eines alten Tests im UI bleibt ein Folgefeature. Grau = keine Antwort, Orange = angefangen (auch vollständig, aber unbestätigt), Grün = bestätigte Endfassung. Grün bedeutet nicht „E-Mail beim Verband angekommen“.
+
 ## Gebaut und bewusst getrennt
 
 Website → Quiz → Hausregeltest. Eigener salbeigrüner Arbeitsraum mit X zurück zur

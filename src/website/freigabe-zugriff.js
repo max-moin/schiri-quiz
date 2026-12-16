@@ -30,7 +30,9 @@ export function erstelleFreigabeZugriff({ adresse, oeffentlicherSchluessel }) {
     if (!antwort.ok) {
       let meldung = "Der Server ist gerade nicht erreichbar.";
       try { meldung = JSON.parse(text).message || meldung; } catch { /* Standardmeldung */ }
-      throw new Error(meldung);
+      const fehler = new Error(meldung);
+      try { fehler.code = JSON.parse(text).code; } catch { /* Kein JSON */ }
+      throw fehler;
     }
     return text ? JSON.parse(text) : null;
   }
@@ -41,6 +43,16 @@ export function erstelleFreigabeZugriff({ adresse, oeffentlicherSchluessel }) {
     buendelZuordnung: (token) => rufe("freigabe_ausruestungsbuendel_zuordnung", { p_token: token }),
     bestand: (token) => rufe("freigabe_bestand", { p_token: token }),
     zahlungen: (token) => rufe("freigabe_zahlungen", { p_token: token }),
+    kostenstellen: (token) => rufe("freigabe_kostenstellen", { p_token: token }),
+    finanzen: (token, jahr) => rufe("freigabe_beschaffungsfinanzen", { p_token: token, p_jahr: jahr || null }),
+    vereinsbedarf: (token) => rufe("freigabe_vereinsbedarf", { p_token: token }),
+    mitKostenstelleFreigeben: (token, positionen, name, notiz) => rufe("freigabe_mit_kostenstelle", {
+      p_token: token, p_positionen: positionen, p_entscheidung: "freigegeben", p_name: name, p_notiz: notiz || null,
+    }),
+    vereinsbedarfEntscheiden: (token, id, entscheidung, topf, name, notiz) =>
+      rufe("freigabe_vereinsbedarf_entscheiden", {
+        p_token: token, p_id: id, p_entscheidung: entscheidung, p_topf: topf, p_name: name, p_notiz: notiz || null,
+      }),
     entscheiden: (token, id, entscheidung, name, notiz) => rufe("freigabe_entscheiden", {
       p_token: token, p_id: id, p_entscheidung: entscheidung,
       p_name: name, p_notiz: notiz || null,
