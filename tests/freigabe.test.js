@@ -16,6 +16,7 @@ import {
 } from "../src/website/freigabe-zugriff.js";
 import { centAusEingabe } from "../src/admin/freigabe-editor.js";
 import { bestandsgruppe, bestandsInhalt, bestandsKurztext } from "../src/website/freigabe-bestand.js";
+import { bildschirmRegister, kontingentKarte } from "../src/website/freigabe-arbeitsliste.js";
 
 const lies = (n) => readFileSync(new URL("../" + n, import.meta.url), "utf8");
 const DAUERZUGANG = "supabase/migrations/20260921095917_dauerzugang_vorstand.sql";
@@ -350,7 +351,7 @@ test("die Vorstandsseite zeigt bei Dauerzugang die feste Identitaet", () => {
   assert.match(zugriff, /freigabe_zugang/);
   assert.match(seite, /zugangsinfo\?\.art === "dauerhaft"/);
   assert.match(seite, /Persönlicher Zugang/);
-  assert.match(seite, /Entscheidungen[\s\S]*automatisch diesem Namen zugeordnet/);
+  assert.match(seite, /name = zugangsinfo\.name/);
 });
 
 test("der Vereinsbestand gruppiert Gegenstaende und summiert echte Stueckzahlen", () => {
@@ -395,13 +396,32 @@ test("Bestand laesst sich nach Person und getrennten Kategorien filtern", () => 
   assert.equal(bestandsKurztext(stand, "Niemand"), "Noch kein Bestand eingetragen.");
 });
 
-test("Bestand und Anfragen sind aufklappbar und nach Person verbunden", () => {
+test("Arbeitsliste und Bestand sind getrennt und über die Person verbunden", () => {
   const seite = lies("src/website/freigabe-seite.js");
-  assert.match(seite, /id="fgBestandAbschnitt" class="fg-abschnitt fg-bestand"/);
-  assert.match(seite, /class="fg-abschnitt fg-anfragen-bereich" open/);
+  assert.match(seite, /id="fg-register-bestand" data-fg-panel="bestand"/);
+  assert.match(seite, /let register = "freigaben"/);
   assert.match(seite, /gruppiereNachPerson\(offen\)/);
-  assert.match(seite, /bestandsPerson = knopf\.dataset\.bestandOeffnen/);
-  assert.match(seite, /bei einer Ablehnung bitte ausfüllen/);
+  assert.match(seite, /bestandsPerson = knopf\.dataset\.bestandId \|\| knopf\.dataset\.bestandOeffnen/);
+  assert.match(seite, /dialog\.showModal\(\)/);
+});
+
+test("Kontingent unterscheidet Fehlbetrag, Anwärter und Vereinstopf", () => {
+  assert.match(kontingentKarte({rest_cent: 500}, {preis: 900}), /data-ton="rot".*|4,00[\s\S]*fehlen/);
+  assert.match(kontingentKarte({rest_cent: 500}, {preis: 900}), /fehlen/);
+  assert.match(kontingentKarte({rest_cent: 500}, {preis: 900, topf: "assistenz"}), /Kein Abzug/);
+  assert.match(kontingentKarte({rest_cent: 500}, {preis: 900, topf: "assistenz"}), /data-ton="gruen"/);
+  assert.match(kontingentKarte({rest_cent: null, status: "anwaerter"}), /Erstausstattung/);
+  assert.match(bildschirmRegister("freigaben", {dauer: false}), /aria-pressed="true">Freigaben/);
+  assert.doesNotMatch(bildschirmRegister("freigaben", {dauer: false}), /Bestand/);
+});
+
+test("Kurz- und Langarm werden mit getrennten Stückzahlen geführt", () => {
+  const html = bestandsInhalt({ personen: [{name:"Test",bestand:[
+    {kategorie:"trikot",aermellaenge:"kurz",anzahl:2},
+    {kategorie:"trikot",aermellaenge:"lang",anzahl:1},
+  ]}]});
+  assert.match(html, /Kurzarm <strong>2<\/strong>/);
+  assert.match(html, /Langarm <strong>1<\/strong>/);
 });
 
 test("Bestandsangaben werden nie als HTML eingesetzt", () => {

@@ -288,11 +288,18 @@ function schrankHtml() {
       const stuecke = eintraege.filter((x) => x.kategorie === gruppe.schluessel
         || (gruppe.schluessel === "sonstiges" && !BEKANNT.has(x.kategorie)));
       if (!stuecke.length) return "";
-      const anzahl = stuecke.reduce((summe, x) => summe + (Number(x.anzahl) || 0), 0);
-      return '<div class="bestand-fach"><h3 class="bestand-gruppe-kopf">'
-        + `<span class="bestand-gruppe-symbol">${symbolHtml(gruppe.icon)}</span>${esc(gruppe.mehrzahl)}`
-        + `<span class="bestand-gruppe-zahl">${anzahl}</span></h3>`
-        + stuecke.map(eintragHtml).join("") + "</div>";
+      const faecher = gruppe.schluessel === "trikot"
+        ? [["Kurzarm", stuecke.filter(x => x.aermellaenge === "kurz")],
+          ["Langarm", stuecke.filter(x => x.aermellaenge === "lang")],
+          ["Trikots · ohne Angabe", stuecke.filter(x => !["kurz", "lang"].includes(x.aermellaenge))]]
+        : [[gruppe.mehrzahl, stuecke]];
+      return faecher.filter(([, teile]) => teile.length).map(([titel, teile]) => {
+        const anzahl = teile.reduce((summe, x) => summe + (Number(x.anzahl) || 0), 0);
+        return '<div class="bestand-fach"><h3 class="bestand-gruppe-kopf">'
+          + `<span class="bestand-gruppe-symbol">${symbolHtml(gruppe.icon)}</span>${esc(titel)}`
+          + `<span class="bestand-gruppe-zahl">${anzahl}</span></h3>`
+          + teile.map(eintragHtml).join("") + "</div>";
+      }).join("");
     }).join("");
     if (!faecher) return "";
     return `<section class="bestand-gruppe"><h2 class="bestand-bereich-titel">${bereich}</h2>${faecher}</section>`;

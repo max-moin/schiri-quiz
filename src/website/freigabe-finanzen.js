@@ -12,12 +12,12 @@ export function sichererText(wert) {
   return String(wert ?? "").replace(/[&<>"']/g, z => zeichen[z]);
 }
 
-export function kostenstelle(vorschlag, id, { verein = false } = {}) {
+export function kostenstelle(vorschlag, id, { verein = false, direkt = false } = {}) {
   const optionen = Object.entries(TOPF).filter(([k]) => !verein || k !== "budget");
   const topf = optionen.some(([k]) => k === vorschlag) ? vorschlag : optionen[0][0];
   return `<div class="fg-kosten">
-    <span class="fg-topf fg-topf-${topf}">Vorschlag: ${TOPF[topf]}</span>
-    <label>Kostenstelle <select data-kosten-id="${sichererText(id)}">
+    ${direkt ? "" : `<span class="fg-topf fg-topf-${topf}">Vorschlag: ${TOPF[topf]}</span>`}
+    <label>${direkt ? "Belastung" : "Kostenstelle"} <select data-kosten-id="${sichererText(id)}">
       ${optionen.map(([k, t]) => `<option value="${k}"${k === topf ? " selected" : ""}>${t}</option>`).join("")}
     </select></label>
   </div>`;
@@ -35,7 +35,7 @@ export function summenProTopf(zeilen = []) {
 
 const zeile = z => `<td>${euro(z.pruefung_cent)}</td><td>${euro(z.offen_cent)}</td><td>${euro(z.bezahlt_cent)}</td>`;
 const saison = jahr => `${jahr}/${String(jahr + 1).slice(-2)}`;
-export function finanzAnsicht(stand, offen) {
+export function finanzAnsicht(stand, offen, kontingente = {}) {
   if (!stand) return "";
   const jahre = Array.from({ length: 5 }, (_, i) => Number(stand.aktuell) - i);
   return `<details id="fgFinanzen" class="fg-abschnitt" ${offen ? "open" : ""}>
@@ -54,6 +54,10 @@ export function finanzAnsicht(stand, offen) {
       <div class="fg-finanz-tabelle"><table><thead><tr><th scope="col">Person / Topf</th><th scope="col">In Prüfung</th><th scope="col">Freigegeben, offen</th><th scope="col">Bezahlt</th></tr></thead>
         <tbody>${stand.positionen.map(z => `<tr><th scope="row">${sichererText(z.name)}<small>${TOPF[z.topf] || "Nicht zugeordnet"}</small></th>${zeile(z)}</tr>`).join("")}</tbody></table></div>
     </details>` : '<p class="fg-hinweis">Für diese Saison sind keine Vorgänge erfasst.</p>'}
+    ${stand.jahr === stand.aktuell && Object.keys(kontingente).length ? `<details class="fg-finanz-kontingente"><summary>Persönliche Restkontingente</summary>
+      <ul class="fg-mini-liste">${Object.values(kontingente).sort((a,b) => a.name.localeCompare(b.name, "de")).map(k => `<li class="fg-mini fg-gruppenkasse">
+        <b>${sichererText(k.name)}</b><strong>${Number.isSafeInteger(k.rest_cent) ? euro(k.rest_cent) : k.status === "anwaerter" ? "Erstausstattung" : "–"}</strong>
+      </li>`).join("")}</ul></details>` : ""}
   </details>`;
 }
 

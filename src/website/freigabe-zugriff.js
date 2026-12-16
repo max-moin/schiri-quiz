@@ -42,12 +42,24 @@ export function erstelleFreigabeZugriff({ adresse, oeffentlicherSchluessel }) {
     dashboard: (token) => rufe("freigabe_dashboard", { p_token: token }),
     buendelZuordnung: (token) => rufe("freigabe_ausruestungsbuendel_zuordnung", { p_token: token }),
     bestand: (token) => rufe("freigabe_bestand", { p_token: token }),
+    vorstandKontext: (token) => rufe("freigabe_arbeitskontext", { p_token: token }),
     zahlungen: (token) => rufe("freigabe_zahlungen", { p_token: token }),
     kostenstellen: (token) => rufe("freigabe_kostenstellen", { p_token: token }),
     finanzen: (token, jahr) => rufe("freigabe_beschaffungsfinanzen", { p_token: token, p_jahr: jahr || null }),
     vereinsbedarf: (token) => rufe("freigabe_vereinsbedarf", { p_token: token }),
-    mitKostenstelleFreigeben: (token, positionen, name, notiz) => rufe("freigabe_mit_kostenstelle", {
-      p_token: token, p_positionen: positionen, p_entscheidung: "freigegeben", p_name: name, p_notiz: notiz || null,
+    async mitKostenstelleFreigeben(token, positionen, name, notiz) {
+      const parameter = { p_token: token, p_positionen: positionen, p_name: name, p_notiz: notiz || null };
+      try { return await rufe("freigabe_kontingent_entscheiden", parameter); }
+      catch (fehler) {
+        if (fehler.code !== "PGRST202") throw fehler;
+        return rufe("freigabe_mit_kostenstelle", { ...parameter, p_entscheidung: "freigegeben" });
+      }
+    },
+    folgesaison: (token, id, grund) => rufe("freigabe_folgesaison_vermerken", { p_token: token, p_id: id, p_grund: grund }),
+    abrechnungen: (token) => rufe("freigabe_abrechnungen", { p_token: token }),
+    abrechnungBeleg: (token, id) => rufe("freigabe_abrechnung_beleg", { p_token: token, p_id: id }),
+    abrechnungBestaetigen: (token, id, aktion) => rufe("freigabe_abrechnung_bestaetigen", {
+      p_token: token, p_id: id, p_aktion: aktion,
     }),
     vereinsbedarfEntscheiden: (token, id, entscheidung, topf, name, notiz) =>
       rufe("freigabe_vereinsbedarf_entscheiden", {

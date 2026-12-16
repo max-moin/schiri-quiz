@@ -7,6 +7,8 @@
 // Freigabelogik zu duplizieren.
 // ============================================================
 
+import { kontingentKarte } from "./freigabe-arbeitsliste.js";
+
 const sicher = (wert) => String(wert ?? "").replace(/[&<>"']/g,
   (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]));
 
@@ -124,11 +126,24 @@ export function bestandsKurztext(bestandsstand, personName) {
   return teile.length ? teile.join(" · ") : "Noch kein Bestand eingetragen.";
 }
 
-export function bestandsInhalt(bestandsstand, filter = "alle", personFilter = "") {
+const AERMEL = { kurz: "Kurzarm", lang: "Langarm", offen: "Ohne Angabe" };
+function faecher(eintraege) {
+  const gruppiert = new Map();
+  for (const x of eintraege) {
+    const gruppe = bestandsgruppe(x.kategorie);
+    const arm = x.kategorie === "trikot" ? (Object.hasOwn(AERMEL, x.aermellaenge) ? x.aermellaenge : "offen") : null;
+    const key = arm ? `trikot:${arm}` : gruppe.id;
+    if (!gruppiert.has(key)) gruppiert.set(key, { titel: arm ? AERMEL[arm] : gruppe.titel, gruppe, stuecke: [] });
+    gruppiert.get(key).stuecke.push(x);
+  }
+  return [...gruppiert.values()].sort((a,b) => BESTANDSGRUPPEN.indexOf(a.gruppe)-BESTANDSGRUPPEN.indexOf(b.gruppe));
+}
+
+export function bestandsInhalt(bestandsstand, filter = "alle", personFilter = "", kontingente = {}) {
   const allePersonen = [...(bestandsstand?.personen || [])]
     .sort((a, b) => String(a.name).localeCompare(String(b.name), "de"));
   const personen = personFilter
-    ? allePersonen.filter((person) => person.name === personFilter)
+    ? allePersonen.filter((person) => String(person.id || person.name) === personFilter || person.name === personFilter)
     : allePersonen;
   const gruppe = filter === "alle" ? null
     : BESTANDSGRUPPEN.find((g) => g.id === filter) || null;
@@ -142,7 +157,7 @@ export function bestandsInhalt(bestandsstand, filter = "alle", personFilter = ""
       <label for="fgBestandPerson">Schiedsrichter</label>
       <select id="fgBestandPerson" data-bestand-person-filter>
         <option value="">Alle Schiedsrichter</option>
-        ${allePersonen.map((person) => `<option value="${sicher(person.name)}"${person.name === personFilter ? " selected" : ""}>${sicher(person.name)}</option>`).join("")}
+        ${allePersonen.map((person) => `<option value="${sicher(person.id || person.name)}"${String(person.id) === personFilter || person.name === personFilter ? " selected" : ""}>${sicher(person.name)}</option>`).join("")}
       </select>
     </div>
     <div class="fg-bestand-tabs" role="tablist" aria-label="Ausrüstungskategorie">
@@ -154,10 +169,14 @@ export function bestandsInhalt(bestandsstand, filter = "alle", personFilter = ""
       ${personen.map((person) => {
         const eintraege = eintraegeDerPerson(person, gruppe);
         const bereich = gruppe?.titel || "allen Kategorien";
-        return `<details class="fg-bestand-person" data-bestand-person="${sicher(person.name)}">
+        return `<details class="fg-bestand-person" data-bestand-person="${sicher(person.name)}"${personFilter ? " open" : ""}>
           <summary><span><b>${sicher(person.name)}</b><small>${anzahl(eintraege)} in ${sicher(bereich)}</small></span>
             <span class="fg-bestand-badge">${anzahl(eintraege)}</span></summary>
-          ${eintraege.length ? `<ul>${eintraege.map((x) => eintragHtml(x, bestandsgruppe(x.kategorie))).join("")}</ul>`
+          ${kontingente[person.id] ? `<div class="fg-bestand-budget">${kontingentKarte(kontingente[person.id])}</div>` : ""}
+          ${eintraege.length ? `<div class="fg-wardrobe">${faecher(eintraege).map(fach => `<section class="fg-wardrobe-fach">
+              <h3>${bestandsSymbol(fach.gruppe.symbol)} ${sicher(fach.titel)} <strong>${anzahl(fach.stuecke)}</strong></h3>
+              <ul>${fach.stuecke.map(x => eintragHtml(x, fach.gruppe)).join("")}</ul>
+            </section>`).join("")}</div>`
             : `<p class="fg-bestand-leer">Kein Eintrag in dieser Kategorie.</p>`}
         </details>`;
       }).join("") || `<p class="fg-leer">Noch keine Schiedsrichter im Bestand.</p>`}
