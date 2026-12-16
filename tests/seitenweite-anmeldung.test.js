@@ -156,3 +156,38 @@ test("andere Bausteine koennen dasselbe Anmeldefenster benutzen", () => {
   assert.match(seiteJs, /globalThis\.SchiriSeitenAnmeldung\s*=/);
   assert.match(seiteJs, /loginDialog/);
 });
+
+// 16.12.2026: PIN-Sperre nach 10 Fehlversuchen (Migration
+// 20261216205600). Falsche PIN = normale Dialogmeldung statt
+// "Server antwortet mit 400"; Sperre = Text des Servers.
+test("Anmeldung trennt falsche PIN von Sperre nach Fehlversuchen", () => {
+  const anmeldung = lies("src/core/anmeldung.js");
+  assert.match(anmeldung, /daten\.code === "P0001"/);
+  assert.match(anmeldung, /fehler\.fachlich\) return null/);
+  assert.match(anmeldung, /zu viele\/i\.test\(fehler\.fachlich\)/);
+  assert.match(lies("src/ui/login-dialog.js"), /zu viele\/i\.test\(fehler\.message\)/);
+  const migration = lies("supabase/migrations/20261216205600_pin_sperre_nach_fehlversuchen.sql");
+  assert.match(migration, /count\(\*\) >= 10/);
+  assert.match(migration, /interval '15 minutes'/);
+  assert.doesNotMatch(migration, /password=[0-9a-f]{16,}/, "kein echtes Passwort im Repo");
+});
+
+test("falsche PIN liefert null, Sperre liefert die Servermeldung", async () => {
+  const { default: vm } = await import("node:vm");
+  const speicher = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null,
+    setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
+  const baue = (meldung) => {
+    const context = {
+      AbortController, setTimeout, clearTimeout,
+      sessionStorage: speicher(), localStorage: speicher(), navigator: {},
+      fetch: async () => ({ ok: false, status: 400,
+        json: async () => ({ code: "P0001", message: meldung }) }),
+    };
+    context.window = context; context.globalThis = context;
+    vm.runInNewContext(lies("src/core/anmeldung.js"), context);
+    return context.SchiriAnmeldung.erstelleAnmeldung({ adresse: "https://db.example", oeffentlicherSchluessel: "pub" });
+  };
+  assert.equal(await baue("Name oder PIN stimmt nicht").meldeAn({ kennung: "k", name: "n", pin: "0000" }), null);
+  await assert.rejects(baue("Zu viele falsche PINs. Bitte später erneut versuchen oder den Obmann fragen.")
+    .meldeAn({ kennung: "k", name: "n", pin: "0000" }), /Zu viele falsche PINs/);
+});

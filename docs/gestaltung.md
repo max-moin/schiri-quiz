@@ -18,6 +18,13 @@ die kurze, codenahe Fassung.
 - **Signatur:** das Vereinswappen und echte Spielszenen, keine austauschbaren
   Illustrationen.
 
+## Entscheidungen von Max (16.12.2026)
+
+- **Blau** ist die Farbe des Wochenquiz, der wichtigsten Aktion der Seite. **Anthrazit** ist überall sonst die Hauptaktion.
+- **Quiz, Hausregeltest und Entscheiden** bekommen bewusst je ein eigenes Gesicht, damit man sofort sieht, in welchem Modus man ist.
+- **Alle anderen Seiten** (Start, Termine, Absagen, Hilfe, Unterlagen, Regeln, Spesen, persönlicher Bereich, Formulare, Rechtstexte) sehen gleich aus: gleiche Kopfzeile, gleiche Knöpfe, Felder, Listenzeilen, Abstände.
+- Vereinheitlicht wird die **ganze** Seite, jedes Untermenü und jede Zeile, nicht nur die Startseite.
+
 ## Tokens statt fester Werte
 
 Alle Tokens stehen in `stil/basis.css` unter `:root`.

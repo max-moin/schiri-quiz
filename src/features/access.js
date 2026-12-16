@@ -297,10 +297,14 @@
       const treffer = Array.isArray(anmeldung) ? anmeldung[0] : anmeldung;
 
       if (error || !treffer) {
+        // 16.12.2026: Sperre nach 10 Fehlversuchen sichtbar machen.
+        const gesperrt = /zu viele/i.test(error?.message || "");
         zeigeFehler(
-          vereinZeigtNamensliste
-            ? "PIN ist falsch. Bitte nochmal versuchen."
-            : "Name oder PIN stimmt nicht. Bitte nochmal versuchen."
+          gesperrt
+            ? error.message
+            : vereinZeigtNamensliste
+              ? "PIN ist falsch. Bitte nochmal versuchen."
+              : "Name oder PIN stimmt nicht. Bitte nochmal versuchen."
         );
         startButton.disabled = false;
         pinEingabe.value = "";

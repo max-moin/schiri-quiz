@@ -137,7 +137,16 @@
         body: JSON.stringify(parameter),
       });
       if (!antwort.ok) {
-        throw new Error(`Server antwortet mit ${antwort.status}`);
+        const fehler = new Error(`Server antwortet mit ${antwort.status}`);
+        // Fachliche Ablehnungen ("raise exception", Code P0001) mitgeben,
+        // damit z. B. die Anmeldung "falsche PIN" von "gesperrt" trennen kann.
+        try {
+          const daten = await antwort.json();
+          if (daten && daten.code === "P0001" && typeof daten.message === "string") {
+            fehler.fachlich = daten.message.trim().slice(0, 240);
+          }
+        } catch { /* kein JSON - bleibt neutral */ }
+        throw fehler;
       }
       return antwort.json();
     }
@@ -242,11 +251,24 @@
     // die Faelle deshalb auch nicht auseinanderhalten - sonst liesse sich
     // durch Ausprobieren herausfinden, wer im Verein ueberhaupt dabei ist.
     async function meldeAn({ kennung, name, pin, geraetMerken = false }) {
-      const daten = await rufe("schiri_anmelden", {
-        p_kennung: String(kennung || "").trim(),
-        p_name: String(name || "").trim(),
-        p_pin: String(pin || "").trim(),
-      });
+      let daten;
+      try {
+        daten = await rufe("schiri_anmelden", {
+          p_kennung: String(kennung || "").trim(),
+          p_name: String(name || "").trim(),
+          p_pin: String(pin || "").trim(),
+        });
+      } catch (fehler) {
+        // 16.12.2026: Nach 10 falschen PINs sperrt der Server 15 Minuten.
+        // Diese Meldung muss sichtbar werden. Jede andere fachliche
+        // Ablehnung ist "Name oder PIN falsch" und laeuft in die normale
+        // Meldung des Dialogs (vorher stand dort "Server antwortet mit 400").
+        if (fehler && fehler.fachlich && /zu viele/i.test(fehler.fachlich)) {
+          throw new Error(fehler.fachlich);
+        }
+        if (fehler && fehler.fachlich) return null;
+        throw fehler;
+      }
       const treffer = Array.isArray(daten) ? daten[0] : daten;
       if (!treffer || !treffer.schiedsrichter_id) return null;
 

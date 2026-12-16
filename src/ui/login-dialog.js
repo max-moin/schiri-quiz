@@ -309,7 +309,9 @@
       } catch (fehler) {
         teile.anmeldenKnopf.textContent = vorher;
         teile.anmeldenKnopf.disabled = false;
-        zeigeFehler("Anmeldung fehlgeschlagen: " + fehler.message);
+        zeigeFehler(/zu viele/i.test(fehler.message)
+          ? fehler.message
+          : "Anmeldung fehlgeschlagen: " + fehler.message);
         return;
       }
 
