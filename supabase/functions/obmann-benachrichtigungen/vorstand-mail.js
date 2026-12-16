@@ -55,3 +55,24 @@ export function vorstandZahlungMail(meta = {}) {
     text: zeilen.join("\n"),
   };
 }
+
+export function vorstandErstattungsErinnerung(meta = {}) {
+  const zahl = (wert) => Number.isSafeInteger(wert) && wert >= 0 ? wert : 0;
+  const anzahl = zahl(meta.anzahl);
+  const pruefung = zahl(meta.zu_pruefen);
+  const zahlung = zahl(meta.zur_zahlung);
+  return {
+    betreff: anzahl === 1 ? "Schiedsrichter: Eine Erstattung offen" : `Schiedsrichter: ${anzahl} Erstattungen offen`,
+    text: [
+      "Hallo,", "",
+      `zum Zeitpunkt der Erinnerung waren ${anzahl === 1 ? "eine Erstattung" : `${anzahl} Erstattungen`} für die Schiedsrichtergruppe offen.`,
+      `Gesamt: ${euro(zahl(meta.summe_cent))}`,
+      ...(pruefung ? [`Zur Belegprüfung: ${pruefung}`] : []),
+      ...(zahlung ? [`Bereits geprüft, Zahlung offen: ${zahlung}`] : []),
+      "",
+      "Den aktuellen Stand und die Belege findest du unter „Zahlungen“ in deinem gespeicherten persönlichen Freigabe-Link.",
+      "Bitte bestätige eine Zahlung dort erst, nachdem du sie tatsächlich überwiesen hast.", "",
+      "Danke!",
+    ].join("\n"),
+  };
+}
