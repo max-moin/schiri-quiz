@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="stil/basis.css" />
   <link rel="stylesheet" href="stil/kopf-fuss.css" />
   <link rel="stylesheet" href="stil/bausteine.css" />
+  <link rel="stylesheet" href="stil/einheit.css" />
   <link rel="stylesheet" href="stil/anmeldung.css" />
   <link rel="stylesheet" href="stil/profil.css" />
   <link rel="stylesheet" href="stil/meine-anliegen.css" />
@@ -28,23 +29,23 @@
     <nav class="haupt-nav" id="haupt-nav" aria-label="Hauptnavigation"><a href="index.html">Start</a><a href="termine.html">Termine</a><span class="nav-deaktiviert" aria-disabled="true">Spesen<small>In Prüfung</small></span><span class="nav-deaktiviert" aria-disabled="true">Regeln<small>In Prüfung</small></span><a href="informationen.html">Unterlagen</a><a href="modus.html" class="nav-anmelden">Zum Quiz</a></nav>
   </div></header>
   <main class="inhalt einstellungen-seite" id="inhalt" tabindex="-1">
-    <section id="einstellungen-zugang" class="meine-zugang" hidden>
+    <section id="einstellungen-zugang" class="b-titel" hidden>
       <h1>Einstellungen</h1>
       <p>Melde dich an, um deine persönlichen Einstellungen zu öffnen.</p>
-      <button id="einstellungen-anmelden" type="button" class="meine-hauptknopf">Als Vereinsmitglied anmelden</button>
+      <div class="b-knopfreihe"><button id="einstellungen-anmelden" type="button" class="b-knopf">Als Vereinsmitglied anmelden</button></div>
     </section>
     <div id="einstellungen-inhalt" hidden>
-      <header class="einstellungen-kopf">
+      <header class="b-titel">
         <h1>Einstellungen</h1>
       </header>
-      <nav class="einstellungen-bereiche" aria-label="Einstellungsbereiche">
-        <a href="meine-daten.html">
-          <span class="einstellungen-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg></span>
-          <span><strong>Meine Daten</strong><small>Name und Verein ansehen</small></span><span class="einstellungen-pfeil" aria-hidden="true">›</span>
+      <nav class="b-zeilen" aria-label="Einstellungsbereiche">
+        <a class="b-zeile" href="meine-daten.html">
+          <span class="b-zeile-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6"/></svg></span>
+          <span class="b-zeile-text"><strong>Meine Daten</strong><small>Name und Verein ansehen</small></span><span class="b-zeile-pfeil" aria-hidden="true">›</span>
         </a>
-        <a href="mitteilungen.html">
-          <span class="einstellungen-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></span>
-          <span><strong>Mitteilungen</strong><small>Gerätestatus und künftige Benachrichtigungen</small></span><span class="einstellungen-pfeil" aria-hidden="true">›</span>
+        <a class="b-zeile" href="mitteilungen.html">
+          <span class="b-zeile-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></span>
+          <span class="b-zeile-text"><strong>Mitteilungen</strong><small>Gerätestatus und Benachrichtigungen</small></span><span class="b-zeile-pfeil" aria-hidden="true">›</span>
         </a>
       </nav>
     </div>

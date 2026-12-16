@@ -114,7 +114,7 @@ function zeichneGeraete() {
     beschreibung.append(name);
     if (abo?.endpoint === g.endpunkt) {
       const aktuellMarke = document.createElement("small");
-      aktuellMarke.className = "ist-aktuell";
+      aktuellMarke.className = "b-marke b-marke-gut ist-aktuell";
       aktuellMarke.textContent = "Dieses Gerät";
       beschreibung.append(aktuellMarke);
     }
@@ -123,6 +123,7 @@ function zeichneGeraete() {
     beschreibung.append(gueltig);
     const entfernen = document.createElement("button");
     entfernen.type = "button";
+    entfernen.className = "b-knopf-leise";
     entfernen.textContent = "Entfernen";
     entfernen.setAttribute("aria-label", `${name.textContent} entfernen`);
     entfernen.addEventListener("click", async () => {

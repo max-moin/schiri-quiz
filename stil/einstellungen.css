@@ -1,87 +1,65 @@
+/* Einstellungen und Mitteilungen: nur Anordnung und seitentypische
+   Teile. Titel, Karten, Zeilen, Knöpfe, Marken und Aufklapper kommen aus
+   stil/einheit.css (Umstellung 16.12.2026). */
 .einstellungen-seite { max-width: 790px; }
 .einstellungen-seite [hidden] { display: none !important; }
-.einstellungen-kopf { margin: 4px 0 26px; }
-.einstellungen-ueberzeile { margin: 0 0 5px; color: var(--marke); font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-.einstellungen-kopf h1 { margin: 0; font-family: var(--font-titel); font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.15; }
-.einstellungen-kopf > p:last-child { margin: 10px 0 0; color: var(--muted); line-height: 1.5; }
-.einstellungen-bereiche { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.einstellungen-bereiche a { display: flex; align-items: center; gap: 15px; min-width: 0; min-height: 100px; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); color: var(--text); text-decoration: none; }
-.einstellungen-bereiche a:hover { border-color: var(--marke); background: var(--marke-lighter); }
-.einstellungen-bereiche a > span:nth-child(2) { flex: 1; min-width: 0; }
-.einstellungen-bereiche strong,.einstellungen-bereiche small { display: block; }
-.einstellungen-bereiche strong { font-family: var(--font-titel); font-size: 1.05rem; }
-.einstellungen-bereiche small { margin-top: 4px; color: var(--muted); font-size: .85rem; line-height: 1.4; }
-.einstellungen-symbol { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 15px; background: var(--marke-lighter); color: var(--marke); }
-.einstellungen-symbol svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.einstellungen-pfeil { color: var(--muted); font-size: 1.6rem; }
-.mitteilungen-status,.mitteilungen-arten { padding: 22px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
-.mitteilungen-status-kopf { display: flex; align-items: center; gap: 14px; }
-.mitteilungen-status h2,.mitteilungen-arten h2 { margin: 0; font-family: var(--font-titel); font-size: 1.2rem; }
-.mitteilungen-status-kopf p { margin: 5px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.4; }
-.mitteilungen-fakten { display: grid; gap: 0; margin: 20px 0 0; border-top: 1px solid var(--border); }
-.mitteilungen-fakten div { display: flex; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
-.mitteilungen-fakten dt { color: var(--muted); }
-.mitteilungen-fakten dd { margin: 0; font-weight: 700; text-align: right; }
-.mitteilungen-hinweis { margin: 16px 0 0; color: var(--muted); line-height: 1.55; }
-.mitteilungen-status > button { margin-top: 14px; }
-.mitteilungen-status details { margin-top: 14px; border-top: 1px solid var(--border); line-height: 1.55; }
-.mitteilungen-status summary { min-height: 44px; padding: 12px 0; font-weight: 600; cursor: pointer; }
-.mitteilungen-status details li { margin-bottom: 8px; }
-.mitteilungen-zweitknopf:disabled { opacity: .6; cursor: wait; }
-.mitteilungen-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: var(--marke); font-weight: 700; }
-.mitteilungen-arten { margin-top: 18px; }
-.mitteilungen-abschnitt-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.mitteilungen-abschnitt-kopf p { max-width: 54ch; margin: 7px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
-.mitteilungen-vorschau { flex: none; padding: 5px 9px; border-radius: 999px; background: var(--marke-lighter); color: var(--marke); font-size: .75rem; font-weight: 800; }
-.mitteilungen-arten ul { margin: 18px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
-.mitteilungen-arten li { min-height: 65px; padding: 14px 0; border-bottom: 1px solid var(--border); }
-.mitteilungen-arten li:last-child { border-bottom: 0; padding-bottom: 0; }
-.mitteilungen-arten strong,.mitteilungen-arten small { display: block; }
-.mitteilungen-arten strong { font-weight: 750; }
-.mitteilungen-arten small { margin-top: 4px; color: var(--muted); font-size: .86rem; line-height: 1.4; }
-.mitteilungen-abschluss { margin: 17px 0 0; color: var(--muted); font-size: .87rem; line-height: 1.5; }
-.mitteilungen-wahl { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 74px; margin-top: 16px; padding: 14px 0; border-top: 1px solid var(--border); cursor: pointer; }
-.mitteilungen-wahl strong,.mitteilungen-wahl small { display: block; }
-.mitteilungen-wahl small { margin-top: 4px; color: var(--muted); line-height: 1.4; }
-.mitteilungen-wahl input { width: 23px; height: 23px; flex: none; accent-color: var(--marke); }
-.mitteilungen-geraeteteil { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--border); }
-.mitteilungen-geraeteteil > p { line-height: 1.5; }
-.mitteilungen-aktionen { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-.mitteilungen-aktionen button,.mitteilungen-zweitknopf,.mitteilungen-geraete button { min-height: 44px; }
-.mitteilungen-zweitknopf,.mitteilungen-geraete button { border: 1px solid var(--border); border-radius: 10px; padding: 9px 13px; background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
-.mitteilungen-aktionen button:disabled,.mitteilungen-geraete button:disabled { opacity: .6; cursor: wait; }
-.mitteilungen-kleindruck { color: var(--muted); font-size: .83rem; }
-.mitteilungen-geraete { list-style: none; margin: 12px 0 0; padding: 0; }
-.mitteilungen-geraete li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; padding: 10px 0; border-top: 1px solid var(--border); }
+#einstellungen-inhalt > .einrichtung { margin-top: var(--abstand-6); }
+
+/* Gerätestatus */
+.mitteilungen-status-kopf { display: flex; align-items: center; gap: var(--abstand-3); }
+.mitteilungen-status-kopf p { margin: var(--abstand-1) 0 0; color: var(--text-leise); font-size: .9rem; line-height: 1.4; }
+.mitteilungen-fakten { display: grid; margin: var(--abstand-5) 0 0; border-top: 1px solid var(--linie); }
+.mitteilungen-fakten div { display: flex; justify-content: space-between; gap: var(--abstand-3); padding: var(--abstand-3) 0; border-bottom: 1px solid var(--linie); }
+.mitteilungen-fakten dt { color: var(--text-leise); }
+.mitteilungen-fakten dd { margin: 0; font-weight: var(--gewicht-stark); text-align: right; }
+.mitteilungen-hinweis { margin: var(--abstand-4) 0 0; color: var(--text-leise); line-height: 1.55; }
+.mitteilungen-hinweis:empty { display: none; }
+.mitteilungen-hinweis[data-zustand="fehler"], #mitteilungen-terminstand[data-zustand="fehler"] { color: var(--red); }
+.mitteilungen-hinweis[data-zustand="erfolg"] { color: var(--green-dark); }
+.mitteilungen-status details li { margin-bottom: var(--abstand-2); }
+.mitteilungen-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--abstand-2); color: var(--marke); font-weight: var(--gewicht-stark); }
+
+/* Themenwahl */
+.mitteilungen-abschnitt-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--abstand-4); }
+.mitteilungen-abschnitt-kopf p { max-width: 54ch; margin: var(--abstand-2) 0 0; color: var(--text-leise); font-size: .9rem; line-height: 1.5; }
+.mitteilungen-wahl { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); min-height: 72px; margin-top: var(--abstand-4); padding: var(--abstand-3) 0; border-top: 1px solid var(--linie); cursor: pointer; }
+.mitteilungen-wahl strong, .mitteilungen-wahl small { display: block; }
+.mitteilungen-wahl strong { font-weight: var(--gewicht-stark); }
+.mitteilungen-wahl small { margin-top: var(--abstand-1); color: var(--text-leise); line-height: 1.4; }
+.mitteilungen-wahl input { width: 24px; height: 24px; flex: none; accent-color: var(--marke); }
+.mitteilungen-wahl + .mitteilungen-wahl { margin-top: 0; }
+.mitteilungen-kleindruck { color: var(--text-leise); font-size: .86rem; line-height: 1.5; }
+
+/* Geräte */
+.mitteilungen-geraeteteil { margin-top: var(--abstand-6); padding-top: var(--abstand-6); border-top: 1px solid var(--linie); }
+.mitteilungen-geraete { list-style: none; margin: var(--abstand-3) 0 0; padding: 0; }
+.mitteilungen-geraete li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--abstand-2) var(--abstand-3); min-height: 60px; padding: var(--abstand-3) 0; border-top: 1px solid var(--linie); }
 .mitteilungen-geraete li > span { min-width: 0; overflow-wrap: anywhere; }
-.mitteilungen-geraete li > button { flex: none; }
-.mitteilungen-geraete small { display: block; margin-top: 3px; color: var(--muted); }
-.mitteilungen-geraete .ist-aktuell { color: var(--marke); font-weight: 700; }
-.mitteilungen-geraete-aktionen { display: flex; flex-wrap: wrap; gap: 8px; }
-.mitteilungen-geraetename { flex: 0 0 100%; min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 12px; }
-.mitteilungen-geraetename label { display: block; margin-bottom: 8px; font-weight: 700; }
-.mitteilungen-geraetename input { box-sizing: border-box; width: 100%; min-height: 44px; border: 1px solid var(--muted); border-radius: 8px; padding: 10px; background: var(--card); color: var(--text); font: inherit; }
-.mitteilungen-geraetename p { margin: 10px 0 0; color: var(--text); line-height: 1.5; }
-.mitteilungen-geraete :is(button,input):focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
-.mitteilungen-geraetename input[aria-invalid="true"] { border: 2px solid #b91c1c; }
-.mitteilungen-hinweis[data-zustand="fehler"],#mitteilungen-terminstand[data-zustand="fehler"] { color: var(--danger, #b91c1c); }
-.mitteilungen-hinweis[data-zustand="erfolg"] { color: var(--marke); }
-.mitteilungen-terminliste li { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.mitteilungen-geraete .ist-aktuell { margin-left: var(--abstand-2); }
+.mitteilungen-geraete small:not(.ist-aktuell) { display: block; margin-top: 2px; color: var(--text-leise); }
+.mitteilungen-geraete-aktionen { display: flex; flex-wrap: wrap; gap: var(--abstand-2); }
+.mitteilungen-geraetename { flex: 0 0 100%; min-width: 0; padding: var(--abstand-4); border: 1px solid var(--linie); border-radius: var(--radius-steuer); }
+.mitteilungen-geraetename small { color: var(--text-leise); }
+.mitteilungen-geraetename p { margin: 0; line-height: 1.5; }
+
+/* Einzelne Termine (Knöpfe kommen aus dem Termin-Skript) */
+.mitteilungen-terminliste { list-style: none; margin: var(--abstand-3) 0 0; padding: 0; }
+.mitteilungen-terminliste li { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); padding: var(--abstand-3) 0; border-top: 1px solid var(--linie); }
 .mitteilungen-terminliste li > span { min-width: 0; overflow-wrap: anywhere; }
-.mitteilungen-terminliste button { flex: none; min-height: 44px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
-.mitteilungen-terminliste button[aria-pressed="true"] { background: var(--marke-lighter); border-color: var(--marke); }
+.mitteilungen-terminliste button { flex: none; min-height: 44px; padding: var(--abstand-2) var(--abstand-3); border: 1.5px solid var(--marke-hell); border-radius: var(--radius-steuer); background: var(--flaeche); color: var(--text); font: inherit; font-weight: var(--gewicht-stark); cursor: pointer; }
+.mitteilungen-terminliste button[aria-pressed="true"] { background: var(--marke-lighter); }
 .mitteilungen-terminliste button:disabled { opacity: .65; cursor: wait; }
-.mitteilungen-ausblick summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
-.mitteilungen-ausblick p { color: var(--muted); line-height: 1.5; }
-body[data-wegweiser="kompakt"] .wegweiser { margin-bottom: 18px; }
+
+.mitteilungen-ausblick p { color: var(--text-leise); line-height: 1.5; }
+.mitteilungen-abschluss { margin: var(--abstand-4) 0 0; color: var(--text-leise); font-size: .88rem; line-height: 1.5; }
+body[data-wegweiser="kompakt"] .wegweiser { margin-bottom: var(--abstand-4); }
+
 @media (max-width: 650px) {
-  .einstellungen-bereiche { grid-template-columns: 1fr; }
   .mitteilungen-abschnitt-kopf { display: block; }
-  .mitteilungen-vorschau { display: inline-block; margin-top: 11px; }
+  #mitteilungen-vorschau { margin-top: var(--abstand-3); }
 }
 @media (max-width: 450px) {
-  .mitteilungen-status,.mitteilungen-arten { padding: 18px; }
   .mitteilungen-fakten div { display: block; }
-  .mitteilungen-fakten dd { margin-top: 3px; text-align: left; }
-  .mitteilungen-terminliste li { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .mitteilungen-fakten dd { margin-top: var(--abstand-1); text-align: left; }
+  .mitteilungen-terminliste li { align-items: flex-start; flex-direction: column; gap: var(--abstand-2); }
 }

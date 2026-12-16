@@ -1,0 +1,222 @@
+/* ============================================================
+   Einheitliche Bausteine (b-*) – Schritt 2 vom 16.12.2026
+   ============================================================
+   Ein Satz Bausteine für alle Seiten ohne eigenes Gesicht
+   (docs/gestaltung.md). Jede Seite, die umgestellt wird, nimmt diese
+   Klassen statt eigener Knöpfe, Karten und Listen.
+
+   Regeln für diese Datei:
+   - Nur Tokens aus stil/basis.css, keine festen Farben, Radien oder
+     Schriftstärken. tests/gestaltung-drift.test.js prüft das.
+   - b-Klassen werden nur hier gestaltet. Seitendateien setzen höchstens
+     Abstände und Raster drumherum, nie Farbe oder Form eines Bausteins.
+   - Vorbilder aus dem Inventar (docs/inventar-oberflaeche.md): die
+     Einstellungszeile und die Leer-Box der Ausrüstung.
+   ============================================================ */
+
+/* ---------- Seitentitel ----------
+   H1 plus höchstens ein Satz darunter. Keine Dachzeile darüber. */
+.b-titel { margin: 0 0 var(--abstand-6); }
+.b-titel h1 {
+  margin: 0;
+  font-family: var(--font-titel);
+  font-size: clamp(1.9rem, 5vw, 2.5rem);
+  font-weight: var(--gewicht-titel);
+  letter-spacing: -.02em;
+  line-height: 1.1;
+}
+.b-titel p { margin: var(--abstand-2) 0 0; max-width: 60ch; color: var(--text-leise); font-size: 1rem; line-height: 1.5; }
+
+/* Überschrift innerhalb einer Karte oder eines Abschnitts. */
+.b-unter {
+  margin: 0;
+  font-family: var(--font-titel);
+  font-size: 1.15rem;
+  font-weight: var(--gewicht-titel);
+  line-height: 1.3;
+}
+
+/* ---------- Knöpfe ----------
+   b-knopf ist die eine Hauptaktion (Anthrazit). b-knopf-neben ist die
+   Nebenaktion mit Umriss, b-knopf-leise eine ruhige dritte Stufe.
+   Blau gehört dem Wochenquiz und kommt hier nicht vor. */
+.b-knopf, .b-knopf-neben, .b-knopf-leise {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--abstand-2);
+  min-height: 44px;
+  padding: var(--abstand-2) var(--abstand-4);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-steuer);
+  font: inherit;
+  font-size: .92rem;
+  font-weight: var(--gewicht-stark);
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dauer-kurz) var(--bewegung), border-color var(--dauer-kurz) var(--bewegung), color var(--dauer-kurz) var(--bewegung);
+}
+.b-knopf { background: var(--marke); color: var(--flaeche); }
+.b-knopf:hover { background: var(--marke-dunkel); }
+.b-knopf-neben { background: var(--flaeche); border-color: var(--marke-hell); color: var(--text); }
+.b-knopf-neben:hover { background: var(--marke-lighter); border-color: var(--marke-dunkel); }
+.b-knopf-leise { background: transparent; color: var(--marke-hell); }
+.b-knopf-leise:hover { background: var(--marke-lighter); color: var(--text); }
+.b-knopf-leise[aria-pressed="true"] { background: var(--marke-lighter); color: var(--text); }
+:is(.b-knopf, .b-knopf-neben, .b-knopf-leise):disabled { opacity: .6; cursor: wait; }
+:is(.b-knopf, .b-knopf-neben, .b-knopf-leise)[hidden] { display: none; }
+.b-knopfreihe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-2); margin-top: var(--abstand-4); }
+
+/* ---------- Karte ----------
+   Eine Ebene. Karten stehen nebeneinander oder untereinander, nie
+   ineinander. */
+.b-karte {
+  padding: var(--abstand-5);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-karte);
+  background: var(--flaeche);
+  box-shadow: var(--shadow);
+}
+.b-karte + .b-karte, .b-karte + .b-zeilen, .b-zeilen + .b-karte, .b-zeilen + .b-zeilen { margin-top: var(--abstand-4); }
+.b-karte > :last-child { margin-bottom: 0; }
+@media (max-width: 450px) { .b-karte { padding: var(--abstand-4); } }
+
+/* ---------- Listenzeilen ----------
+   Gruppierte Zeilen in einer Karte, getrennt durch Linien. Symbol links,
+   Titel und eine Unterzeile, Pfeil rechts, wenn die Zeile wohin führt. */
+.b-zeilen {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-karte);
+  background: var(--flaeche);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.b-zeile {
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-3);
+  min-height: 64px;
+  padding: var(--abstand-3) var(--abstand-4);
+  color: var(--text);
+  text-decoration: none;
+}
+.b-zeilen > * + * { border-top: 1px solid var(--linie); }
+a.b-zeile { transition: background-color var(--dauer-kurz) var(--bewegung); }
+a.b-zeile:hover { background: var(--flaeche-ruhig); }
+a.b-zeile:focus-visible { outline-offset: -3px; }
+.b-zeile-symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-steuer);
+  background: var(--marke-lighter);
+  color: var(--marke);
+}
+.b-zeile-symbol svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.b-zeile-text { flex: 1; min-width: 0; }
+.b-zeile-text strong { display: block; font-size: 1rem; font-weight: var(--gewicht-stark); line-height: 1.35; }
+.b-zeile-text small { display: block; margin-top: 2px; color: var(--text-leise); font-size: .86rem; line-height: 1.4; }
+.b-zeile-pfeil { flex: none; color: var(--text-leise); font-size: 1.4rem; line-height: 1; }
+
+/* ---------- Marke ----------
+   Kurzer Status mit Wort. Farbe nur zusätzlich zur Beschriftung. */
+.b-marke {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--abstand-1);
+  padding: 2px var(--abstand-2);
+  border-radius: var(--radius-marke);
+  background: var(--marke-lighter);
+  color: var(--marke-hell);
+  font-size: .78rem;
+  font-weight: var(--gewicht-stark);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.b-marke-gut { background: var(--green-light); color: var(--green-dark); }
+.b-marke-offen { background: var(--karte-gelb-hell); color: var(--text); }
+.b-marke-fehler { background: var(--red-hell); color: var(--red); }
+
+/* ---------- Aufklapper ----------
+   Ersetzt das schwarze Standarddreieck von <details> durch einen
+   Winkel rechts. */
+.b-aufklapper > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--abstand-3);
+  min-height: 44px;
+  font-weight: var(--gewicht-stark);
+  cursor: pointer;
+  list-style: none;
+}
+.b-aufklapper > summary::-webkit-details-marker { display: none; }
+.b-aufklapper > summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--abstand-1);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--dauer-kurz) var(--bewegung);
+}
+.b-aufklapper[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.b-aufklapper > :not(summary) { line-height: 1.55; }
+.b-karte > .b-aufklapper:not(:first-child) { margin-top: var(--abstand-4); padding-top: var(--abstand-2); border-top: 1px solid var(--linie); }
+
+/* ---------- Hinweis ----------
+   Ruhige Fläche für eine Einordnung. Kein farbiger Rand an einer Seite. */
+.b-hinweis {
+  display: flex;
+  gap: var(--abstand-3);
+  padding: var(--abstand-4);
+  border-radius: var(--radius-karte);
+  background: var(--flaeche-ruhig);
+  color: var(--text-leise);
+  font-size: .9rem;
+  line-height: 1.5;
+}
+.b-hinweis strong { display: block; margin-bottom: 2px; color: var(--text); }
+.b-hinweis p { margin: 0; }
+.b-hinweis svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+* + .b-hinweis { margin-top: var(--abstand-4); }
+
+/* ---------- Leer- und Fehlerzustand ----------
+   Ein Satz, was los ist, und wenn möglich eine Aktion. Nie die rohe
+   Technikmeldung. */
+.b-leer, .b-fehler {
+  padding: var(--abstand-5);
+  border-radius: var(--radius-karte);
+  line-height: 1.5;
+}
+.b-leer { border: 1px dashed var(--linie); color: var(--text-leise); }
+.b-fehler { border: 1px solid var(--red-hell); background: var(--flaeche); }
+:is(.b-leer, .b-fehler) p { margin: 0; }
+:is(.b-leer, .b-fehler) .b-knopfreihe { margin-top: var(--abstand-3); }
+
+/* ---------- Feld ----------
+   Label über dem Feld, Schrift mindestens 16 px (sonst zoomt iOS). */
+.b-feld { display: grid; gap: var(--abstand-1); }
+.b-feld > span, .b-feld > label { font-weight: var(--gewicht-stark); font-size: .92rem; }
+.b-feld :is(input, select, textarea), .b-feld-zeile :is(input, select) {
+  min-height: 44px;
+  padding: var(--abstand-2) var(--abstand-3);
+  border: 1px solid var(--text-leise);
+  border-radius: var(--radius-steuer);
+  background: var(--flaeche);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+.b-feld-zeile { display: inline-flex; align-items: center; gap: var(--abstand-2); }
+.b-feld-zeile > span { font-weight: var(--gewicht-betont); font-size: .92rem; }
+.b-feld :is(input, select, textarea)[aria-invalid="true"] { border: 2px solid var(--red); }

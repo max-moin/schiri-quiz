@@ -4,11 +4,11 @@ import { pruefeGeraetename } from '../features/geraetename.js';
 // bleiben beim Speichern unverändert. Fehler behalten den eingegebenen Namen.
 export function baueGeraetenameBearbeitung({geraet, speichern, istAktuell, umbenannt}) {
   const knopf = document.createElement('button');
-  knopf.type = 'button'; knopf.textContent = 'Umbenennen';
+  knopf.type = 'button'; knopf.className = 'b-knopf-neben'; knopf.textContent = 'Umbenennen';
   knopf.setAttribute('aria-label', `${geraet.geraet || 'Gerät'} umbenennen`);
   knopf.setAttribute('aria-expanded', 'false');
   const formular = document.createElement('form');
-  formular.className = 'mitteilungen-geraetename'; formular.hidden = true;
+  formular.className = 'mitteilungen-geraetename b-feld'; formular.hidden = true;
   formular.id = `geraetename-${geraet.id}`;
   knopf.setAttribute('aria-controls', formular.id);
   const label = document.createElement('label');
@@ -21,9 +21,9 @@ export function baueGeraetenameBearbeitung({geraet, speichern, istAktuell, umben
   const status = document.createElement('p');
   status.id = `${formular.id}-status`; status.setAttribute('role', 'status');
   eingabe.setAttribute('aria-describedby', `${hinweis.id} ${status.id}`);
-  const aktionen = document.createElement('div'); aktionen.className = 'mitteilungen-aktionen';
-  const sichern = document.createElement('button'); sichern.type = 'submit'; sichern.textContent = 'Speichern';
-  const abbrechen = document.createElement('button'); abbrechen.type = 'button'; abbrechen.textContent = 'Abbrechen';
+  const aktionen = document.createElement('div'); aktionen.className = 'b-knopfreihe';
+  const sichern = document.createElement('button'); sichern.type = 'submit'; sichern.className = 'b-knopf'; sichern.textContent = 'Speichern';
+  const abbrechen = document.createElement('button'); abbrechen.type = 'button'; abbrechen.className = 'b-knopf-leise'; abbrechen.textContent = 'Abbrechen';
   aktionen.append(sichern, abbrechen); formular.append(label, eingabe, hinweis, aktionen, status);
   let laeuft = false;
   function schliessen() { formular.hidden = true; knopf.setAttribute('aria-expanded', 'false'); knopf.focus(); }

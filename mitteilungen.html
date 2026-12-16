@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="stil/basis.css" />
   <link rel="stylesheet" href="stil/kopf-fuss.css" />
   <link rel="stylesheet" href="stil/bausteine.css" />
+  <link rel="stylesheet" href="stil/einheit.css" />
   <link rel="stylesheet" href="stil/anmeldung.css" />
   <link rel="stylesheet" href="stil/profil.css" />
   <link rel="stylesheet" href="stil/meine-anliegen.css" />
@@ -28,21 +29,20 @@
     <nav class="haupt-nav" id="haupt-nav" aria-label="Hauptnavigation"><a href="index.html">Start</a><a href="termine.html">Termine</a><span class="nav-deaktiviert" aria-disabled="true">Spesen<small>In Prüfung</small></span><span class="nav-deaktiviert" aria-disabled="true">Regeln<small>In Prüfung</small></span><a href="informationen.html">Unterlagen</a><a href="modus.html" class="nav-anmelden">Zum Quiz</a></nav>
   </div></header>
   <main class="inhalt einstellungen-seite" id="inhalt" tabindex="-1">
-    <section id="einstellungen-zugang" class="meine-zugang" hidden>
+    <section id="einstellungen-zugang" class="b-titel" hidden>
       <h1>Mitteilungen</h1>
       <p>Melde dich an, um den Status für dieses Gerät zu sehen.</p>
-      <button id="einstellungen-anmelden" type="button" class="meine-hauptknopf">Als Vereinsmitglied anmelden</button>
+      <div class="b-knopfreihe"><button id="einstellungen-anmelden" type="button" class="b-knopf">Als Vereinsmitglied anmelden</button></div>
     </section>
     <div id="einstellungen-inhalt" hidden>
-      <header class="einstellungen-kopf">
-        <p class="einstellungen-ueberzeile">Dein Konto</p>
+      <header class="b-titel">
         <h1>Mitteilungen</h1>
         <p>Wähle deine Hinweise und aktiviere jedes Gerät einzeln.</p>
       </header>
-      <section class="mitteilungen-status" aria-labelledby="mitteilungen-status-titel">
+      <section class="b-karte mitteilungen-status" aria-labelledby="mitteilungen-status-titel">
         <div class="mitteilungen-status-kopf">
-          <span class="einstellungen-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></span>
-          <div><h2 id="mitteilungen-status-titel">Dieses Gerät</h2><p id="mitteilungen-kurzstatus" role="status" aria-live="polite">Wird geprüft …</p></div>
+          <span class="b-zeile-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></span>
+          <div><h2 id="mitteilungen-status-titel" class="b-unter">Dieses Gerät</h2><p id="mitteilungen-kurzstatus" role="status" aria-live="polite">Wird geprüft …</p></div>
         </div>
         <dl class="mitteilungen-fakten">
           <div><dt>Gerät und Browser</dt><dd id="mitteilungen-browser">Wird geprüft …</dd></div>
@@ -51,34 +51,33 @@
         </dl>
         <p id="mitteilungen-hinweis" class="mitteilungen-hinweis"></p>
         <p id="mitteilungen-abo-stand" role="status" aria-live="polite">Wird geprüft …</p>
-        <div class="mitteilungen-aktionen"><button id="mitteilungen-abo-knopf" type="button" class="meine-hauptknopf" hidden>Auf diesem Gerät einschalten</button><button id="mitteilungen-test-knopf" type="button" class="mitteilungen-zweitknopf" hidden>Testmitteilung senden</button></div>
+        <div class="b-knopfreihe"><button id="mitteilungen-abo-knopf" type="button" class="b-knopf" hidden>Auf diesem Gerät einschalten</button><button id="mitteilungen-test-knopf" type="button" class="b-knopf-neben" hidden>Testmitteilung senden</button><button id="mitteilungen-status-neuladen" type="button" class="b-knopf-neben">Status neu laden</button></div>
         <a id="mitteilungen-installieren" class="mitteilungen-link" href="installieren.html" hidden>So fügst du die Seite zum Home-Bildschirm hinzu</a>
-        <button id="mitteilungen-status-neuladen" type="button" class="mitteilungen-zweitknopf">Status neu laden</button>
-        <details><summary>Hilfe zur Einrichtung</summary>
+        <details class="b-aufklapper"><summary>Hilfe zur Einrichtung</summary>
           <ol><li>Auf iPhone/iPad die Website zum Home-Bildschirm hinzufügen und von dort öffnen.</li><li>Mindestens ein Thema auswählen und „Auswahl speichern“ drücken.</li><li>„Auf diesem Gerät einschalten“ antippen und die Browsererlaubnis bestätigen.</li><li>Eine Testmitteilung senden und prüfen, ob sie ankommt.</li></ol>
           <p>Fehlt die Auswahl, ist der Versand noch nicht freigegeben. Du brauchst nichts am Gerät zurückzusetzen. Mitteilungen bleiben freiwillig und lassen sich hier je Gerät ausschalten.</p>
           <p>Kommt kein Banner, prüfe den Nichtstör-/Fokusmodus und die Mitteilungseinstellungen deines Geräts.</p>
         </details>
       </section>
-      <section id="mitteilungen-steuerung" class="mitteilungen-arten" aria-label="Mitteilungen einstellen" hidden>
-        <div class="mitteilungen-abschnitt-kopf"><div><h2>Deine Auswahl</h2><p id="mitteilungen-arten-hinweis">Wähle deine Themen und speichere deine Auswahl.</p></div><span id="mitteilungen-vorschau" class="mitteilungen-vorschau">In Vorbereitung</span></div>
+      <section id="mitteilungen-steuerung" class="b-karte mitteilungen-arten" aria-label="Mitteilungen einstellen" hidden>
+        <div class="mitteilungen-abschnitt-kopf"><div><h2 class="b-unter">Deine Auswahl</h2><p id="mitteilungen-arten-hinweis">Wähle deine Themen und speichere deine Auswahl.</p></div><span id="mitteilungen-vorschau" class="b-marke">In Vorbereitung</span></div>
         <label class="mitteilungen-wahl" for="mitteilungen-feedback"><span><strong>Antworten auf dein Fragenfeedback</strong><small>Nur Antworten auf Hinweise, die du selbst abgegeben hast.</small></span><input type="checkbox" id="mitteilungen-feedback" /></label>
         <label class="mitteilungen-wahl" for="mitteilungen-quiz-neu"><span><strong>Neues Wochenquiz</strong><small>Montag · 10:00 Uhr</small></span><input type="checkbox" id="mitteilungen-quiz-neu" /></label>
         <label class="mitteilungen-wahl" for="mitteilungen-quiz-erinnerung"><span><strong>Quiz-Erinnerungen</strong><small>Freitag · 15:00 Uhr und Sonntag · 10:30 Uhr; nur bei offener Runde</small></span><input type="checkbox" id="mitteilungen-quiz-erinnerung" /></label>
         <label class="mitteilungen-wahl" for="mitteilungen-termine"><span><strong>Terminerinnerungen</strong><small>Bei Zusage oder Pflichttermin deines Vereins. Einzelne Termine kannst du unten ausschließen.</small></span><input type="checkbox" id="mitteilungen-termine" /></label>
         <label class="mitteilungen-wahl" for="mitteilungen-ausruestung"><span><strong>Ausrüstungsstatus</strong><small>Wenn Obmann oder Vorstand deinen Vorgang weiterbearbeiten. Bündel erhalten einen gemeinsamen Hinweis.</small></span><input type="checkbox" id="mitteilungen-ausruestung" /></label>
-        <div class="mitteilungen-aktionen"><button id="mitteilungen-auswahl-speichern" type="button" class="meine-hauptknopf" disabled>Auswahl speichern</button></div>
+        <div class="b-knopfreihe"><button id="mitteilungen-auswahl-speichern" type="button" class="b-knopf" disabled>Auswahl speichern</button></div>
         <p id="mitteilungen-speicherstand" class="mitteilungen-hinweis" role="status" aria-live="polite"></p>
         <p class="mitteilungen-kleindruck">Deine Themen gelten auf allen angemeldeten Geräten. Jedes Gerät braucht zusätzlich die Browsererlaubnis; beim Abmelden wird das Geräte-Abo beendet.</p>
-        <div class="mitteilungen-geraeteteil"><h2>Deine Geräte</h2><ul id="mitteilungen-geraete" class="mitteilungen-geraete"></ul></div>
+        <div class="mitteilungen-geraeteteil"><h2 class="b-unter">Deine Geräte</h2><ul id="mitteilungen-geraete" class="mitteilungen-geraete"></ul></div>
       </section>
-      <section id="mitteilungen-terminbereich" class="mitteilungen-arten" aria-labelledby="mitteilungen-termin-titel" hidden>
-        <h2 id="mitteilungen-termin-titel">Einzelne Termine</h2>
+      <section id="mitteilungen-terminbereich" class="b-karte mitteilungen-arten" aria-labelledby="mitteilungen-termin-titel" hidden>
+        <h2 id="mitteilungen-termin-titel" class="b-unter">Einzelne Termine</h2>
         <p class="mitteilungen-hinweis">Deine persönliche Auswahl gilt auf allen deinen Geräten. Eine Erinnerung kommt nur bei eingeschalteten Terminerinnerungen, aktiver Erinnerung am Termin und deiner Zusage oder einem Pflichttermin deines Vereins.</p>
         <ul id="mitteilungen-terminliste" class="mitteilungen-terminliste"></ul>
         <p id="mitteilungen-terminstand" role="status" aria-live="polite"></p>
       </section>
-      <details class="mitteilungen-arten mitteilungen-ausblick"><summary>Was ist noch geplant?</summary><p>Hinweise zu Ausrüstungsanfragen folgen in einem eigenen Schritt.</p></details>
+      <details class="b-karte b-aufklapper mitteilungen-ausblick"><summary>Was ist noch geplant?</summary><p>Hinweise zu Ausrüstungsanfragen folgen in einem eigenen Schritt.</p></details>
       <p class="mitteilungen-abschluss">Push ist freiwillig. Antworten und Anliegen bleiben auch ohne Mitteilung auf der Website erreichbar.</p>
     </div>
   </main>

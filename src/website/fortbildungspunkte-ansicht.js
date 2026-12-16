@@ -20,7 +20,7 @@ function detail(t) {
     const a = element("a", "Termin ansehen"); a.href = `termine.html?termin=${encodeURIComponent(t.id)}`; bereich.append(a);
   }
   if (t.verlauf?.length) {
-    const auf = element("details"); auf.append(element("summary", "Bestätigung und Korrekturen"));
+    const auf = element("details", undefined, "b-aufklapper"); auf.append(element("summary", "Bestätigung und Korrekturen"));
     for (const k of t.verlauf) auf.append(element("p", `${new Date(k.erstellt_am).toLocaleString("de-DE")} · ${k.nachher ? "Angerechnet" : "Anrechnung zurückgenommen"}${k.notiz ? ` · ${k.notiz}` : ""}`));
     bereich.append(auf);
   }
@@ -30,8 +30,8 @@ export async function ladeFortbildung(person) {
   const nummer = ++generation;
   wurzel.replaceChildren(); wurzel.hidden = !person;
   if (!person) return;
-  const kopf = element("div", undefined, "punkte-kopf"); kopf.append(element("h2", "Meine Fortbildungspunkte"));
-  const label = element("label", "Saison "); const auswahl = element("select"); auswahl.setAttribute("aria-label", "Saison der Fortbildungspunkte");
+  const kopf = element("div", undefined, "punkte-kopf"); kopf.append(element("h2", "Meine Fortbildungspunkte", "b-unter"));
+  const label = element("label", undefined, "b-feld-zeile"); label.append(element("span", "Saison")); const auswahl = element("select"); auswahl.setAttribute("aria-label", "Saison der Fortbildungspunkte");
   const wirdGeladen = element("p", "Saison wird geladen …"); wurzel.append(wirdGeladen);
   const jahr = await ladeVereinsSaison({ datenbank: DATENBANK, person });
   if (generation!==nummer) return;
@@ -47,9 +47,9 @@ export async function ladeFortbildung(person) {
         method:"POST",cache:"no-store",headers:{"Content-Type":"application/json",apikey:DATENBANK.oeffentlicherSchluessel,Authorization:`Bearer ${DATENBANK.oeffentlicherSchluessel}`},
         body:JSON.stringify({p_schiedsrichter_id:person.id,p_pin:person.pin,p_saison:auswahl.value})
       });
-      if (!antwort.ok) throw new Error("Punkte konnten nicht geladen werden. Bitte erneut versuchen.");
+      if (!antwort.ok) throw new Error("Abruf fehlgeschlagen");
       const daten = await antwort.json();
-      if (!daten || !Array.isArray(daten.termine)) throw new Error("Ungültiger Punktestand.");
+      if (!daten || !Array.isArray(daten.termine)) throw new Error("Unvollständige Antwort");
       if (generation!==nummer || lauf!==abruf) return;
       const stand = punkteStand(daten); inhalt.replaceChildren();
       inhalt.append(element("p", `${stand.anzahl} Punkte bestätigt · ${stand.gelegenheiten} reguläre Möglichkeiten${stand.bonus ? ` · davon ${stand.bonus} U18-Zusatzpunkt` : ""}`, "punkte-zahl"));
@@ -69,7 +69,16 @@ export async function ladeFortbildung(person) {
       for(const t of daten.termine) {const b=element("button",`${t.gewertet ? "✓" : "○"} ${t.titel} · ${datum(t.datum)} · ${t.gewertet ? "angerechnet" : t.erfasst ? "nicht angerechnet" : "noch nicht erfasst"}`);b.type="button";b.addEventListener("click",()=>detail(t));liste.append(b);}
       const details=element("div",undefined,"punkte-detail");details.id="punkte-detail";details.setAttribute("aria-live","polite");
       inhalt.append(liste,details);
-    } catch(fehler) {if(generation===nummer && lauf===abruf) {inhalt.replaceChildren(element("p",fehler.message));const b=element("button","Erneut laden");b.type="button";b.addEventListener("click",laden);inhalt.append(b);}}
+    } catch {
+      // Technische Meldungen gehen nicht an Nutzer; ein Satz und eine Aktion.
+      if(generation===nummer && lauf===abruf) {
+        const kasten=element("div",undefined,"b-fehler"); kasten.setAttribute("role","status");
+        const reihe=element("div",undefined,"b-knopfreihe"); const b=element("button","Erneut laden","b-knopf-neben");
+        b.type="button"; b.addEventListener("click",laden); reihe.append(b);
+        kasten.append(element("p","Deine Punkte konnten gerade nicht geladen werden. Deine bestätigten Punkte bleiben gespeichert."),reihe);
+        inhalt.replaceChildren(kasten);
+      }
+    }
   }
   auswahl.addEventListener("change",laden); await laden();
 }

@@ -18,8 +18,8 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 
 const OBERGRENZE = {
-  hexFarben: 1383,
-  grossbuchstabenLabels: 43,
+  hexFarben: 1378,
+  grossbuchstabenLabels: 42,
   eckenradien: 42,
 };
 // Erlaubte Schriftstärken. Neue Zwischenwerte (450, 550, 680 …) nicht
@@ -77,4 +77,20 @@ test("das Gestaltungsraster steht in stil/basis.css bereit", () => {
   for (const token of ["--abstand-4", "--radius-steuer", "--radius-karte", "--gewicht-stark", "--bewegung"]) {
     assert.match(basis, new RegExp(token + ":"), token);
   }
+});
+
+test("die einheitlichen b-Bausteine werden nur in stil/einheit.css gestaltet", () => {
+  // Sonst färbt jede Seite die Bausteine wieder ein bisschen anders ein,
+  // und nach einem Jahr gibt es erneut 100 Knopf-Varianten.
+  const fremd = stilQuellen()
+    .filter(([name, css]) => name !== "stil/einheit.css" && /\.b-[a-z]/.test(css))
+    .map(([name]) => name);
+  assert.deepEqual(fremd, [], "b-Klassen nur in stil/einheit.css gestalten: " + fremd.join(", "));
+});
+
+test("stil/einheit.css nimmt nur Tokens", () => {
+  const css = readFileSync(new URL("../stil/einheit.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/, "feste Farbe in einheit.css");
+  assert.doesNotMatch(css, /font-weight:\s*\d/, "feste Schriftstärke in einheit.css");
+  assert.doesNotMatch(css, /border-radius:\s*[0-9]/, "fester Eckenradius in einheit.css");
 });
