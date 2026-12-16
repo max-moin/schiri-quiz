@@ -235,7 +235,13 @@ test("Bestand ist nur im persoenlichen Dauerzugang und auf den eigenen Verein be
   for (const gruppe of ["Trikots", "Hosen", "Stutzen", "Schuhe", "Equipment", "Technik", "Sonstiges"]) {
     assert.match(bestand, new RegExp(gruppe.replace(/[&]/g, "&")), gruppe);
   }
-  assert.match(seite, /Bestand von \$\{sicher\(zeile\.person\)\} ansehen/);
+  // Seit dem Umbau zur Arbeitsliste ist der Bestand ein eigener Bereich.
+  // Der Sprung dorthin heißt nur noch "Bestand ansehen" und erscheint
+  // ausschließlich im persönlichen Dauerzugang.
+  assert.match(seite, /zugangsinfo\?\.art === "dauerhaft"\s*\?\s*`<button[^>]*data-bestand-oeffnen=/);
+  assert.match(seite, /Bestand ansehen<\/button>/);
+  assert.match(seite,
+    /if \(zugangsinfo\?\.art === "dauerhaft"\) \{\s*try \{\s*bestandsstand = await zugriff\.bestand\(token\)/);
 });
 
 test("Toms Kategorien bleiben ohne Seitwaertsscrollen voll sichtbar", () => {
@@ -268,7 +274,10 @@ test("ein Bestandsfehler sperrt Toms Entscheidungen nicht", () => {
   assert.match(seite, /bestandsfehler\s*=\s*fehler\.message/);
   assert.match(seite, /data-bestand-neuladen/);
   assert.match(seite, /Entscheidungen bleiben weiterhin möglich/);
-  assert.match(seite, /bestandsOffen\s*=\s*true/);
+  // Der Fehler bleibt im Bestandsbereich: eigene Meldung, Rest der Seite
+  // wird normal gezeichnet.
+  assert.match(seite, /Der Vereinsbestand konnte nicht geladen werden\./);
+  assert.match(seite, /bestandsstand = \{ personen: \[\] \};\s*bestandsfehler = "";/);
 });
 
 test("der Saisonkontext nennt eine Zahl und sonst nichts", () => {
