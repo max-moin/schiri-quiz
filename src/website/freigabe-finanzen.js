@@ -4,6 +4,7 @@ export const TOPF = Object.freeze({
   budget: "Persönliches Budget",
   verein: "Vereinsbestand",
   assistenz: "Sondertopf · Assistentenfahnen",
+  anwaerter: "Anwärter · Erstausstattung / Lehrgang",
   sonder: "Sondertopf · Sonstiges",
 });
 
@@ -13,7 +14,7 @@ export function sichererText(wert) {
 }
 
 export function kostenstelle(vorschlag, id, { verein = false, direkt = false } = {}) {
-  const optionen = Object.entries(TOPF).filter(([k]) => !verein || k !== "budget");
+  const optionen = Object.entries(TOPF).filter(([k]) => k !== "anwaerter" && (!verein || k !== "budget"));
   const topf = optionen.some(([k]) => k === vorschlag) ? vorschlag : optionen[0][0];
   return `<div class="fg-kosten">
     ${direkt ? "" : `<span class="fg-topf fg-topf-${topf}">Vorschlag: ${TOPF[topf]}</span>`}

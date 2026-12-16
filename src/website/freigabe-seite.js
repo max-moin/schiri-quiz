@@ -67,7 +67,7 @@ let finanzJahr = null;
 let vereinsbedarf = [];
 let register = "freigaben";
 let kontext = { kontingente: {}, faelle: {}, zahlungsverlauf: [] };
-let abrechnungen = { abrechnungen: [], gruppenkasse: [], gesperrte_ids: [] };
+let abrechnungen = { abrechnungen: [], gruppenkasse: [], gesperrte_ids: [], auslagen: [] };
 let abrechnungenFehler = "";
 const entwuerfe = new Map();
 
@@ -400,12 +400,24 @@ function abrechnungsKarte(a) {
     <div class="fg-zeile-kopf"><div><b>${sicher(a.titel)}</b><span class="fg-person">${gruppen
       ? `Gruppenzuschlag · Soll-Saison ${saisonLabel(a.soll_jahr)} · Event ${datum(a.event_am)}`
       : "Sammelrechnung · Erstattung an den Obmann"}</span></div><strong>${euro(a.summe_cent)}</strong></div>
-    ${a.positionen?.length ? `<details><summary>${a.positionen.length} Positionen</summary>
-      <ul class="fg-abrechnung-positionen">${a.positionen.map(p => `<li><span>${sicher(p.person)} · ${sicher(bestandsBezeichnung({kategorie:p.artikel}))}</span><b>${euro(p.cent)}</b></li>`).join("")}</ul></details>` : ""}
+    ${a.positionen?.length ? `<details><summary>${a.positionen.length} ${a.positionen.length === 1 ? "Position" : "Positionen"}</summary>
+      <ul class="fg-abrechnung-positionen">${a.positionen.map(p => `<li><span>${sicher(p.person)} · ${sicher(p.artikel_text || bestandsBezeichnung({kategorie:p.artikel}))}
+        ${p.topf ? `<small class="fg-person" style="display:block">${sicher(TOPF[p.topf])}</small>` : ""}</span><b>${euro(p.cent)}</b></li>`).join("")}</ul></details>` : ""}
     <div class="fg-abrechnung-aktionen"><button type="button" class="fg-textknopf" data-beleg="${sicher(a.id)}">Beleg ansehen</button>
       ${a.status === "bezahlt" ? `<span>Bezahlt · ${datum(a.bezahlt_am)} · ${sicher(a.von)}</span>`
         : `<button type="button" class="fg-ja" data-abrechnung="${sicher(a.id)}">${a.status === "geprueft" ? "Zahlung bestätigen" : "Beleg prüfen"}</button>`}
     </div></article>`;
+}
+
+function vorgemerkteAuslagen() {
+  if (!abrechnungen.auslagen.length) return "";
+  return `<section class="fg-abschnitt"><h3>Auslagen · werden gesammelt</h3>
+    <div class="fg-liste">${abrechnungen.auslagen.map(a => `<article class="fg-zeile"><div class="fg-zeile-kopf">
+      <div><b>${sicher(a.artikel)}</b><span class="fg-person">${sicher(a.person)} · ${sicher(TOPF[a.topf])}</span></div>
+      <strong>${euro(a.cent)}</strong></div>
+      <p class="fg-hinweis">Bereits genehmigt · noch nicht zur Erstattung eingereicht</p>
+      ${a.hinweis ? `<p class="fg-hinweis">${sicher(a.hinweis)}</p>` : ""}
+    </article>`).join("")}</div></section>`;
 }
 
 function gruppenkasse() {
@@ -484,6 +496,7 @@ function zeichne() {
       ${zahlungenFehler ? `<p class="fg-warnung">${sicher(zahlungenFehler)} <button type="button" data-zahlungen-neuladen>Erneut laden</button></p>` : ""}
       ${abrechnungenFehler ? `<p class="fg-warnung" role="alert">${sicher(abrechnungenFehler)}</p>` : ""}
       ${rechnungenOffen.length || zahlungen.length ? `<div class="fg-liste">${rechnungenOffen.map(abrechnungsKarte).join("")}${zahlungsGruppen(zahlungen)}</div>` : '<p class="fg-leer">Keine offenen Zahlungsaufträge.</p>'}
+      ${vorgemerkteAuslagen()}
     </section>
     ${dauer ? `<section id="fg-register-bestand" data-fg-panel="bestand" class="fg-abschnitt fg-bestand">
       <h2>Ausrüstung der Schiedsrichter</h2><div id="fgBestand"></div></section>` : ""}
@@ -669,7 +682,7 @@ async function laden() {
     finanzen = summen.status === "fulfilled" ? summen.value : null;
     vereinsbedarf = bedarf.status === "fulfilled" && Array.isArray(bedarf.value) ? bedarf.value : [];
     kontext = arbeitskontext.status === "fulfilled" && arbeitskontext.value ? arbeitskontext.value : {kontingente: {}, faelle: {}, zahlungsverlauf: []};
-    abrechnungen = { abrechnungen: [], gruppenkasse: [], gesperrte_ids: [], ...(abrechnungsdaten.value || {}) };
+    abrechnungen = { abrechnungen: [], gruppenkasse: [], gesperrte_ids: [], auslagen: [], ...(abrechnungsdaten.value || {}) };
     abrechnungenFehler = abrechnungsdaten.status === "rejected" && abrechnungsdaten.reason?.code !== "PGRST202"
       ? "Abrechnungen konnten nicht geladen werden. Einzelzahlungen bleiben bis zum Neuladen ausgeblendet." : "";
     if ([summen, bedarf].some(z => z.status === "rejected" && z.reason?.code !== "PGRST202")) {
