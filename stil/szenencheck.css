@@ -37,6 +37,8 @@
 .sc-status{color:#34584d;min-height:1.5em}
 .sc-fehler{color:#a62632}
 .sc-fuss{padding:1.5rem 0;font-size:.85rem}
+/* Fußlinks mit 44 px Tippfläche wie auf den übrigen Seiten (17.12.2026). */
+.sc-fuss a{display:inline-flex;align-items:center;min-height:44px}
 .sc-archiv{margin-top:1rem;border-top:1px solid #ceddd6;padding-top:.8rem}
 .sc-archiv div{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.35rem}
 .sc-archiv select{font:inherit;max-width:100%;padding:.5rem;border:1px solid var(--marke-hell);border-radius:.5rem}

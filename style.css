@@ -57,7 +57,10 @@
   /* Gestaltungsraster wie in stil/basis.css (17.12.2026). quiz.html lädt
      basis.css nicht; damit Quiz und Vereinsseiten dieselben Werte nutzen,
      stehen die Tokens hier ein zweites Mal. Bei Änderungen beide Stellen
-     anpassen (tests/gestaltung-drift.test.js prüft den Gleichlauf). */
+     anpassen (tests/gestaltung-drift.test.js prüft den Gleichlauf).
+     Farbwerte stehen bewusst direkt da und nicht als var(--blue) usw.:
+     stil/video-player.css setzt --blue: var(--blau), das gäbe einen Kreis
+     und machte den Fokusrahmen im Quiz ungültig (17.12.2026). */
   --abstand-1: 4px;  --abstand-2: 8px;  --abstand-3: 12px; --abstand-4: 16px;
   --abstand-5: 20px; --abstand-6: 24px; --abstand-8: 32px; --abstand-10: 40px;
   --abstand-12: 48px; --abstand-16: 64px;
@@ -73,10 +76,10 @@
   --linie: var(--border);
   --text-leise: var(--muted);
   --text-auf-dunkel: #cbd5e1;
-  --blau: var(--blue);
-  --blau-hell: var(--blue-light);
-  --blau-dunkel: var(--blue-dark);
-  --red-hell: var(--red-light);
+  --blau: #2563eb;
+  --blau-hell: #dbeafe;
+  --blau-dunkel: #1d4ed8;
+  --red-hell: #fee2e2;
   --karte-gelb-hell: #fef9c3;
 }
 

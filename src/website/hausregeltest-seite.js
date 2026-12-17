@@ -6,6 +6,9 @@ const root=document.getElementById('hausregeltestBereich');
 const anmeldung=globalThis.SchiriAnmeldung?.erstelleAnmeldung(DATENBANK);
 const loginDialog=globalThis.SchiriLoginDialog?.erstelleLoginDialog({anmeldung,maskierung:globalThis.SchiriQuizMaskedInputs});
 const api=erstelleHrtZugriff(DATENBANK);
+// Technische Fehler (Netz weg, unerwartete Antwort) nicht roh zeigen:
+// Meldungen der Datenbank sind deutsch und bleiben, alles andere wird ein Satz.
+const verstaendlich=e=>(e instanceof TypeError||e instanceof SyntaxError||!e?.message)?'Der Hausregeltest konnte gerade nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.':e.message;
 const sicher=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function datum(x,exklusiv=false){
  const d=new Date(x),opt={timeZone:'Europe/Berlin'};
@@ -95,7 +98,7 @@ async function laden(){
  if(!ich)return;
  try{
   const d=await api.laden(ich);if(n!==generation)return;
-  if(!d){root.innerHTML='<h1>Hausregeltest</h1><p>Dein Verein hat hier noch keinen Hausregeltest bereitgestellt.</p><a href="modus.html">Zur Quizübersicht</a>';return;}
+  if(!d||!Array.isArray(d.test?.fragen)){root.innerHTML='<h1>Hausregeltest</h1><p>Dein Verein hat hier noch keinen Hausregeltest bereitgestellt.</p><a href="modus.html">Zur Quizübersicht</a>';return;}
   stand=d;kopf={...d.kopf};antworten=d.test.fragen.map((_,i)=>d.antworten[i]||'');frage=Math.min(frage,antworten.length-1);zeichne();
   const person={...ich};
   speicher=erstelleHrtSpeicher({senden:async x=>{
@@ -109,7 +112,7 @@ async function laden(){
     root.querySelector('[data-retry]').hidden=true;if(!bestaetigungLaeuft||x.p_bestaetigen){bestaetigungLaeuft=false;root.querySelectorAll('textarea,[data-final]').forEach(e=>e.disabled=!editierbar());}downloadStand();
     if(x.p_bestaetigen&&stand.bestaetigt)root.querySelector('#hrt-export-titel').focus();},
    fehler:e=>{if(n!==generation)return;speicherGestoppt=true;meldung(`${e.message} Deine Eingabe bleibt in diesem Fenster erhalten. Nicht ungesichert schließen.`,true);root.querySelector('[data-retry]').hidden=false;bestaetigungLaeuft=false;root.querySelectorAll('textarea,[data-final]').forEach(e=>e.disabled=!editierbar());}});
- }catch(e){if(n===generation){root.innerHTML='<h1>Hausregeltest</h1><p data-status role="status"></p><button type="button" class="knopf" data-reload>Erneut laden</button>';meldung(e.message,true);}}
+ }catch(e){if(n===generation){root.innerHTML='<h1>Hausregeltest</h1><p data-status role="status"></p><button type="button" class="knopf" data-reload>Erneut laden</button>';meldung(verstaendlich(e),true);}}
 }
 root.addEventListener('input',e=>{
  if(e.target.matches('[data-export-name]')){exportName=e.target.value;downloadStand();return;}

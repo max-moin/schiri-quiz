@@ -18,7 +18,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 
 const OBERGRENZE = {
-  hexFarben: 643,
+  hexFarben: 647,
   grossbuchstabenLabels: 6,
   eckenradien: 34,
 };
@@ -108,4 +108,27 @@ test("das Quiz-Bündel style.css führt dieselben Rasterwerte wie stil/basis.css
   const quiz = lese("style.css");
   assert.ok(Object.keys(basis).length >= 20, "Rasterwerte in basis.css nicht gefunden");
   assert.deepEqual(quiz, basis);
+});
+
+test("keine Farbvariable verweist im Kreis auf sich selbst", () => {
+  // 17.12.2026: style.css setzte --blau: var(--blue), video-player.css
+  // --blue: var(--blau). Der Kreis machte den Fokusrahmen im Quiz ungültig,
+  // ohne dass irgendwo ein Fehler erschien.
+  const dateien = ["style.css", ...readdirSync(new URL("../stil/", import.meta.url))
+    .filter((d) => d.endsWith(".css") && !d.startsWith("._")).map((d) => "stil/" + d)];
+  const verweise = new Map();
+  for (const datei of dateien) {
+    const text = readFileSync(new URL("../" + datei, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const block of text.matchAll(/:root\s*\{([^}]*)\}/g)) {
+      for (const [, name, wert] of block[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)) {
+        const ziele = [...wert.matchAll(/var\(\s*(--[a-z0-9-]+)/g)].map((t) => t[1]);
+        verweise.set(name, [...(verweise.get(name) || []), ...ziele]);
+      }
+    }
+  }
+  const pruefe = (name, weg) => {
+    if (weg.includes(name)) assert.fail("Kreis: " + [...weg, name].join(" → "));
+    for (const ziel of verweise.get(name) || []) pruefe(ziel, [...weg, name]);
+  };
+  for (const name of verweise.keys()) pruefe(name, []);
 });
