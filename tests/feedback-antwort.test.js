@@ -78,7 +78,9 @@ test("Meine Anliegen zeigt Datum und 'Neue Antwort' als Wort und quittiert danac
   const zeichnen = seite.indexOf("zeichneVorgaenge();", seite.indexOf("async function ladeVorgaenge"));
   const quittung = seite.indexOf('"meine_antworten_gelesen"');
   assert.ok(zeichnen > 0 && quittung > zeichnen, "erst anzeigen, dann als gelesen markieren");
-  assert.match(css, /\.meine-neue-antwort \{/);
+  // Seit 17.12.2026 einheitliche Marke aus stil/einheit.css.
+  assert.match(seite, /b-marke b-marke-neu/);
+  assert.match(readFileSync(new URL("../stil/einheit.css", import.meta.url), "utf8"), /\.b-marke-neu \{/);
 });
 
 test("der blaue Kontopunkt beruecksichtigt ungelesene Antworten", () => {

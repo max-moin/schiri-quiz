@@ -67,7 +67,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-weight: 650;
+  font-weight: var(--gewicht-stark);
   color: var(--text);
   text-decoration: underline;
   text-underline-offset: .18em;
@@ -166,7 +166,7 @@
   gap: 8px;
   font-family: var(--font-titel);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
 }
 
 /* Feste Kachel, damit die Zeichnung beim Umbruch langer Titel ("Thema fuer
@@ -201,7 +201,7 @@
 
 .melden-art-frage {
   font-size: .9rem;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   color: var(--marke-hell);
 }
 
@@ -243,7 +243,7 @@
   display: block;
   margin-bottom: 6px;
   font-size: .85rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
 }
 
 .melden-feld input[type="text"],
@@ -317,7 +317,7 @@
 /* Warnen, nicht sperren: die Zahl wird rot, das Feld bleibt offen. */
 .melden-zaehler.zu-lang {
   color: var(--red);
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
 }
 
 /* ---------- Anonyme Abgabe ---------- */
@@ -335,39 +335,11 @@
 
 /* ---------- Absenden und Rueckmeldung ---------- */
 
-.melden-senden,
-.melden-anmelden {
-  min-height: 44px;
-  border: 1px solid var(--marke);
-  border-radius: 999px;
-  background: var(--marke);
-  color: #fff;
-  padding: 10px 20px;
-  font-family: inherit;
-  font-size: .88rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.melden-senden:hover,
-.melden-anmelden:hover {
-  background: var(--marke-dunkel);
-}
-
-.melden-senden:disabled {
-  opacity: .55;
-  cursor: not-allowed;
-}
-
-.melden-senden:focus-visible,
-.melden-anmelden:focus-visible {
-  outline: 3px solid var(--karte-gelb);
-  outline-offset: 2px;
-}
+/* Knöpfe kommen seit 17.12.2026 aus stil/einheit.css (b-knopf). */
 
 .melden-rueckmeldung {
   margin: 0 0 14px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-steuer);
   padding: 10px 12px;
   background: var(--marke-lighter);
   font-size: .85rem;
@@ -376,8 +348,8 @@
 
 .melden-rueckmeldung.melden-fehler {
   background: var(--red-hell);
-  color: var(--red);
-  font-weight: 600;
+  color: var(--text);
+  font-weight: var(--gewicht-stark);
 }
 
 .melden-dank {

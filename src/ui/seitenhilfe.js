@@ -161,7 +161,7 @@ export function montiereSeitenhilfe({ anmeldung = globalThis.SchiriSeitenAnmeldu
     const ziel = document.querySelector('#einstellungen-inhalt');
     if (!ziel || !konto) { liste?.remove(); liste = null; return; }
     if (!liste) {
-      liste = el('details'); liste.className = 'einrichtung'; liste.dataset.einrichtung = ''; liste.open = true; ziel.append(liste);
+      liste = el('details'); liste.className = 'einrichtung b-karte b-aufklapper'; liste.dataset.einrichtung = ''; liste.open = true; ziel.append(liste);
     }
     const offen = liste.open; liste.replaceChildren(); liste.open = offen;
     const fertig = EINRICHTUNG.filter(s => stand[s.id] === 'angesehen').length;
@@ -172,12 +172,12 @@ export function montiereSeitenhilfe({ anmeldung = globalThis.SchiriSeitenAnmeldu
     zaehler.setAttribute('aria-label', `${fertig} von ${EINRICHTUNG.length} angesehen${ausgelassen ? `, ${ausgelassen} ausgelassen` : ''}`);
     kopf.append(zaehler); liste.append(kopf);
     const offenZahl = EINRICHTUNG.length - fertig - ausgelassen;
-    const info = el('p', offenZahl ? `${offenZahl} offen · in deinem Tempo.` : 'Alles durchgesehen.'); info.className = 'seitenhilfe-hinweis'; liste.append(info);
+    const info = el('p', offenZahl ? `${offenZahl} von ${EINRICHTUNG.length} Schritten offen` : 'Alles durchgesehen'); info.className = 'seitenhilfe-hinweis'; liste.append(info);
     const fortschritt = el('progress'); fortschritt.max = EINRICHTUNG.length; fortschritt.value = fertig + ausgelassen;
     fortschritt.setAttribute('aria-label','Einrichtung: erledigt oder ausgelassen'); liste.append(fortschritt);
     const ul = el('ul'); ul.className = 'einrichtung-liste';
-    const erledigt = el('details'); erledigt.className = 'einrichtung-archiv';
-    erledigt.append(el('summary',`Abgeschlossen oder ausgelassen · ${fertig + ausgelassen}`));
+    const erledigt = el('details'); erledigt.className = 'einrichtung-archiv b-aufklapper';
+    erledigt.append(el('summary',`Erledigt oder ausgelassen (${fertig + ausgelassen})`));
     const archiv = el('ul'); archiv.className = 'einrichtung-liste'; erledigt.append(archiv);
     const icons = {tour:'compass',daten:'user',bestand:'shirt',quiz:'check',termine:'calendar',push:'bell'};
     const pfade = {compass:'<circle cx="12" cy="12" r="9"/><path d="m16 8-3 5-5 3 3-5z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/>',shirt:'<path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4a4 4 0 0 1-8 0Z"/>',check:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="m8 12 3 3 5-6"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18"/>',bell:'<path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zm5 4h4"/>'};
@@ -191,22 +191,22 @@ export function montiereSeitenhilfe({ anmeldung = globalThis.SchiriSeitenAnmeldu
       if (status) inhalt.append(el('small',status==='angesehen'?'✓ Erledigt':'– Ausgelassen'));
       li.append(inhalt);
       const aktionen = el('div'); aktionen.className = 'einrichtung-aktionen';
-      if (!status && s.tour) aktionen.append(button('Tour starten', null, () => starten('einstieg')));
-      else if (!status) { const a = el('a', 'Öffnen'); a.href = s.href; aktionen.append(a); }
-      for (const [wert, wort] of status ? [[status,'Wieder öffnen']] : [['angesehen', '✓ Erledigt'], ['ausgelassen', 'Auslassen']]) {
+      if (!status && s.tour) { const t = button('Tour starten', null, () => starten('einstieg')); t.className = 'b-knopf-neben'; aktionen.append(t); }
+      else if (!status) { const a = el('a', 'Öffnen'); a.href = s.href; a.className = 'b-knopf-neben'; aktionen.append(a); }
+      for (const [wert, wort] of status ? [[status,'Wieder öffnen']] : [['angesehen', 'Erledigt'], ['ausgelassen', 'Auslassen']]) {
         const b = button(wort, `${s.titel}: ${wort}`, () => {
           if (stand[s.id] === wert) delete stand[s.id]; else stand[s.id] = wert;
           const gespeichert = speichereFortschritt(local, konto, stand);
           zeichneListe(); notiz.textContent = gespeichert ? 'Einrichtungsstand gespeichert.' : 'Nur für diese Seite gemerkt; der Browser erlaubt keinen dauerhaften Speicher.';
           liste.querySelector('.einrichtung-liste button, .einrichtung-liste a, summary')?.focus({preventScroll:true});
-        }); b.dataset.schritt = s.id; b.dataset.zustand = wert;
+        }); b.className = 'b-knopf-leise'; b.dataset.schritt = s.id; b.dataset.zustand = wert;
         b.setAttribute('aria-pressed', String(status === wert)); aktionen.append(b);
       }
       li.append(aktionen); (status ? archiv : ul).append(li);
     }
     liste.append(ul);
     if (fertig + ausgelassen) liste.append(erledigt);
-    liste.append(notiz,el('p','Freiwillig · nur in diesem Browser gespeichert.'));
+    liste.append(notiz,el('p','Freiwillig. Der Stand wird nur in diesem Browser gespeichert.'));
   }
   anmeldung?.abonniere?.(p => {
     const neueId = p?.id || null;

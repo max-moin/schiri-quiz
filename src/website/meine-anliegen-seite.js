@@ -96,6 +96,10 @@ function statusVon(wert) {
   return STATUS[wert] || [text(wert) || "Eingegangen", "offen"];
 }
 
+// Statusfarbe der einheitlichen Marke (stil/einheit.css). Das Wort trägt
+// die Bedeutung, die Farbe unterstützt nur.
+const MARKE = { rueckfrage: "b-marke-offen", angenommen: "b-marke-gut", erledigt: "b-marke-gut", abgelehnt: "b-marke-fehler" };
+
 function detailZeile(titel, wert) {
   if (!text(wert)) return null;
   const p = document.createElement("p");
@@ -189,14 +193,14 @@ function standSchritt(status, wartetext) {
 // und fuer Screenreader eindeutig.
 function neuMarke(wort) {
   const marke = document.createElement("span");
-  marke.className = "meine-neue-antwort";
+  marke.className = "b-marke b-marke-neu";
   marke.textContent = wort;
   return marke;
 }
 
 function vorgangElement(vorgang) {
   const details = document.createElement("details");
-  details.className = "meine-vorgang";
+  details.className = "b-karte b-aufklapper meine-vorgang";
   details.dataset.art = vorgang.art;
   if (vorgang.id) details.id = vorgang.id;
   // Eine neue Antwort soll man nicht erst suchen muessen.
@@ -217,14 +221,15 @@ function vorgangElement(vorgang) {
   meta.className = "meine-vorgang-meta";
   const status = statusVon(vorgang.status);
   const statusBadge = document.createElement("span");
-  statusBadge.className = "meine-status " + status[1];
+  statusBadge.className = ("b-marke " + (MARKE[status[1]] || "")).trim();
   statusBadge.textContent = status[0];
   const zeit = document.createElement("span");
   zeit.className = "meine-vorgang-datum";
   zeit.textContent = datum(vorgang.zeit);
   if (vorgang.neu) meta.appendChild(neuMarke("Neue Antwort"));
   meta.append(statusBadge, zeit);
-  summary.append(titel, meta);
+  titel.append(meta);
+  summary.append(titel);
 
   const inhalt = document.createElement("div");
   inhalt.className = "meine-vorgang-inhalt";
@@ -232,14 +237,14 @@ function vorgangElement(vorgang) {
   if (vorgang.bearbeiten) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "meine-bearbeiten";
+    button.className = "b-knopf-neben";
     button.textContent = "Eigenen Hinweis bearbeiten";
     button.addEventListener("click", () => vorgang.bearbeiten(inhalt));
     inhalt.appendChild(button);
   }
   if (vorgang.link) {
     const a = document.createElement("a");
-    a.className = "meine-textlink";
+    a.className = "b-knopf-neben";
     a.href = vorgang.link;
     a.textContent = vorgang.linkText || "Öffnen";
     inhalt.appendChild(a);
@@ -256,6 +261,7 @@ function zeichneFilter() {
     if (wert !== "alle" && anzahl === 0) continue;
     const button = document.createElement("button");
     button.type = "button";
+    button.className = "b-knopf-leise";
     button.dataset.filter = wert;
     button.setAttribute("aria-pressed", String(wert === aktiverFilter));
     button.textContent = `${label} (${anzahl})`;
@@ -275,7 +281,7 @@ function zeichneVorgaenge() {
   liste.replaceChildren();
   if (!sichtbar.length) {
     const leer = document.createElement("p");
-    leer.className = "meine-leer";
+    leer.className = "b-leer";
     leer.textContent = vorgaenge.length ? "In diesem Bereich gibt es noch nichts." : "Du hast noch keine persönlichen Vorgänge.";
     liste.appendChild(leer);
     return;
@@ -408,7 +414,7 @@ function ausQuizFeedback(zeilen) {
 function oeffneFeedbackBearbeitung(inhalt, meldung, eintrag) {
   if (inhalt.querySelector(".meine-bearbeitungsformular")) return;
   const formular = document.createElement("form");
-  formular.className = "meine-bearbeitungsformular";
+  formular.className = "meine-bearbeitungsformular b-feld";
   const label = document.createElement("label");
   label.textContent = "Dein korrigierter Hinweis";
   const feld = document.createElement("textarea");
@@ -417,14 +423,14 @@ function oeffneFeedbackBearbeitung(inhalt, meldung, eintrag) {
   feld.value = text(eintrag.text);
   label.appendChild(feld);
   const aktionen = document.createElement("div");
-  aktionen.className = "meine-formular-aktionen";
+  aktionen.className = "b-knopfreihe";
   const speichern = document.createElement("button");
   speichern.type = "submit";
-  speichern.className = "meine-hauptknopf";
+  speichern.className = "b-knopf";
   speichern.textContent = "Änderung speichern";
   const abbrechen = document.createElement("button");
   abbrechen.type = "button";
-  abbrechen.className = "meine-bearbeiten";
+  abbrechen.className = "b-knopf-leise";
   abbrechen.textContent = "Abbrechen";
   abbrechen.addEventListener("click", () => formular.remove());
   const hinweis = document.createElement("p");
@@ -542,7 +548,7 @@ async function ladeVorgaenge(person) {
 
   if (aufrufe.some((ergebnis) => ergebnis.status === "rejected")) {
     const hinweis = document.createElement("p");
-    hinweis.className = "meine-anonym-hinweis meine-fehler";
+    hinweis.className = "b-fehler";
     hinweis.textContent = "Ein Teil deiner Vorgänge konnte gerade nicht geladen werden. Versuch es später noch einmal.";
     $("meine-vorgangsliste").appendChild(hinweis);
   }

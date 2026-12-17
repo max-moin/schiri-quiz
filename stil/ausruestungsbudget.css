@@ -1,11 +1,6 @@
 /* Budgetkarte im persönlichen Ausrüstungsbereich. */
-.bestand-budget {
-  margin: 10px 0 14px;
-  padding: clamp(14px, 3vw, 20px);
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-}
+/* Rahmen und Fläche kommen seit 17.12.2026 von .b-karte (stil/einheit.css). */
+.bestand-budget { margin: var(--abstand-3) 0 var(--abstand-4); }
 
 .bestand-budget-kopf {
   display: flex;

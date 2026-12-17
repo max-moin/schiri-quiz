@@ -1,72 +1,55 @@
+/* Website auf den Home-Bildschirm (installieren.html).
+   Karten, Knöpfe und Aufklapper kommen seit 17.12.2026 aus
+   stil/einheit.css; hier nur Anordnung und die Schrittliste. */
 .installieren-seite { max-width: 900px; overflow-wrap: anywhere; }
 .installieren-seite :is(.installieren-karte, .installieren-schritte li, .installieren-felder label) { min-width: 0; }
-.installieren-einstieg { max-width: 64ch; color: var(--muted); line-height: 1.6; }
-.installieren-direkt {
-  display: flex; align-items: center; justify-content: space-between; gap: 18px;
-  margin: 24px 0; padding: 18px; border: 1px solid var(--border);
-  border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow);
-}
-/* Die Kachel traegt im HTML "hidden" und wird erst durch
-   beforeinstallprompt eingeblendet. Ohne diese Zeile blieb sie trotzdem
-   sichtbar: die Browserregel fuer [hidden] ist "display: none", und das
-   "display: flex" darueber schlaegt sie. Auf dem iPhone stand damit
-   dauerhaft "Dein Browser kann die Seite direkt installieren" - was dort
-   gerade nicht stimmt, denn Safari kennt beforeinstallprompt nicht. */
-.installieren-direkt[hidden] { display: none; }
-.installieren-direkt img { width: 64px; height: 64px; border-radius: 14px; }
-.installieren-direkt h2 { margin: 0 0 4px; font: 700 1.05rem var(--font-titel); }
-.installieren-direkt p { margin: 0; color: var(--muted); font-size: .86rem; }
-.installieren-knopf {
-  min-height: 44px; padding: 10px 18px; border: 0; border-radius: 999px;
-  background: var(--marke); color: #fff; font: 700 .88rem var(--font-text); cursor: pointer;
-  white-space: nowrap;
-}
-.installieren-raster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
-.installieren-karte { padding: 22px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
-.installieren-karte h2 { margin: 0 0 16px; font: 700 1.15rem var(--font-titel); }
-.installieren-schritte { margin: 0; padding: 0; list-style: none; counter-reset: schritt; display: grid; gap: 14px; }
-.installieren-schritte li { position: relative; min-height: 40px; padding-left: 48px; color: var(--muted); line-height: 1.45; }
-.installieren-schritte li::before {
-  counter-increment: schritt; content: counter(schritt); position: absolute; left: 0; top: 0;
-  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-  background: var(--marke-lighter); color: var(--marke); font-weight: 800;
-}
-.installieren-schritte strong { color: var(--text); }
-.installieren-symbol { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; min-height: 28px; margin: 0 2px; border: 1px solid var(--border); border-radius: 7px; color: var(--marke); font-weight: 800; }
+.installieren-einstieg { max-width: 64ch; margin: 0 0 var(--abstand-6); color: var(--text-leise); line-height: 1.6; }
 
-/* Legacy-Symbole bleiben skalierbar. Fuer Safari wird inzwischen das
-   Original-Teilen-Symbol von Apple neben dem Wort "Teilen" verwendet. */
+/* Direkt installieren. Die Kachel trägt im HTML "hidden" und wird erst
+   durch beforeinstallprompt eingeblendet; ohne die [hidden]-Zeile schlug
+   "display: flex" die Browserregel, und auf dem iPhone stand dauerhaft ein
+   Angebot, das Safari gar nicht kann. */
+.installieren-direkt { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); margin: 0 0 var(--abstand-4); }
+.installieren-direkt[hidden] { display: none; }
+.installieren-direkt img { width: 56px; height: 56px; border-radius: var(--radius-karte); }
+.installieren-direkt h2 { margin: 0 0 var(--abstand-1); font-family: var(--font-titel); font-size: 1.05rem; font-weight: var(--gewicht-titel); }
+.installieren-direkt p { margin: 0; color: var(--text-leise); font-size: .9rem; }
+
+.installieren-karte h2 { margin: 0 0 var(--abstand-3); font-family: var(--font-titel); font-size: 1.15rem; font-weight: var(--gewicht-titel); }
+.installieren-karte > p { margin: 0 0 var(--abstand-4); line-height: 1.5; }
+.installieren-felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-4); margin-bottom: var(--abstand-6); }
+.installieren-felder label { display: grid; gap: var(--abstand-1); font-weight: var(--gewicht-stark); }
+.installieren-felder select { min-width: 0; min-height: 48px; padding: var(--abstand-2) var(--abstand-3); border: 1px solid var(--text-leise); border-radius: var(--radius-steuer); background: var(--flaeche); color: var(--text); font: inherit; font-size: 1rem; }
+
+/* Schritte mit Nummern */
+.installieren-schritte { margin: 0; padding: 0; list-style: none; counter-reset: schritt; display: grid; gap: var(--abstand-3); }
+.installieren-schritte li { position: relative; min-height: 36px; padding-left: var(--abstand-12); color: var(--text-leise); line-height: 1.5; }
+.installieren-schritte li::before { counter-increment: schritt; content: counter(schritt); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--marke-lighter); color: var(--marke); font-weight: var(--gewicht-titel); }
+.installieren-schritte strong { color: var(--text); }
+.installieren-symbol { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; min-height: 28px; margin: 0 2px; border: 1px solid var(--linie); border-radius: var(--radius-marke); color: var(--text); }
 .installieren-symbol svg { display: block; width: 20px; height: 20px; }
 .installieren-symbol:has(svg) { padding: 3px; }
-.installieren-hinweis { margin-top: 18px; padding: 14px; border-radius: var(--radius-sm); background: var(--marke-lighter); color: var(--muted); font-size: .82rem; line-height: 1.5; }
-.installieren-quellen { margin-top: 28px; color: var(--muted); font-size: .78rem; }
-.installieren-quellen a { color: var(--marke); }
+.installieren-original-icon { width: 25px; height: 30px; object-fit: contain; display: inline-block; vertical-align: middle; margin: 0 var(--abstand-1); background: var(--flaeche); border-radius: var(--radius-marke); }
+.installieren-hinweis { margin-top: var(--abstand-4); padding: var(--abstand-3) var(--abstand-4); border-radius: var(--radius-steuer); background: var(--flaeche-ruhig); color: var(--text-leise); font-size: .9rem; line-height: 1.5; }
+.installieren-quellenlink { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--abstand-3); color: var(--text); font-weight: var(--gewicht-stark); }
+
+/* Weitere Anleitungen */
+.installieren-weitere { margin-top: var(--abstand-4); padding: var(--abstand-2) var(--abstand-4); }
+.installieren-raster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-4); margin: var(--abstand-3) 0 var(--abstand-2); }
+.installieren-raster .installieren-karte { box-shadow: none; }
+
+/* Mitteilungen. Der Abschnitt bleibt versteckt, solange in
+   verein.config.js kein öffentlicher Schlüssel steht. */
+.push-karte[hidden] { display: none; }
+.push-erklaerung { margin: var(--abstand-1) 0 var(--abstand-3); }
+.push-stand { margin: 0 0 var(--abstand-3); font-weight: var(--gewicht-stark); }
+.push-kleingedruckt { margin: 0; color: var(--text-leise); font-size: .9rem; }
+
+.installieren-quellen { margin-top: var(--abstand-6); color: var(--text-leise); font-size: .86rem; }
+.installieren-quellen a { color: var(--text); }
+
 @media (max-width: 700px) {
   .installieren-raster { grid-template-columns: minmax(0, 1fr); }
   .installieren-direkt { align-items: flex-start; flex-wrap: wrap; }
-  .installieren-direkt .installieren-knopf { width: 100%; }
 }
-
-/* Benachrichtigungen (12.09.2026)
-   Der Abschnitt bleibt versteckt, solange in verein.config.js kein
-   oeffentlicher Schluessel steht - das "hidden" im HTML ist die Sperre,
-   das Modul nimmt es erst weg, wenn es wirklich etwas anzubieten hat. */
-.push-karte[hidden] { display: none; }
-.push-erklaerung { margin: 6px 0 12px; }
-.push-stand { margin: 0 0 12px; font-weight: 650; }
-.push-knopf {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 48px; padding: 12px 20px; border: 0; border-radius: 11px;
-  background: var(--marke); color: #fff; font: 650 1rem var(--font-text); cursor: pointer;
-}
-.push-knopf:disabled { opacity: .55; cursor: default; }
-.installieren-auswahl { margin-top:24px; }
-.installieren-felder { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-bottom:24px; }
-.installieren-felder label { display:grid; gap:8px; font-weight:600; }
-.installieren-felder select { min-width:0; min-height:48px; font:inherit; padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--card); color:var(--text); }
-.installieren-weitere { margin-top:20px; }
-.installieren-weitere summary { padding:14px; min-height:44px; cursor:pointer; border:1px solid var(--border); border-radius:12px; }
-@media(max-width:600px) { .installieren-felder { grid-template-columns:1fr; } }
-.push-kleingedruckt { margin: 0; color: var(--muted); font-size: .88rem; }
-.installieren-original-icon{width:25px;height:30px;object-fit:contain;display:inline-block;vertical-align:middle;margin:0 .4rem;background:#fff;border-radius:3px}
-.installieren-quellenlink{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;color:#153f72;font-weight:650}
+@media (max-width: 600px) { .installieren-felder { grid-template-columns: 1fr; } }

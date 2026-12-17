@@ -41,6 +41,31 @@
   --shadow-hover: 0 12px 28px rgba(16, 24, 40, 0.12);
   --font-titel: "Poppins", "Segoe UI", sans-serif;
   --font-text: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Gestaltungsraster wie in stil/basis.css (17.12.2026). quiz.html lädt
+     basis.css nicht; damit Quiz und Vereinsseiten dieselben Werte nutzen,
+     stehen die Tokens hier ein zweites Mal. Bei Änderungen beide Stellen
+     anpassen (tests/gestaltung-drift.test.js prüft den Gleichlauf). */
+  --abstand-1: 4px;  --abstand-2: 8px;  --abstand-3: 12px; --abstand-4: 16px;
+  --abstand-5: 20px; --abstand-6: 24px; --abstand-8: 32px; --abstand-10: 40px;
+  --abstand-12: 48px; --abstand-16: 64px;
+  --radius-marke: 6px; --radius-steuer: 10px; --radius-karte: 14px;
+  --radius-flaeche: 18px; --radius-pille: 999px;
+  --gewicht-text: 400; --gewicht-betont: 500; --gewicht-stark: 600;
+  --gewicht-titel: 700; --gewicht-aufmacher: 800;
+  --bewegung: cubic-bezier(.22, 1, .36, 1);
+  --dauer-kurz: 150ms; --dauer-mittel: 200ms;
+  --card: var(--card-bg);
+  --flaeche: var(--card-bg);
+  --flaeche-ruhig: #f7f8fa;
+  --linie: var(--border);
+  --text-leise: var(--muted);
+  --text-auf-dunkel: #cbd5e1;
+  --blau: var(--blue);
+  --blau-hell: var(--blue-light);
+  --blau-dunkel: var(--blue-dark);
+  --red-hell: var(--red-light);
+  --karte-gelb-hell: #fef9c3;
 }
 
 * { box-sizing: border-box; }
@@ -48,7 +73,7 @@
 body {
   margin: 0;
   font-family: var(--font-text);
-  background: linear-gradient(160deg, var(--bg-start) 0%, var(--bg-end) 55%, #ffffff 100%);
+  background: linear-gradient(160deg, var(--bg-start) 0%, var(--bg-end) 55%, var(--flaeche) 100%);
   background-attachment: fixed;
   color: var(--text);
   min-height: 100vh;
@@ -88,9 +113,9 @@ body {
 
 .kopf h1 {
   font-family: var(--font-titel);
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   font-size: 1.5rem;
-  color: #ffffff;
+  color: var(--flaeche);
   margin: 0 0 2px;
   letter-spacing: -0.01em;
 }
@@ -108,7 +133,7 @@ body {
   padding: 10px 12px 12px;
   background: rgba(255, 255, 255, 0.09);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 14px;
+  border-radius: var(--radius-karte);
   backdrop-filter: blur(4px);
 }
 
@@ -116,7 +141,7 @@ body {
   display: flex;
   justify-content: space-between;
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   color: rgba(255, 255, 255, 0.95);
   margin-bottom: 8px;
   align-items: center;
@@ -125,8 +150,8 @@ body {
 #fortschritt-prozent {
   min-width: 48px;
   padding: 2px 8px;
-  border-radius: 999px;
-  background: #ffffff;
+  border-radius: var(--radius-pille);
+  background: var(--flaeche);
   color: var(--marke-dunkel);
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -134,7 +159,7 @@ body {
 
 .fortschritt-track {
   height: 11px;
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   background: rgba(255, 255, 255, 0.22);
   border: 1px solid rgba(255, 255, 255, 0.15);
   overflow: hidden;
@@ -146,7 +171,7 @@ body {
 .fortschritt-fill {
   height: 100%;
   width: 0%;
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   background: linear-gradient(90deg, var(--karte-gelb) 0%, var(--karte-orange) 100%);
   box-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
   transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
@@ -215,7 +240,7 @@ body {
 
 label {
   display: block;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   margin-bottom: 8px;
   font-size: 0.92rem;
 }
@@ -228,7 +253,7 @@ select, input[type="password"], input[type="text"], input[type="email"], textare
   border: 1.5px solid var(--border);
   width: 100%;
   margin-bottom: 14px;
-  background: #fafafa;
+  background: var(--flaeche-ruhig);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
@@ -241,7 +266,7 @@ select:focus, input:focus {
   outline: none;
   border-color: var(--marke);
   box-shadow: 0 0 0 3px rgba(31,41,55,0.12);
-  background: #ffffff;
+  background: var(--flaeche);
 }
 
 button {
@@ -251,7 +276,7 @@ button {
   border-radius: var(--radius-sm);
   border: none;
   cursor: pointer;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
 }
 
 #start-button {
@@ -303,11 +328,11 @@ button {
 
 .login-merken span { display: grid; gap: 2px; line-height: 1.35; }
 .login-merken strong { font-size: .9rem; }
-.login-merken small { color: var(--muted); font-size: .78rem; font-weight: 400; }
+.login-merken small { color: var(--muted); font-size: .78rem; font-weight: var(--gewicht-text); }
 
 .fehler {
   color: var(--red);
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   background: var(--red-light);
   border-radius: var(--radius-sm);
   padding: 12px 14px;
@@ -348,7 +373,7 @@ button {
   gap: 8px;
   background: var(--card-bg);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   padding: 6px 14px 6px 10px;
   font-size: 0.85rem;
   color: var(--text);
@@ -373,11 +398,11 @@ button {
   gap: 6px;
   background: var(--card-bg);
   border: 1.5px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   padding: 8px 16px;
   font-family: inherit;
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   color: var(--text);
   cursor: pointer;
   box-shadow: var(--shadow);
@@ -402,7 +427,7 @@ button {
   margin: 0 0 16px;
   padding: 14px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-karte);
   background: var(--card-bg);
 }
 .anfrage-sammelkorb h4 {
@@ -412,7 +437,7 @@ button {
   margin: 0 0 8px;
   font-size: .96rem;
 }
-.anfrage-sammelkorb h4 span { color: var(--muted); font-weight: 500; }
+.anfrage-sammelkorb h4 span { color: var(--muted); font-weight: var(--gewicht-betont); }
 .anfrage-sammelkorb ul { list-style: none; padding: 0; margin: 0; }
 .anfrage-sammelkorb li {
   display: flex;
@@ -443,7 +468,7 @@ button {
   margin-bottom: 8px;
   color: var(--blue);
   font-size: .85rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
 }
 .anfrage-beschaffung-option {
   display: flex;
@@ -454,7 +479,7 @@ button {
   margin: 0 0 8px;
   padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-steuer);
   color: var(--text);
   cursor: pointer;
 }
@@ -470,7 +495,7 @@ button {
   accent-color: var(--blue);
 }
 .anfrage-beschaffung-option span { display: grid; gap: 2px; }
-.anfrage-beschaffung-option small { color: var(--muted); font-weight: 400; line-height: 1.4; }
+.anfrage-beschaffung-option small { color: var(--muted); font-weight: var(--gewicht-text); line-height: 1.4; }
 .anfrage-beschaffung > p { margin: 2px 2px 0; color: var(--muted); font-size: .78rem; }
 
 #anfrage-absenden-button {
@@ -503,15 +528,15 @@ button {
 }
 
 .anfrage-zeile-titel {
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   font-size: 0.92rem;
 }
 
 .anfrage-status-badge {
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -569,9 +594,9 @@ button {
    einen Blick klar ist, um welche Art Eintrag es sich handelt. */
 .anfrage-typ-badge {
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   color: var(--muted);
-  text-transform: uppercase;
+  ;
   letter-spacing: 0.02em;
 }
 
@@ -586,10 +611,10 @@ button {
   background: var(--amber-light);
   color: #92400e;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   padding: 7px 13px;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   cursor: pointer;
 }
 
@@ -600,7 +625,7 @@ button {
   margin-top: 8px;
   font-size: 0.78rem;
   color: var(--green-dark);
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
 }
 
 /* ---------- Fragen-Liste ---------- */
@@ -666,9 +691,9 @@ button {
   align-items: center;
   gap: 5px;
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   background: var(--marke-lighter);
   color: var(--marke-hell);
   border: 1px solid var(--border);
@@ -700,7 +725,7 @@ button {
    (07.08.2026, Max' Wunsch "jede Frage bekommt so eine eigene Rangnummer"). */
 .badge.frage-nummer {
   background: var(--text);
-  color: #fff;
+  color: var(--flaeche);
   letter-spacing: 0.03em;
 }
 
@@ -709,7 +734,7 @@ button {
    fast gleichwertig ineinander. */
 .frage-text {
   font-family: var(--font-titel);
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   line-height: 1.5;
   font-size: 1.02rem;
   letter-spacing: -0.01em;
@@ -750,7 +775,7 @@ button {
 
 .vorlesen-button:hover {
   background: var(--marke);
-  color: #fff;
+  color: var(--flaeche);
   transform: scale(1.08);
 }
 
@@ -761,7 +786,7 @@ button {
 /* Aktiver Zustand während die Frage vorgelesen wird - Klick stoppt sie. */
 .vorlesen-button.spricht {
   background: var(--marke);
-  color: #fff;
+  color: var(--flaeche);
 }
 
 /* ---------- Freitext-Fragen mit KI-Auswertung (10.07.2026) ---------- */
@@ -781,7 +806,7 @@ button {
   width: 100%;
   resize: vertical;
   min-height: 70px;
-  background: #fafafa;
+  background: var(--flaeche-ruhig);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
@@ -789,7 +814,7 @@ button {
   outline: none;
   border-color: var(--marke);
   box-shadow: 0 0 0 3px rgba(31,41,55,0.12);
-  background: #ffffff;
+  background: var(--flaeche);
 }
 
 .freitext-eingabe:disabled {
@@ -837,17 +862,17 @@ button {
 }
 
 .freitext-ergebnis-kopf {
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   margin: 0 0 4px;
 }
 
 .freitext-ergebnis-muster {
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   margin: 0 0 4px;
 }
 
 .freitext-ergebnis-ki {
-  font-weight: 400;
+  font-weight: var(--gewicht-text);
   font-size: 0.88rem;
   opacity: 0.85;
   margin: 0;
@@ -855,7 +880,7 @@ button {
 
 .freitext-ergebnis-hinweis {
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   margin: 0 0 6px;
 }
 
@@ -915,7 +940,7 @@ button {
 .option.ausgewaehlt {
   border-color: var(--marke);
   background: var(--marke-lighter);
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   box-shadow: inset 0 0 0 1px var(--marke);
 }
 
@@ -928,19 +953,19 @@ button {
 .option.ist-richtig {
   border-color: var(--green);
   background: var(--green-light);
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
 }
 .option.ist-falsch {
   border-color: var(--red);
   background: var(--red-light);
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
 }
 
 /* Zeichen am Zeilenende, damit die Auflösung nicht allein über Farbe
    transportiert wird (Farbfehlsichtigkeit). */
 .option-marke {
   margin-left: auto;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   font-size: 0.95rem;
   flex-shrink: 0;
 }
@@ -984,7 +1009,7 @@ button {
 }
 
 .feedback {
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   margin-top: 12px;
   margin-bottom: 0;
   padding: 10px 12px;
@@ -1011,18 +1036,18 @@ button {
    Das frühere "🔒 Bereits beantwortet"-Etikett entfällt dadurch - der
    Zustand ist jetzt am Aussehen erkennbar und braucht keine Textzeile mehr. */
 .frage-karte.beantwortet {
-  background: #eef0f3;
-  border-color: #cfd4db;
+  background: var(--flaeche-ruhig);
+  border-color: var(--linie);
   box-shadow: none;
 }
 .frage-karte.beantwortet .frage-text {
-  color: #5b6371;
+  color: var(--text-leise);
 }
 .frage-karte.beantwortet .option {
   opacity: 1;
-  color: #5b6371;
-  background: #f7f8fa;
-  border-color: #c8ced7;
+  color: var(--text-leise);
+  background: var(--flaeche-ruhig);
+  border-color: var(--linie);
 }
 .frage-karte.beantwortet .option.ist-richtig,
 .frage-karte.beantwortet .option.ist-falsch {
@@ -1047,14 +1072,14 @@ button {
   align-items: center;
   gap: 5px;
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   color: var(--muted);
   margin-bottom: 10px;
 }
 
 .beantwortet-ergebnis {
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   padding: 10px 12px;
   border-radius: var(--radius-sm);
   margin: 0;
@@ -1082,7 +1107,7 @@ button {
 }
 
 .sammel-absenden-button:hover {
-  background: #1d4ed8;
+  background: var(--blau-dunkel);
 }
 
 .sammel-absenden-button:disabled {
@@ -1110,7 +1135,7 @@ button {
 
 .fertig-text {
   font-family: var(--font-titel);
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   font-size: 1.15rem;
   margin: 4px 0;
 }
@@ -1229,12 +1254,12 @@ button {
   color: white;
   padding: 12px 22px;
   border-radius: var(--radius-sm);
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   font-size: 0.95rem;
 }
 
 .historie-start-button:hover {
-  background: #1d4ed8;
+  background: var(--blau-dunkel);
 }
 
 .historie-kopf {
@@ -1250,11 +1275,11 @@ button {
   gap: 7px;
   background: var(--card-bg);
   border: 1.5px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   padding: 9px 16px 9px 12px;
   font-family: inherit;
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   color: var(--text);
   cursor: pointer;
   box-shadow: var(--shadow);
@@ -1310,10 +1335,10 @@ button {
 
 .historie-scoreboard-label {
   font-family: var(--font-titel);
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   font-size: 0.8rem;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  ;
   color: var(--muted);
 }
 
@@ -1334,7 +1359,7 @@ button {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  background: #0f172a;
+  background: var(--marke-dunkel);
   border-radius: var(--radius-sm);
   padding: 10px 8px 8px;
 }
@@ -1348,10 +1373,10 @@ button {
 .historie-scoreboard-ziffer {
   font-family: "Poppins", "Segoe UI", sans-serif;
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
+  font-weight: var(--gewicht-aufmacher);
   font-size: 2.1rem;
   line-height: 1;
-  color: #f8fafc;
+  color: var(--flaeche-ruhig);
   display: inline-block;
 }
 
@@ -1361,9 +1386,9 @@ button {
 
 .historie-scoreboard-ziffer-label {
   font-size: 0.68rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   letter-spacing: 0.08em;
-  text-transform: uppercase;
+  ;
   color: #94a3b8;
 }
 
@@ -1397,14 +1422,14 @@ button {
   border-radius: var(--radius-sm);
   border: none;
   font-family: inherit;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   font-size: 0.95rem;
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
 }
 
 .historie-weiter-button:hover {
-  background: #1d4ed8;
+  background: var(--blau-dunkel);
   transform: translateY(-1px);
 }
 
@@ -1500,11 +1525,11 @@ button {
   gap: 6px;
   background: none;
   border: 1.5px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   padding: 7px 14px;
   font-family: inherit;
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   color: var(--blue);
   cursor: pointer;
   margin-top: 10px;
@@ -1629,13 +1654,13 @@ button {
 .video-info-button {
   min-height: 40px;
   border: 1.5px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   background: var(--card);
   color: var(--blue);
   padding: 7px 13px;
   font-family: inherit;
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   line-height: 1.2;
   cursor: pointer;
 }
@@ -1671,7 +1696,7 @@ button {
 
 .video-info-panel .video-info-titel {
   margin-top: 12px;
-  font-weight: 750;
+  font-weight: var(--gewicht-titel);
   color: var(--text);
 }
 
@@ -1680,7 +1705,7 @@ button {
 }
 
 .video-info-zeit {
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
 }
 
 .video-info-fallback {
@@ -1698,14 +1723,14 @@ button {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+  background: linear-gradient(160deg, #1e293b 0%, var(--marke-dunkel) 100%);
   border: none;
   border-radius: var(--radius-sm);
   overflow: hidden;
   width: 100%;
   padding: 16px;
   cursor: pointer;
-  color: #fff;
+  color: var(--flaeche);
   font-family: inherit;
 }
 
@@ -1733,7 +1758,7 @@ button {
 
 .video-platzhalter-text {
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   color: rgba(255, 255, 255, 0.85);
 }
 
@@ -1752,12 +1777,12 @@ button {
    Scrollen) statt komplett neuer Farbwelt - bleibt trotzdem eindeutig
    ".video-platzhalter" zugehörig. */
 .video-platzhalter-angesehen {
-  background: linear-gradient(160deg, #1e2f28 0%, #0f1f19 100%);
+  background: linear-gradient(160deg, #1e2f28 0%, var(--marke-dunkel) 100%);
 }
 
 .video-platzhalter-fehler {
   border: 2px solid rgba(248, 113, 113, 0.8);
-  background: linear-gradient(160deg, #3b2024 0%, #211014 100%);
+  background: linear-gradient(160deg, #3b2024 0%, var(--marke-dunkel) 100%);
 }
 
 .video-platzhalter-badge {
@@ -1766,10 +1791,10 @@ button {
   right: 10px;
   background: rgba(34, 197, 94, 0.22);
   border: 1px solid rgba(34, 197, 94, 0.55);
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   padding: 3px 10px;
   font-size: 0.68rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   color: #86efac;
   letter-spacing: 0.02em;
 }
@@ -1790,7 +1815,7 @@ button {
   min-height: 200px;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: #000;
+  background: var(--marke-dunkel);
 }
 
 .video-spieler-halter iframe {
@@ -1813,13 +1838,13 @@ button {
 
 .video-abspiel-button {
   min-height: 42px;
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   border: 1.5px solid var(--border);
   background: var(--card);
   color: var(--text);
   font-family: inherit;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   padding: 8px 14px;
   display: inline-flex;
   align-items: center;
@@ -1856,13 +1881,13 @@ button {
 
 .video-reset-button {
   min-height: 42px;
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   border: 1.5px solid var(--border);
   background: transparent;
   color: var(--blue);
   font-family: inherit;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   padding: 8px 14px;
   cursor: pointer;
   display: inline-flex;
@@ -1955,8 +1980,8 @@ body.verlassen-dialog-offen {
 .verlassen-karte {
   width: min(440px, 100%);
   border-radius: var(--radius-sm);
-  background: linear-gradient(155deg, #17243a 0%, #0f172a 100%);
-  color: #fff;
+  background: linear-gradient(155deg, #17243a 0%, var(--marke-dunkel) 100%);
+  color: var(--flaeche);
   padding: 24px 22px;
   text-align: center;
 }
@@ -1984,11 +2009,11 @@ body.verlassen-dialog-offen {
 
 .verlassen-knopf {
   min-height: 44px;
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   padding: 9px 18px;
   font-family: inherit;
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   line-height: 1.2;
   cursor: pointer;
 }
@@ -1996,13 +2021,13 @@ body.verlassen-dialog-offen {
 .verlassen-bleiben {
   border: 1px solid var(--marke);
   background: var(--marke);
-  color: #fff;
+  color: var(--flaeche);
 }
 
 .verlassen-gehen {
   border: 1px solid rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  color: var(--flaeche);
 }
 
 .verlassen-knopf:focus-visible {
@@ -2049,15 +2074,15 @@ body.verlassen-dialog-offen {
   justify-content: center;
   margin: 0;
   color: rgba(255, 255, 255, 0.86);
-  font-weight: 650;
+  font-weight: var(--gewicht-stark);
 }
 
 .video-dialog-karte {
   aspect-ratio: 16 / 9;
   min-height: 240px;
   border-radius: var(--radius-sm);
-  background: linear-gradient(155deg, #17243a 0%, #0f172a 100%);
-  color: #fff;
+  background: linear-gradient(155deg, #17243a 0%, var(--marke-dunkel) 100%);
+  color: var(--flaeche);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2076,7 +2101,7 @@ body.verlassen-dialog-offen {
   background: rgba(255, 255, 255, 0.12);
   color: #86efac;
   font-size: 1.55rem;
-  font-weight: 800;
+  font-weight: var(--gewicht-aufmacher);
 }
 
 .video-dialog-karte h3,
@@ -2102,11 +2127,11 @@ body.verlassen-dialog-offen {
 .video-dialog-primaer-button,
 .video-dialog-sekundaer-button {
   min-height: 44px;
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   padding: 9px 16px;
   font-family: inherit;
   font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   line-height: 1.2;
   cursor: pointer;
 }
@@ -2114,25 +2139,25 @@ body.verlassen-dialog-offen {
 .video-dialog-primaer-button {
   border: 1px solid var(--marke);
   background: var(--marke);
-  color: #fff;
+  color: var(--flaeche);
 }
 
 .video-dialog-sekundaer-button {
   border: 1px solid rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  color: var(--flaeche);
 }
 
 .video-gross-schliessen-button {
   align-self: flex-end;
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   padding: 7px 14px;
   font-family: inherit;
   font-size: 0.82rem;
-  font-weight: 600;
-  color: #fff;
+  font-weight: var(--gewicht-stark);
+  color: var(--flaeche);
   cursor: pointer;
 }
 
@@ -2155,7 +2180,7 @@ body.verlassen-dialog-offen {
   margin: 0 0 4px;
   font-family: inherit;
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   color: var(--muted);
   text-decoration: underline;
   cursor: pointer;
@@ -2194,20 +2219,20 @@ body.verlassen-dialog-offen {
 
 .gast-modus-hinweis {
   margin: 0 0 16px; padding: 16px 18px; border: 2px solid #b48116;
-  border-radius: 14px; background: #fff7df; color: #543800;
+  border-radius: var(--radius-karte); background: #fff7df; color: #543800;
   line-height: 1.5;
 }
 
 .quiz-gastmodus .kopf { background: linear-gradient(125deg, #166534, #103b24); }
 .quiz-gastmodus .ball { display: none; }
-.quiz-serienzaehler { display: flex; align-items: center; justify-content: center; gap: 6px; width: fit-content; min-height: 44px; margin: 12px auto 0; padding: 6px 13px; border: 1px solid #9b8d75; border-radius: 999px; background: #fff8e8; color: #593c0c; text-decoration: none; font-weight: 750; font-size: .9rem; }
-.quiz-serienzaehler:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+.quiz-serienzaehler { display: flex; align-items: center; justify-content: center; gap: 6px; width: fit-content; min-height: 44px; margin: 12px auto 0; padding: 6px 13px; border: 1px solid var(--marke-hell); border-radius: var(--radius-pille); background: #fff8e8; color: #593c0c; text-decoration: none; font-weight: var(--gewicht-titel); font-size: .9rem; }
+.quiz-serienzaehler:focus-visible { outline: 3px solid var(--blau-dunkel); outline-offset: 3px; }
 .quiz-serienzaehler[hidden] { display: none !important; }
 .gast-modus-hinweis strong { display: block; font-size: 1rem; }
 .gast-modus-hinweis p { margin: 6px 0 0; font-size: .88rem; color: inherit; }
 
 #gast-fortschritt-anzeige {
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   color: var(--green-dark);
 }
 
@@ -2317,7 +2342,7 @@ select:focus-visible,
 [tabindex]:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: var(--radius-marke);
 }
 
 /* Die Antwortmöglichkeiten sind <label>-Elemente - der Fokus liegt technisch
@@ -2416,15 +2441,15 @@ select:focus-visible,
   min-width: 44px;
   min-height: 44px;
   padding: 0 12px 0 8px;
-  font: 650 .88rem/1 var(--font-text, inherit);
+  font: var(--gewicht-stark) .88rem/1 var(--font-text, inherit);
   text-decoration: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
+  border-radius: var(--radius-steuer);
   border: 1px solid rgba(255, 255, 255, .28);
   background: rgba(255, 255, 255, .12);
-  color: #fff;
+  color: var(--flaeche);
   font-size: 1.4rem;
   line-height: 1;
   text-decoration: none;
@@ -2459,10 +2484,10 @@ select:focus-visible,
   align-items: center;
   justify-content: center;
   padding: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-steuer);
   border: 1px solid rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  color: var(--flaeche);
   font-size: 1.15rem;
   line-height: 1;
   cursor: pointer;
@@ -2499,9 +2524,9 @@ select:focus-visible,
   margin: 6px 0 4px;
   padding: 0 8px;
   font-size: 0.7rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  ;
   color: var(--muted);
 }
 
@@ -2521,7 +2546,7 @@ select:focus-visible,
 .menue-eintrag strong {
   display: block;
   font-size: 0.9rem;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
 }
 .menue-eintrag small {
   display: block;
@@ -2573,7 +2598,7 @@ select:focus-visible,
   justify-content: center;
   background: var(--marke);
   border-color: var(--marke);
-  color: #fff;
+  color: var(--flaeche);
   padding: 12px 16px;
   font-size: 0.92rem;
   margin-top: 4px;
@@ -2582,7 +2607,7 @@ select:focus-visible,
 #mitglied-weiter-button:hover {
   background: var(--marke-dunkel);
   border-color: var(--marke-dunkel);
-  color: #fff;
+  color: var(--flaeche);
 }
 
 /* Startgrafik auf der Anmeldekarte (07.08.2026). Ersetzt das kleine
@@ -2619,7 +2644,7 @@ select:focus-visible,
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: var(--radius-steuer);
   background: var(--marke-lighter);
   font-size: 1rem;
 }
@@ -2638,7 +2663,7 @@ select:focus-visible,
    aria-hidden, damit Screenreader nur "Regel …" und nicht "Paragraph Regel …"
    ansagen. */
 .badge-symbol {
-  font-weight: 800;
+  font-weight: var(--gewicht-aufmacher);
   opacity: 0.55;
 }
 
@@ -2691,7 +2716,7 @@ input.maskiert.sichtbar {
   min-height: 46px;
   padding: 10px 18px;
   font-size: 0.9rem;
-  color: #fff;
+  color: var(--flaeche);
   background: rgba(15, 23, 42, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
@@ -2812,7 +2837,7 @@ input.maskiert.sichtbar {
 }
 
 .frage-karte.beantwortet .frage-badges {
-  border-bottom-color: #dcdfe4;
+  border-bottom-color: var(--linie);
 }
 
 /* Die Nummer wird zum wichtigsten Element der Kopfzeile - sie ist der
@@ -2859,7 +2884,7 @@ input.maskiert.sichtbar {
   margin-top: 14px;
   padding: 14px;
   border: 1px solid #fcd34d;
-  border-radius: 12px;
+  border-radius: var(--radius-steuer);
   background: color-mix(in srgb, var(--amber-light) 45%, transparent);
 }
 
@@ -2870,7 +2895,7 @@ input.maskiert.sichtbar {
 
 .freitext-nachfrage {
   margin: 0 0 6px;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   line-height: 1.45;
   color: #92400e;
 }
@@ -2878,7 +2903,7 @@ input.maskiert.sichtbar {
 .freitext-ergaenzung-hinweis {
   margin: 0 0 10px;
   font-size: 0.85rem;
-  color: var(--text-secondary, #6b7280);
+  color: var(--text-secondary, var(--text-leise));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -2893,7 +2918,7 @@ input.maskiert.sichtbar {
 .feedback.teilweise.richtig,
 .beantwortet-ergebnis.teilweise.richtig {
   color: var(--green-dark, #166534);
-  background: var(--green-light, #dcfce7);
+  background: var(--green-light, var(--green-light));
 }
 
 /* ============================================================
@@ -2955,7 +2980,7 @@ input.maskiert.sichtbar {
 .frage-karte.falsch-karte .loesung-aktionen .warum-button,
 .frage-karte.teilweise-karte .loesung-aktionen .warum-button {
   background: var(--blue);
-  color: #fff;
+  color: var(--flaeche);
 }
 
 .loesung-aktionen .warum-button:hover {
@@ -3008,7 +3033,7 @@ input.maskiert.sichtbar {
 .loesung-aktionen .melde-knopf {
   border-color: transparent;
   color: var(--muted);
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
 }
 
 .melde-symbol {
@@ -3038,12 +3063,12 @@ input.maskiert.sichtbar {
 .melde-marke {
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   background: var(--marke-lighter);
   color: var(--muted);
   padding: 5px 11px;
   font-size: 0.74rem;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
 }
 
 /* Die Bestaetigung direkt nach dem Abschicken. Sie steht in derselben
@@ -3055,7 +3080,7 @@ input.maskiert.sichtbar {
   margin: 4px 0 0;
   color: var(--green-dark);
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
 }
 
 .melde-overlay {
@@ -3172,7 +3197,7 @@ body.melde-dialog-offen {
   padding: 0;
   margin-bottom: 8px;
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
 }
 
 .melde-kategorie {
@@ -3199,7 +3224,7 @@ body.melde-dialog-offen {
 
 .melde-kategorie-wort {
   font-size: 0.88rem;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
 }
 
 .melde-kategorie-hinweis {
@@ -3213,7 +3238,7 @@ body.melde-dialog-offen {
   display: block;
   margin-bottom: 6px;
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
 }
 
 .melde-eingabe[hidden] {
@@ -3247,7 +3272,7 @@ body.melde-dialog-offen {
     --melde-rand-unten: 18px;
     width: 100%;
     max-height: calc(100dvh - max(24px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
-    border-radius: 20px;
+    border-radius: var(--radius-flaeche);
     padding: 16px 16px 18px;
   }
 
@@ -3271,7 +3296,7 @@ body.melde-dialog-offen {
 
 .melde-zaehler.zu-lang {
   color: var(--red);
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
 }
 
 .melde-hinweis {
@@ -3322,18 +3347,18 @@ body.melde-dialog-offen {
 .melde-knopf-senden,
 .melde-knopf-abbrechen {
   min-height: 44px;
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   padding: 9px 18px;
   font-family: inherit;
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   cursor: pointer;
 }
 
 .melde-knopf-senden {
   border: 1px solid var(--marke);
   background: var(--marke);
-  color: #fff;
+  color: var(--flaeche);
 }
 
 .melde-knopf-senden:disabled {
@@ -3365,15 +3390,15 @@ body.melde-dialog-offen {
 .wegweiser { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 18px; }
 .wegweiser-zurueck {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
-  padding: 8px 15px 8px 11px; border: 1px solid var(--border); border-radius: 999px;
-  background: var(--card); color: var(--text); font-weight: 650; font-size: .93rem; text-decoration: none;
+  padding: 8px 15px 8px 11px; border: 1px solid var(--border); border-radius: var(--radius-pille);
+  background: var(--card); color: var(--text); font-weight: var(--gewicht-stark); font-size: .93rem; text-decoration: none;
 }
 .wegweiser-pfeil { font-size: 1.25rem; line-height: 1; }
 .wegweiser-pfad { display: none; margin: 0; padding: 0; list-style: none; font-size: .85rem; color: var(--muted); }
 .wegweiser-pfad li { display: inline; }
 .wegweiser-pfad li + li::before { content: "\203A"; margin: 0 7px; color: var(--border); }
 .wegweiser-pfad a { color: var(--muted); }
-.wegweiser-pfad [aria-current="page"] { color: var(--text); font-weight: 650; }
+.wegweiser-pfad [aria-current="page"] { color: var(--text); font-weight: var(--gewicht-stark); }
 @media (min-width: 640px) { .wegweiser-pfad { display: block; } }
 
 /* ============================================================
@@ -3385,7 +3410,7 @@ body.melde-dialog-offen {
 .pflicht-fehler {
   border-color: var(--red) !important;
   box-shadow: 0 0 0 3px rgba(220, 38, 38, .18);
-  border-radius: 12px;
+  border-radius: var(--radius-steuer);
 }
 div.pflicht-fehler:not(.zahl-eingabe-zeile) { outline: 2px solid var(--red); outline-offset: 4px; box-shadow: none; }
 .zahl-eingabe-zeile.pflicht-fehler { box-shadow: none; }
@@ -3397,12 +3422,12 @@ div.pflicht-fehler:not(.zahl-eingabe-zeile) { outline: 2px solid var(--red); out
 .frage-karte .absenden-button.unvollstaendig,
 .frage-karte .absenden-button.unvollstaendig:hover {
   background: #cfd8d3;
-  color: #fff;
+  color: var(--flaeche);
 }
 .entscheidung-form .pflicht-fehler {
   outline: 2px solid var(--red);
   outline-offset: 4px;
-  border-radius: 12px;
+  border-radius: var(--radius-steuer);
   box-shadow: none;
 }
 

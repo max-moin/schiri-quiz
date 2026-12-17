@@ -44,14 +44,14 @@
 .aufmacher h1 {
   font-size: clamp(2.1rem, 5.4vw, 4rem);
   letter-spacing: -.03em;
-  font-weight: 800;
+  font-weight: var(--gewicht-aufmacher);
   line-height: 1.02;
   font-family: var(--font-titel);
-  color: #fff;
+  color: var(--flaeche);
   margin: 0 0 10px;
   max-width: 16ch;
 }
-.aufmacher p { color: #e5e7eb; margin: 0 0 22px; font-size: 1.02rem; max-width: 44ch; line-height: 1.5; }
+.aufmacher p { color: var(--text-auf-dunkel); margin: 0 0 22px; font-size: 1.02rem; max-width: 44ch; line-height: 1.5; }
 .aufmacher-knoepfe { display: flex; gap: 9px; flex-wrap: wrap; }
 
 @media (max-width: 560px) {
@@ -62,19 +62,20 @@
 .wochenquiz-einstieg {
   display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
   padding: clamp(16px, 2vw, 22px); margin-bottom: 36px;
-  border: 2px solid #a9b7cb; border-radius: var(--radius);
-  background: linear-gradient(120deg, #eef3fb, #fff 80%);
+  border: 1px solid var(--blau-hell); border-radius: var(--radius-karte);
+  background: var(--flaeche);
   box-shadow: var(--shadow);
 }
-.wochenquiz-icon { display: grid; place-items: center; width: 58px; height: 58px; flex: none; border-radius: 17px; background: #dbe7fa; color: #233f70; }
+.wochenquiz-icon { display: grid; place-items: center; width: 58px; height: 58px; flex: none; border-radius: var(--radius-karte); background: var(--blau-hell); color: var(--blau-dunkel); }
 .wochenquiz-icon svg { width: 32px; height: 32px; }
 .wochenquiz-text { flex: 1 1 210px; min-width: 0; overflow-wrap: anywhere; }
 .wochenquiz-einstieg h2 { margin: 0; font-family: var(--font-titel); font-size: clamp(1.4rem, 3vw, 1.85rem); line-height: 1.2; }
-.wochenquiz-einstieg .knopf-dunkel { gap: 12px; }
+.wochenquiz-einstieg .knopf-dunkel { gap: 12px; background: var(--blau-dunkel); }
+.wochenquiz-einstieg .knopf-dunkel:hover { background: var(--blau); }
 .aufmacher ~ .abschnitt .abschnitt-kopf h2 { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 620px) {
   .wochenquiz-einstieg { gap: 14px; }
-  .wochenquiz-icon { width: 46px; height: 46px; border-radius: 13px; }
+  .wochenquiz-icon { width: 46px; height: 46px; border-radius: var(--radius-steuer); }
   .wochenquiz-text { flex-basis: calc(100% - 60px); }
   .wochenquiz-einstieg .knopf-dunkel { width: 100%; }
 }
@@ -85,25 +86,25 @@
    eine dunkle Fassung. */
 .knopf-dunkel {
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--marke-dunkel); color: #fff;
-  border: 0; border-radius: 999px;
-  padding: 14px 26px; min-height: 48px;
-  font: inherit; font-weight: 700; font-size: .92rem;
+  background: var(--marke-dunkel); color: var(--flaeche);
+  border: 0; border-radius: var(--radius-steuer);
+  padding: var(--abstand-3) var(--abstand-6); min-height: 48px;
+  font: inherit; font-weight: var(--gewicht-stark); font-size: .95rem;
   text-decoration: none; cursor: pointer;
 }
-.knopf-dunkel:hover { background: #000; }
+.knopf-dunkel:hover { background: var(--marke); }
 
 .knopf-rand {
-  border-radius: 999px;
-  padding: 12px 21px;
-  font: inherit; font-weight: 700; font-size: .87rem;
+  border-radius: var(--radius-steuer);
+  padding: var(--abstand-3) var(--abstand-5);
+  font: inherit; font-weight: var(--gewicht-stark); font-size: .95rem;
   cursor: pointer; text-decoration: none;
   min-height: 44px;
   display: inline-flex; align-items: center; justify-content: center;
 }
-.knopf-haupt { background: #fff; color: var(--marke-dunkel); border: 0; }
-.knopf-haupt:hover { background: #f3f4f6; }
-.knopf-rand { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.55); font-weight: 600; }
+.knopf-haupt { background: var(--flaeche); color: var(--marke-dunkel); border: 0; }
+.knopf-haupt:hover { background: var(--marke-lighter); }
+.knopf-rand { background: transparent; color: var(--flaeche); border: 1.5px solid rgba(255,255,255,.55); }
 .knopf-rand:hover { background: rgba(255,255,255,.13); }
 
 /* ---------- Bildkacheln ---------- */
@@ -124,32 +125,28 @@
   transition: box-shadow .18s, transform .18s, border-color .18s;
   display: flex; flex-direction: column;
 }
-.bildkachel:hover { box-shadow: var(--shadow-hover); transform: translateY(-3px); border-color: #d1d5db; }
+.bildkachel:hover { box-shadow: var(--shadow-hover); transform: translateY(-3px); border-color: var(--marke-hell); }
 /* Festes Seitenverhältnis statt eines 118px-Streifens. Vorher richtete sich
    die Höhe nach dem Bild: ein hochformatiges Foto sprengte die Kachel, ein
    breites wurde zum Balken - genau das "verschoben, passt nicht rein", das
    Max am 21.08.2026 gemeldet hat. Jetzt bekommt jede Kachel dieselbe Fläche,
    und object-fit:cover schneidet mittig zu. */
 .bildkachel .bildflaeche { height: auto; aspect-ratio: 16 / 11; }
-.ki-bildmarke{position:absolute;right:10px;bottom:10px;z-index:2;padding:5px 9px;border-radius:7px;background:#14251ded;color:#fff;font-size:11px;font-weight:650;line-height:1.3;letter-spacing:.025em;pointer-events:none}
+.ki-bildmarke{position:absolute;right:10px;bottom:10px;z-index:2;padding:5px 9px;border-radius:var(--radius-marke);background:rgba(17,24,39,.85);color:var(--flaeche);font-size:11px;font-weight:var(--gewicht-stark);line-height:1.3;letter-spacing:.025em;pointer-events:none}
 .bildkachel-text { padding: 18px 18px 20px; display: grid; grid-template-columns: 38px minmax(0,1fr); gap: 0 10px; align-items: start; }
 .bildkachel-text h3, .bildkachel-text p { grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
 .bildkachel h3 {
   margin: 0 0 6px;
   font-size: 1.12rem;
   font-family: var(--font-titel);
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   letter-spacing: -.01em;
 }
-.bildkachel p { margin: 0; font-size: .87rem; color: var(--muted); line-height: 1.55; }
+.bildkachel p { margin: 0; font-size: .9rem; color: var(--text-leise); line-height: 1.55; }
 
 
-.schnellweg-icon { grid-row: 1 / span 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; }
+.schnellweg-icon { grid-row: 1 / span 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--radius-steuer); color: var(--marke-hell); background: var(--marke-lighter); }
 .schnellweg-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.schnellweg-icon.termine { color: #14532d; background: #dcfce7; }
-.schnellweg-icon.absage { color: #991b1b; background: #fee2e2; }
-.schnellweg-icon.melden { color: #9a3412; background: #ffedd5; }
-.schnellweg-icon.unterlagen { color: #1d4ed8; background: #dbeafe; }
 
 @media (max-width: 620px) {
   .kachelraster { grid-template-columns: 1fr; gap: 10px; }
@@ -168,12 +165,11 @@
     width: 44px;
     height: 44px;
     place-items: center;
-    border-radius: 13px;
+    border-radius: var(--radius-steuer);
     font-size: 1.35rem;
-    font-weight: 800;
   }
   .bildkachel h3 { grid-column: 2; margin: 0 0 2px; font-size: 1rem; }
-  .bildkachel p { grid-column: 2; font-size: .82rem; line-height: 1.4; }
+  .bildkachel p { grid-column: 2; font-size: .88rem; line-height: 1.4; }
 }
 
 /* ---------- Aufmacher der Unterseiten ----------
@@ -207,12 +203,12 @@
   width: 100%;
 }
 .kopfbild-text h1 {
-  font-family: var(--font-titel); color: #fff;
+  font-family: var(--font-titel); color: var(--flaeche);
   font-size: clamp(2rem, 5vw, 3.4rem);
-  font-weight: 800; letter-spacing: -.03em;
+  font-weight: var(--gewicht-aufmacher); letter-spacing: -.03em;
   margin: 0 0 8px; line-height: 1.03;
 }
-.kopfbild-text p { color: #e5e7eb; font-size: 1rem; margin: 0; max-width: 52ch; line-height: 1.5; }
+.kopfbild-text p { color: var(--text-auf-dunkel); font-size: 1rem; margin: 0; max-width: 52ch; line-height: 1.5; }
 @media (max-width: 560px) { .kopfbild { height: clamp(280px, 46vh, 340px); } }
 
 /* ============================================================
@@ -252,7 +248,7 @@
 .wechsel-text h2 {
   font-family: var(--font-titel);
   font-size: clamp(1.7rem, 3.6vw, 2.7rem);
-  font-weight: 800;
+  font-weight: var(--gewicht-aufmacher);
   letter-spacing: -.03em;
   line-height: 1.04;
   margin: 0 0 16px;
@@ -273,16 +269,14 @@
 
 .kicker {
   display: inline-block;
-  font-size: .74rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .14em;
-  color: #14672f;
+  font-size: .95rem;
+  font-weight: var(--gewicht-stark);
+  color: var(--text-leise);
 }
-.band-dunkel .kicker { color: #6ee7a0; }
+.band-dunkel .kicker { color: var(--text-auf-dunkel); }
 .kopfbild-text .kicker,
 .aufmacher-text .kicker {
-  color: #86efac;
+  color: var(--text-auf-dunkel);
   display: block;
   margin-bottom: 12px;
   text-shadow: 0 1px 3px rgba(0,0,0,.6);
@@ -299,21 +293,21 @@
   flex: none;
   width: 4px;
   align-self: stretch;
-  border-radius: 999px;
-  background: var(--border);
+  border-radius: var(--radius-pille);
+  background: var(--linie);
 }
 .lz-marke.hier   { background: var(--green); }
-.lz-marke.extern { background: var(--blau); }
-.lz-marke.land   { background: #7c3aed; }
-.lz-marke.dfb    { background: #b91c1c; }
+.lz-marke.extern { background: var(--marke-hell); }
+.lz-marke.land   { background: var(--karte-gelb); }
+.lz-marke.dfb    { background: var(--red); }
 
 /* ---------- "Für dich" (26.09.2026) ----------
    Dieselben Listenzeilen wie auf den Unterseiten (.liste/.lz), dazu ein
    Farbstreifen je Art - Wortinhalt traegt die Aussage, die Farbe hilft
    nur beim Wiedererkennen. */
 .fuer-dich-punkt { border-left: 4px solid transparent; }
-.fuer-dich-punkt.termin { border-left-color: #f59e0b; }
-.fuer-dich-punkt.abstimmung { border-left-color: #8b5cf6; }
+.fuer-dich-punkt.termin { border-left-color: var(--karte-gelb); }
+.fuer-dich-punkt.abstimmung { border-left-color: var(--marke-hell); }
 .fuer-dich-punkt.antwort { border-left-color: var(--green); }
 .fuer-dich-punkt .lz-rechts { padding-top: 2px; }
 .fuer-dich-leer { margin: 0; padding: 14px 16px; font-size: .88rem; color: var(--muted); }
@@ -325,3 +319,8 @@
 @media (max-width: 560px) {
   .aufmacher .bildflaeche > img[src$="motiv-aufmacher.svg"] { object-position: 0% 50%; }
 }
+
+/* Schiri werden: früher Inline-Stile (17.12.2026). */
+.kicker-zahlen { display: block; margin-bottom: var(--abstand-5); }
+.quellenhinweis { margin-top: var(--abstand-4); }
+.schluss-text { max-width: 52ch; }

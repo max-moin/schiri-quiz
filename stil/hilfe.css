@@ -1,64 +1,73 @@
+/* ============================================================
+   Hilfe (hilfe.html) – seit 17.12.2026 auf den einheitlichen Bausteinen
+   ============================================================
+   Knöpfe und Aufklapper kommen aus stil/einheit.css. Hier stehen nur
+   Anordnung und die Teile, die es nur auf der Hilfe gibt. Keine getönten
+   Kästen mehr um die Themenbereiche (das waren Karten in Karten) und
+   kein Blau, das gehört dem Wochenquiz.
+   ============================================================ */
+
+main.inhalt { scroll-margin-top: 80px; }
+
+/* ---------- Leitfäden und Artikel ---------- */
 .hilfe-leitfaden {
-  margin-top: 32px;
-  padding: 22px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card);
+  margin-top: var(--abstand-8);
+  padding: var(--abstand-5);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-karte);
+  background: var(--flaeche);
+  box-shadow: var(--shadow);
   scroll-margin-top: 100px;
   overflow-wrap: anywhere;
 }
-.hilfe-leitfaden h2 { margin-top: 0; }
-main.inhalt { scroll-margin-top:80px; }
-.hilfe-schritte { padding-left: 1.5rem; }
-.hilfe-schritte li { padding: 8px 0 8px 6px; }
-.hilfe-schritte li::marker { color: var(--text); font-weight: 700; }
-.hilfe-schritte p { margin: 5px 0 0; }
+.hilfe-leitfaden h2 { margin: 0 0 var(--abstand-2); font-family: var(--font-titel); font-size: 1.25rem; font-weight: var(--gewicht-titel); }
 .hilfe-leitfaden p, .hilfe-leitfaden li { line-height: 1.6; }
-.hilfe-leitfaden details { border-top: 1px solid var(--border); margin-top: 18px; }
-.hilfe-leitfaden summary { min-height: 44px; padding: 12px 0; cursor: pointer; font-weight: 600; }
 .hilfe-leitfaden a { text-underline-offset: 3px; }
-.hilfe-quellen { font-size: .875rem; color: var(--muted); }
-.hilfe-raster { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:14px; margin:24px 0; }
-.hilfe-raster .funktions-kachel { padding:20px; min-height:112px; }
-.hilfe-einstieg { background:#eff6ff; border-color:#bfdbfe; }
-.hilfe-tour-start { display:inline-flex; align-items:center; justify-content:center; gap:16px; min-height:54px; padding:14px 24px; background:#1d4ed8; color:white; border:0; border-radius:12px; font:inherit; font-weight:700; cursor:pointer; }
-.hilfe-raster .hilfe-icon { display:inline-grid; place-items:center; width:38px; height:38px; border-radius:10px; background:#eff6ff; color:#1d4ed8; font-size:24px; margin-bottom:12px; }
-.hilfe-raster .hilfe-icon-rot { background:#fef2f2; color:#dc2626; }
-.hilfe-icon svg { display:block; width:26px; height:26px; }
-#sonderbericht { border-top:5px solid #dc2626; }
-#dfbnet, #schiri-treff { border-top:5px solid #1d4ed8; }
-.hilfe-anrufen { display:inline-flex; align-items:center; min-height:48px; padding:10px 18px; border-radius:12px; background:#b91c1c; color:white; font-weight:700; text-decoration:none; }
-.hilfe-leitfaden summary { display:flex; align-items:center; justify-content:space-between; gap:12px; list-style:none; padding:12px; margin-top:12px; border:1px solid #cbd5e1; border-radius:10px; background:#f8fafc; }
-.hilfe-leitfaden summary::-webkit-details-marker { display:none; }
-.hilfe-leitfaden summary::after { content:'+'; font-size:22px; flex:none; color:#1d4ed8; }
-.hilfe-leitfaden details[open] summary::after { content:'−'; }
-.hilfe-leitfaden[hidden], .hilfe-raster[hidden] { display:none; }
-.hilfe-kategorien[hidden] { display:none; }
-.hilfe-suche-detail { display:none; }
-.hilfe-suche { border-top:4px solid #21593a; }
-.hilfe-suche form { display:grid; gap:10px; }
-.hilfe-suche label { display:grid; gap:4px; font-weight:650; }
-.hilfe-suche input, .hilfe-suche select, .hilfe-suche button { min-height:44px; max-width:100%; border:1px solid var(--border); border-radius:9px; padding:8px 12px; background:var(--card); color:var(--text); font:inherit; }
-.hilfe-suche button { justify-self:start; cursor:pointer; }
-.hilfe-filter { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 170px),1fr)); gap:10px; }
-.hilfe-suchergebnisse { display:grid; gap:8px; padding:0; list-style:none; }
-.hilfe-suchergebnisse a { display:grid; gap:3px; border:1px solid var(--border); border-radius:10px; padding:10px 13px; color:var(--text); text-decoration:none; }
-.hilfe-suchergebnisse a:hover strong { text-decoration:underline; }
-.hilfe-suchergebnisse small { color:var(--muted); }
-.hilfe-quellkarte .hilfe-quellmarke { width:fit-content; display:inline-flex; gap:8px; padding:3px 8px; margin-bottom:4px; border-radius:999px; color:#174d37; background:#e6f5ed; font-size:.75rem; font-weight:750; }
-.hilfe-artikel { border-top:4px solid #21593a; }
-.hilfe-themenbereich { margin:28px 0; padding:22px; border:1px solid #cbd7e6; border-radius:20px; background:#edf2f8; overflow-wrap:anywhere; }
-.hilfe-themenbereich + .hilfe-themenbereich { background:#eaf2ee; border-color:#c6d9cf; }
-.hilfe-themenbereich h2 { margin:0 0 8px; font:700 1.3rem var(--font-titel); }
-.hilfe-themenbereich > p { color:#4b5563; margin:0; line-height:1.6; }
-.hilfe-themenbereich .hilfe-raster { margin-bottom:0; }
-.hilfe-themenbereich .funktions-kachel { border:1px solid #cbd5e1; }
-@media(max-width:600px) { .hilfe-themenbereich { padding:15px; } }
-.hilfe-tour-start:focus-visible, .hilfe-anrufen:focus-visible, .hilfe-leitfaden summary:focus-visible { outline:3px solid #1d4ed8; outline-offset:3px; }
-@media (max-width: 600px) { .hilfe-leitfaden { padding: 16px; } }
-.hilfe-dfbnet{border:1px solid #cbd9d1;border-radius:22px;background:linear-gradient(120deg,#e9f4ed,#f5f7fc);padding:24px}
-.hilfe-dfbnet-einstieg{display:flex;align-items:center;gap:24px;color:#172033;text-decoration:none;min-height:110px}
-.hilfe-dfbnet-einstieg img{width:65px;height:auto;flex:0 0 65px}.hilfe-dfbnet-einstieg h2{font-size:1.7rem;margin:0 0 8px}.hilfe-dfbnet-einstieg p{margin:0 0 12px;line-height:1.6}.hilfe-dfbnet-einstieg strong{color:#174d37}
-.hilfe-dfbnet-direkt{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.hilfe-dfbnet-direkt a{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;background:#fff;border:1px solid #91aa9a;border-radius:12px;color:#174d37;font-weight:600;text-decoration:none}
-.hilfe-dfbnet a:focus-visible{outline:3px solid #21593a;outline-offset:5px}.hilfe-dfbnet-direkt a:hover{text-decoration:underline}
-@media(max-width:500px){.hilfe-dfbnet{padding:18px}.hilfe-dfbnet-einstieg{gap:16px;align-items:flex-start}.hilfe-dfbnet-einstieg img{width:47px;flex-basis:47px}.hilfe-dfbnet-direkt a{flex:1 1 auto;justify-content:center}}
+.hilfe-leitfaden a:not([class]) { color: var(--text); }
+.hilfe-leitfaden details { margin-top: var(--abstand-4); padding-top: var(--abstand-2); border-top: 1px solid var(--linie); }
+.hilfe-leitfaden[hidden], .hilfe-raster[hidden], .hilfe-kategorien[hidden] { display: none; }
+.hilfe-schritte { padding-left: var(--abstand-6); }
+.hilfe-schritte li { padding: var(--abstand-2) 0 var(--abstand-2) var(--abstand-1); }
+.hilfe-schritte li::marker { color: var(--text); font-weight: var(--gewicht-titel); }
+.hilfe-schritte p { margin: var(--abstand-1) 0 0; }
+.hilfe-quellen { font-size: .88rem; color: var(--text-leise); }
+.hilfe-suche-detail { display: none; }
+.hilfe-anrufen { margin: var(--abstand-2) 0; }
+@media (max-width: 600px) { .hilfe-leitfaden { padding: var(--abstand-4); } }
+
+/* ---------- Suche ---------- */
+.hilfe-suche form { display: grid; gap: var(--abstand-3); }
+.hilfe-suche label { display: grid; gap: var(--abstand-1); font-weight: var(--gewicht-stark); }
+.hilfe-suche :is(input, select) { min-height: 44px; max-width: 100%; padding: var(--abstand-2) var(--abstand-3); border: 1px solid var(--text-leise); border-radius: var(--radius-steuer); background: var(--flaeche); color: var(--text); font: inherit; font-size: 1rem; }
+.hilfe-suche form > button { justify-self: start; }
+.hilfe-filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: var(--abstand-3); }
+.hilfe-suchergebnisse { display: grid; gap: var(--abstand-2); padding: 0; list-style: none; }
+.hilfe-suchergebnisse a { display: grid; gap: 2px; padding: var(--abstand-3); border: 1px solid var(--linie); border-radius: var(--radius-steuer); color: var(--text); text-decoration: none; }
+.hilfe-suchergebnisse a:hover { background: var(--flaeche-ruhig); }
+.hilfe-suchergebnisse small { color: var(--text-leise); }
+
+/* ---------- Übersicht: Themenbereiche ----------
+   Überschrift, ein Satz, darunter die Kacheln. Ohne Kasten drumherum. */
+.hilfe-themenbereich { margin: var(--abstand-10) 0 0; overflow-wrap: anywhere; }
+.hilfe-themenbereich h2 { margin: 0 0 var(--abstand-1); font-family: var(--font-titel); font-size: 1.3rem; font-weight: var(--gewicht-titel); }
+.hilfe-themenbereich > p { margin: 0; color: var(--text-leise); line-height: 1.6; }
+.hilfe-raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--abstand-3); margin: var(--abstand-4) 0 0; }
+.hilfe-raster .funktions-kachel { min-height: 96px; padding: var(--abstand-4) var(--abstand-5); border-radius: var(--radius-karte); }
+.hilfe-raster .funktions-kachel strong { font-weight: var(--gewicht-stark); }
+.hilfe-quellkarte .hilfe-quellmarke { width: fit-content; display: inline-flex; gap: var(--abstand-1); margin-bottom: var(--abstand-1); color: var(--text-leise); font-size: .8rem; font-weight: var(--gewicht-betont); }
+
+/* ---------- DFBnet-Einstieg ---------- */
+.hilfe-dfbnet { padding: var(--abstand-5); border: 1px solid var(--linie); border-radius: var(--radius-karte); background: var(--flaeche); box-shadow: var(--shadow); }
+.hilfe-dfbnet-einstieg { display: flex; align-items: center; gap: var(--abstand-5); color: var(--text); text-decoration: none; }
+.hilfe-dfbnet-einstieg img { width: 56px; height: auto; flex: 0 0 56px; }
+.hilfe-dfbnet-einstieg h2 { margin: 0 0 var(--abstand-1); }
+.hilfe-dfbnet-einstieg p { margin: 0 0 var(--abstand-2); color: var(--text-leise); line-height: 1.6; }
+.hilfe-dfbnet-einstieg strong { font-weight: var(--gewicht-stark); text-decoration: underline; text-underline-offset: 3px; }
+.hilfe-dfbnet-direkt { display: flex; flex-wrap: wrap; gap: var(--abstand-2); margin-top: var(--abstand-4); padding-top: var(--abstand-4); border-top: 1px solid var(--linie); }
+.hilfe-dfbnet-direkt a { display: inline-flex; align-items: center; min-height: 44px; padding: var(--abstand-2) var(--abstand-3); border: 1.5px solid var(--marke-hell); border-radius: var(--radius-steuer); background: var(--flaeche); color: var(--text); font-weight: var(--gewicht-stark); font-size: .92rem; text-decoration: none; }
+.hilfe-dfbnet-direkt a:hover { background: var(--marke-lighter); }
+@media (max-width: 500px) {
+  .hilfe-dfbnet { padding: var(--abstand-4); }
+  .hilfe-dfbnet-einstieg { gap: var(--abstand-4); align-items: flex-start; }
+  .hilfe-dfbnet-einstieg img { width: 44px; flex-basis: 44px; }
+}

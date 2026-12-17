@@ -28,7 +28,7 @@
 .duell-seite { max-width: 760px; }
 .duell-seite h1, .duell-seite h2 { font-family: var(--font-titel); }
 .duell-einstieg, .duell-karte p { color: var(--muted); line-height: 1.55; }
-.duell-zurueck { display: inline-block; margin-bottom: 6px; color: var(--marke); text-decoration: none; font-weight: 700; }
+.duell-zurueck { display: inline-block; margin-bottom: 6px; color: var(--marke); text-decoration: none; font-weight: var(--gewicht-titel); }
 .duell-zurueck:hover { text-decoration: underline; }
 
 /* ---------- Karte (generisch, z.B. Einstieg/Code-Anzeige) ---------- */
@@ -49,7 +49,7 @@
    solange sie nebeneinander gleich aussahen. Deshalb hier untereinander
    und optisch verschieden, auch auf breiten Bildschirmen. */
 .duell-karte-haupt { margin-top: 16px; border-color: var(--marke); border-width: 2px; }
-.duell-karte-zweit { margin-top: 16px; background: var(--bg-start, #fff); }
+.duell-karte-zweit { margin-top: 16px; background: var(--bg-start, var(--flaeche)); }
 .duell-karte-haupt h2, .duell-karte-zweit h2 { margin: 0 0 8px; }
 .duell-ablauf { margin: 10px 0 14px; padding-left: 21px; display: grid; gap: 6px; }
 .duell-ablauf li { line-height: 1.5; }
@@ -58,17 +58,17 @@
 .duell-anderer-weg { margin: 14px 0 0; text-align: center; }
 .duell-textknopf {
   min-height: 44px; padding: 10px 14px; border: 0; background: none;
-  color: var(--marke); font: 600 .93rem var(--font-text); text-decoration: underline; cursor: pointer;
+  color: var(--marke); font: var(--gewicht-stark) .93rem var(--font-text); text-decoration: underline; cursor: pointer;
 }
-.duell-karte label { display: grid; gap: 7px; margin: 14px 0; font-weight: 700; }
+.duell-karte label { display: grid; gap: 7px; margin: 14px 0; font-weight: var(--gewicht-titel); }
 .duell-karte input[type="text"], .duell-karte input:not([type]) {
   box-sizing: border-box; width: 100%; min-height: 48px; padding: 12px;
-  border: 1px solid var(--border); border-radius: 10px; font: inherit; background: var(--bg-start, #fff); color: inherit;
+  border: 1px solid var(--border); border-radius: var(--radius-steuer); font: inherit; background: var(--bg-start, var(--flaeche)); color: inherit;
 }
 .duell-haupt, .duell-aktionen button {
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
-  padding: 11px 18px; border: 0; border-radius: 11px; background: var(--marke); color: #fff;
-  font: 600 1rem var(--font-text); text-decoration: none; cursor: pointer;
+  padding: 11px 18px; border: 0; border-radius: var(--radius-steuer); background: var(--marke); color: var(--flaeche);
+  font: var(--gewicht-stark) 1rem var(--font-text); text-decoration: none; cursor: pointer;
 }
 .duell-haupt:disabled { opacity: .5; cursor: default; }
 .duell-aktionen { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
@@ -76,7 +76,7 @@
 .duell-warteraum, .duell-fertig { margin-top: 20px; text-align: center; }
 .duell-code-label { color: var(--muted); font-size: .86rem; margin-top: 4px; }
 .duell-code-wert {
-  display: block; margin: 6px 0 12px; font: 800 clamp(2.4rem, 10vw, 4.2rem)/1 var(--font-titel);
+  display: block; margin: 6px 0 12px; font: var(--gewicht-aufmacher) clamp(2.4rem, 10vw, 4.2rem)/1 var(--font-titel);
   letter-spacing: .13em; color: var(--marke);
 }
 .duell-warteraum .duell-ablauf { text-align: left; max-width: 30rem; margin-inline: auto; }
@@ -91,7 +91,7 @@
 .duell-warteliste .duell-kleingedruckt { margin-top: 10px; }
 .duell-letzte-duelle { margin-top: 16px; }
 .duell-letzte-duelle h2 { margin: 0 0 4px; }
-.duell-fehler { padding: 12px; border-radius: 10px; background: var(--red-hell); color: var(--red); font-weight: 700; margin-bottom: 16px; }
+.duell-fehler { padding: 12px; border-radius: var(--radius-steuer); background: var(--red-hell); color: var(--red); font-weight: var(--gewicht-titel); margin-bottom: 16px; }
 .duell-lade-hinweis { color: var(--muted); text-align: center; padding: 30px 0; }
 .duell-spiel-kopf { margin-bottom: 0; }
 
@@ -101,7 +101,7 @@
 .duell-scoreboard-spieler { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 10px; }
 .duell-scoreboard-spielerfeld {
   display: flex; flex-direction: column; align-items: center; gap: 3px;
-  min-width: 0; padding: 10px; border-radius: var(--radius-sm); background: #0f172a; color: #f8fafc;
+  min-width: 0; padding: 10px; border-radius: var(--radius-sm); background: var(--marke-dunkel); color: var(--flaeche-ruhig);
 }
 .duell-scoreboard-spielerfeld strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .duell-scoreboard-spielerfeld span { color: #94a3b8; font-size: .75rem; }
@@ -113,21 +113,21 @@
 .duell-liste { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); overflow: hidden; }
 .duell-liste-eintrag {
   display: grid; gap: 10px; width: 100%; padding: 14px 16px;
-  border: 0; border-bottom: 1px solid #f3f4f6; background: none; text-align: left;
+  border: 0; border-bottom: 1px solid var(--marke-lighter); background: none; text-align: left;
   font: inherit; color: inherit;
 }
 .duell-liste-eintrag:last-child { border-bottom: 0; }
 .duell-liste-eintrag:hover { background: color-mix(in srgb, var(--marke-lighter) 45%, transparent); }
 .duell-liste-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.duell-liste-code { font-weight: 700; font-family: var(--font-titel); letter-spacing: .04em; }
+.duell-liste-code { font-weight: var(--gewicht-titel); font-family: var(--font-titel); letter-spacing: .04em; }
 .duell-liste-info { color: var(--muted); font-size: .82rem; }
 .duell-beteiligte { display: grid; gap: 2px; min-width: 0; }
 .duell-beteiligte span { color: var(--muted); font-size: .74rem; }
 .duell-beteiligte strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
 .duell-liste-aktionen { display: flex; flex-wrap: wrap; gap: 8px; }
 .duell-liste-aktionen button, .duell-dialog-aktionen button, .duell-dialog-kopf button {
-  min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 9px;
-  background: var(--card); color: var(--marke); font: 700 .82rem var(--font-text); cursor: pointer;
+  min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-steuer);
+  background: var(--card); color: var(--marke); font: var(--gewicht-titel) .82rem var(--font-text); cursor: pointer;
 }
 .duell-liste-aktionen button:hover { background: var(--marke-lighter); }
 .duell-liste-aktionen .gefahr, .duell-dialog-aktionen .gefahr { color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, var(--border)); }
@@ -143,11 +143,11 @@
 .duell-fortschritt { margin: 0 0 16px; }
 .duell-fortschritt-zeile {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  font-size: .85rem; font-weight: 700; color: var(--marke-hell); margin-bottom: 7px;
+  font-size: .85rem; font-weight: var(--gewicht-titel); color: var(--marke-hell); margin-bottom: 7px;
 }
-.duell-fortschritt-track { height: 10px; border-radius: 999px; background: var(--marke-lighter); overflow: hidden; }
+.duell-fortschritt-track { height: 10px; border-radius: var(--radius-pille); background: var(--marke-lighter); overflow: hidden; }
 .duell-fortschritt-fill {
-  height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--karte-gelb), var(--duell-orange));
+  height: 100%; border-radius: var(--radius-pille); background: linear-gradient(90deg, var(--karte-gelb), var(--duell-orange));
   transition: width .5s cubic-bezier(.4, 0, .2, 1);
 }
 
@@ -165,11 +165,11 @@
 .duell-frage-karte.beantwortet.richtig-karte { box-shadow: inset 4px 0 0 var(--green), var(--shadow); }
 .duell-frage-karte.beantwortet.falsch-karte { box-shadow: inset 4px 0 0 var(--red), var(--shadow); }
 .duell-frage-karte.teilweise-karte { box-shadow: inset 4px 0 0 var(--duell-orange), var(--shadow); }
-.duell-frage-text { font-family: var(--font-titel); font-weight: 700; font-size: 1.15rem; line-height: 1.45; margin: 0 0 16px; }
-.duell-medium { display: block; width: 100%; max-height: 340px; object-fit: contain; border-radius: 12px; background: #111; margin-bottom: 14px; }
+.duell-frage-text { font-family: var(--font-titel); font-weight: var(--gewicht-titel); font-size: 1.15rem; line-height: 1.45; margin: 0 0 16px; }
+.duell-medium { display: block; width: 100%; max-height: 340px; object-fit: contain; border-radius: var(--radius-steuer); background: var(--marke-dunkel); margin-bottom: 14px; }
 .duell-video {
   display: flex; min-height: 90px; align-items: center; justify-content: center; margin-bottom: 14px;
-  border-radius: 12px; background: #111; color: #fff; font-weight: 800; text-decoration: none;
+  border-radius: var(--radius-steuer); background: var(--marke-dunkel); color: var(--flaeche); font-weight: var(--gewicht-aufmacher); text-decoration: none;
 }
 
 /* ---------- Antwortoptionen: Farbsystem wie im Wochenquiz ---------- */
@@ -183,20 +183,20 @@
 .duell-option:hover:not(.gesperrt) { border-color: var(--marke-hell); background: var(--marke-lighter); }
 .duell-option input { width: 20px; height: 20px; accent-color: var(--marke); flex-shrink: 0; }
 .duell-option span { flex: 1; }
-.duell-option.ausgewaehlt { border-color: var(--marke); background: var(--marke-lighter); font-weight: 600; }
+.duell-option.ausgewaehlt { border-color: var(--marke); background: var(--marke-lighter); font-weight: var(--gewicht-stark); }
 .duell-option.gesperrt { cursor: default; }
-.duell-option.ist-richtig { border-color: var(--green); background: var(--green-light); font-weight: 600; }
-.duell-option.ist-falsch { border-color: var(--red); background: var(--red-hell); font-weight: 600; }
-.duell-marke { margin-left: auto; font-weight: 800; }
+.duell-option.ist-richtig { border-color: var(--green); background: var(--green-light); font-weight: var(--gewicht-stark); }
+.duell-option.ist-falsch { border-color: var(--red); background: var(--red-hell); font-weight: var(--gewicht-stark); }
+.duell-marke { margin-left: auto; font-weight: var(--gewicht-aufmacher); }
 .ist-richtig .duell-marke { color: var(--green-dark); }
 .ist-falsch .duell-marke { color: var(--red); }
 
 /* ---------- Freitext ---------- */
-.duell-freitext-label { display: block; font-weight: 700; margin-bottom: 8px; }
+.duell-freitext-label { display: block; font-weight: var(--gewicht-titel); margin-bottom: 8px; }
 .duell-freitext-label textarea, .duell-ergaenzung textarea {
   display: block; box-sizing: border-box; width: 100%; min-height: 110px; margin-top: 7px;
   padding: 12px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
-  font: inherit; font-size: .95rem; background: var(--bg-start, #fafafa); resize: vertical;
+  font: inherit; font-size: .95rem; background: var(--bg-start, var(--flaeche-ruhig)); resize: vertical;
 }
 .duell-freitext-label textarea:focus, .duell-ergaenzung textarea:focus {
   outline: none; border-color: var(--marke); box-shadow: 0 0 0 3px rgba(31, 41, 55, .12);
@@ -204,12 +204,12 @@
 /* Kein maxlength, siehe src/ui/zeichen-zaehler.js - dieser Zaehler warnt
    erst ab 90 % statt das Tippen mitten im Wort zu stoppen. */
 .duell-zaehler { text-align: right; font-size: .78rem; color: var(--muted); margin: 4px 0 0; }
-.duell-zaehler.zu-lang { color: var(--red); font-weight: 700; }
+.duell-zaehler.zu-lang { color: var(--red); font-weight: var(--gewicht-titel); }
 .duell-eigene-antwort { font-size: .92rem; background: var(--marke-lighter); border-radius: var(--radius-sm); padding: 10px 12px; margin: 0 0 10px; }
 
 /* ---------- Feedback + Loesung ---------- */
 .duell-feedback {
-  display: flex; align-items: center; gap: 9px; font-weight: 700; padding: 12px 14px;
+  display: flex; align-items: center; gap: 9px; font-weight: var(--gewicht-titel); padding: 12px 14px;
   border-radius: var(--radius-sm); margin: 4px 0 14px; font-size: .96rem;
 }
 .duell-feedback-symbol { font-size: 1.2rem; }
@@ -224,7 +224,7 @@
   margin: 4px 0 14px; padding: 15px; border: 1px solid #fcd34d; border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--duell-orange-hell) 55%, transparent);
 }
-.duell-nachfrage { margin: 0 0 6px; font-weight: 700; color: var(--duell-orange-dunkel); line-height: 1.45; }
+.duell-nachfrage { margin: 0 0 6px; font-weight: var(--gewicht-titel); color: var(--duell-orange-dunkel); line-height: 1.45; }
 .duell-ergaenzung-hinweis { margin: 0 0 10px; font-size: .84rem; color: var(--muted); }
 
 /* ---------- Vergleichsblock: eigene vs. fremde Antwort (Teil B/D) ---------- */
@@ -238,8 +238,8 @@
 .duell-vergleich-zeile.teilweise { background: var(--duell-orange-hell); }
 .duell-vergleich-zeile.wartend, .duell-vergleich-zeile.gesperrt { color: var(--muted); font-style: italic; }
 .duell-vergleich-kopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.duell-vergleich-name { font-weight: 700; font-style: normal; }
-.duell-vergleich-symbol { font-weight: 800; }
+.duell-vergleich-name { font-weight: var(--gewicht-titel); font-style: normal; }
+.duell-vergleich-symbol { font-weight: var(--gewicht-aufmacher); }
 .duell-vergleich-antwort { margin: 5px 0 0; font-size: .92rem; }
 .duell-vergleich-warten, .duell-vergleich-gesperrt { font-size: .88rem; }
 
@@ -256,16 +256,16 @@
 .duell-reaktion-knopf:hover { background: var(--marke-lighter); transform: scale(1.08); }
 .duell-reaktion-pille {
   display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 2px 9px;
-  border-radius: 999px; background: var(--card); border: 1px solid var(--border); font-size: .78rem; font-weight: 600;
+  border-radius: var(--radius-pille); background: var(--card); border: 1px solid var(--border); font-size: .78rem; font-weight: var(--gewicht-stark);
 }
 .duell-reaktion-einblendung {
   position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; gap: 4px;
-  background: rgba(17, 24, 39, .55); border-radius: var(--radius); color: #fff; text-align: center;
+  background: rgba(17, 24, 39, .55); border-radius: var(--radius); color: var(--flaeche); text-align: center;
   opacity: 0; pointer-events: none; transition: opacity .4s ease;
 }
 .duell-reaktion-einblendung.sichtbar { opacity: 1; }
 .duell-reaktion-einblendung-emoji { font-size: 2.4rem; }
-.duell-reaktion-einblendung-name { font-weight: 700; }
+.duell-reaktion-einblendung-name { font-weight: var(--gewicht-titel); }
 
 /* ---------- Auswertungsscreen (Teil D) ---------- */
 .duell-uebersicht-kopf { margin-bottom: 16px; }
@@ -274,7 +274,7 @@
   border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--marke-lighter);
 }
 .duell-ergebnis-banner > span { font-size: 1.8rem; }
-.duell-ergebnis-banner strong { display: block; font: 800 1.05rem var(--font-titel); }
+.duell-ergebnis-banner strong { display: block; font: var(--gewicht-aufmacher) 1.05rem var(--font-titel); }
 .duell-ergebnis-banner p { margin: 2px 0 0; color: var(--muted); font-size: .86rem; }
 .duell-ergebnis-banner.gewonnen { background: var(--green-light); border-color: var(--green); }
 .duell-ergebnis-banner.verloren { background: var(--red-hell); border-color: var(--red); }
@@ -288,9 +288,9 @@
 .duell-uebersicht-frage { margin-bottom: 20px; }
 .duell-uebersicht-frage-kopf { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
 .duell-uebersicht-frage-kopf .badge {
-  font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--marke-lighter); color: var(--marke-hell);
+  font-size: .72rem; font-weight: var(--gewicht-titel); padding: 3px 9px; border-radius: var(--radius-pille); background: var(--marke-lighter); color: var(--marke-hell);
 }
-.duell-uebersicht-frage-text { font-family: var(--font-titel); font-weight: 600; margin: 0; }
+.duell-uebersicht-frage-text { font-family: var(--font-titel); font-weight: var(--gewicht-stark); margin: 0; }
 .duell-uebersicht .duell-zurueck { margin-top: 16px; }
 
 @media (max-width: 560px) {

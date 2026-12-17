@@ -313,7 +313,7 @@ function leerHtml() {
     + `<div class="bestand-leer-symbol" aria-hidden="true">${symbolHtml("shirt")}${symbolHtml("whistle")}${symbolHtml("flag")}</div>`
     + "<h2>Dein Schrank ist noch leer</h2>"
     + "<p>Trag Bekleidung und Equipment ein. Dann siehst du auf einen Blick, was vorhanden, knapp oder verschlissen ist.</p>"
-    + '<button id="bestand-leer-hinzufuegen" type="button" class="bestand-knopf-haupt">'
+    + '<button id="bestand-leer-hinzufuegen" type="button" class="b-knopf">'
     + '<span class="bestand-plus" aria-hidden="true">+</span> Eintrag hinzufügen</button>'
     + "</div>";
 }
@@ -325,7 +325,7 @@ async function ladeBestand() {
     p_pin: p.pin,
   });
   if (error) {
-    $("bestand-liste").innerHTML = '<p class="bestand-leer-zeile">Bestand konnte nicht geladen werden.</p>';
+    $("bestand-liste").innerHTML = '<p class="b-fehler">Dein Bestand konnte gerade nicht geladen werden. Lade die Seite gleich noch einmal.</p>';
     return;
   }
   eintraege = Array.isArray(data) ? data : [];
@@ -367,7 +367,7 @@ async function ladeAnfragen() {
     rpc.rpc("schiri_ausruestungsbuendel_zuordnung", { p_schiedsrichter_id: p.id, p_pin: p.pin }),
   ]);
   if (liste.error) {
-    $("bestand-anfragen").innerHTML = '<p class="bestand-leer-zeile">Anfragen konnten nicht geladen werden.</p>';
+    $("bestand-anfragen").innerHTML = '<p class="b-fehler">Deine Anfragen konnten gerade nicht geladen werden. Lade die Seite gleich noch einmal.</p>';
     return;
   }
   const kette = nachId(prozesse.error ? [] : prozesse.data);
@@ -378,7 +378,7 @@ async function ladeAnfragen() {
   // filtert es src/features/profile-requests.js.
   const anfragen = (Array.isArray(liste.data) ? liste.data : []).filter((a) => a.typ !== "anliegen");
   if (!anfragen.length) {
-    $("bestand-anfragen").innerHTML = '<p class="bestand-leer-zeile">Du hast noch nichts angefragt.</p>';
+    $("bestand-anfragen").innerHTML = '<p class="b-leer">Du hast noch nichts angefragt.</p>';
     return;
   }
 
@@ -410,9 +410,9 @@ async function ladeAnfragen() {
     const belegKnopf = belegAktion(vorgang);
     const knoepfe = [
       ...aktionen.map((x) =>
-        `<button type="button" class="bestand-knopf-sekundaer" data-schritt="${esc(x.schritt)}" data-anfrage="${esc(a.id)}">${esc(x.wort)}</button>`),
+        `<button type="button" class="b-knopf-neben" data-schritt="${esc(x.schritt)}" data-anfrage="${esc(a.id)}">${esc(x.wort)}</button>`),
       belegKnopf
-        ? `<button type="button" class="bestand-knopf-sekundaer" data-rechnung="${esc(a.id)}">${esc(belegKnopf)}</button>`
+        ? `<button type="button" class="b-knopf-neben" data-rechnung="${esc(a.id)}">${esc(belegKnopf)}</button>`
         : "",
     ].filter(Boolean);
     const stand = naechsterSchrittText(vorgang);

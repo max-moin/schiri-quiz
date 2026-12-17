@@ -3,8 +3,8 @@
   margin: 14px 0;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 14px;
-  background: #111;
+  border-radius: var(--radius-karte);
+  background: var(--marke-dunkel);
 }
 
 .frage-bild img {
@@ -44,7 +44,7 @@
   min-height: 46px;
   display: flex;
   align-items: center;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -54,8 +54,8 @@
   min-height: 46px;
   padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface, #fff);
+  border-radius: var(--radius-steuer);
+  background: var(--surface, var(--flaeche));
   color: inherit;
   font: inherit;
 }
@@ -66,8 +66,8 @@
   margin: 14px 0;
   padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--surface, #fff) 90%, transparent);
+  border-radius: var(--radius-steuer);
+  background: color-mix(in srgb, var(--surface, var(--flaeche)) 90%, transparent);
 }
 
 .zahl-aufloesung p {
@@ -99,6 +99,6 @@
 .auswahl-hinweis {
   margin: 0 0 10px;
   font-size: .86rem;
-  font-weight: 600;
-  color: var(--blue-dark, #1d4ed8);
+  font-weight: var(--gewicht-stark);
+  color: var(--blue-dark, var(--blau-dunkel));
 }

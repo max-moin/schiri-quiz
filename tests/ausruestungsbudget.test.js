@@ -48,7 +48,7 @@ test("Abmelden und Serverfehler lassen die Karte verborgen", async () => {
 test("Budgetregeln und fehlender Restbetrag stehen im Anfragenbereich", () => {
   const html = readFileSync(new URL("../ausruestung.html", import.meta.url), "utf8");
   assert.match(html, /Meine Ausrüstungsanfragen[\s\S]*id="bestand-budget"[^>]*hidden[\s\S]*id="bestand-anfragen"/);
-  const karte = html.slice(html.indexOf('id="bestand-budget"'), html.indexOf('<details class="faltung bestand-ablauf">'));
+  const karte = html.slice(html.indexOf('id="bestand-budget"'), html.indexOf('<details class="b-karte b-aufklapper bestand-ablauf">'));
   assert.match(karte, /100&nbsp;€/);
   assert.match(karte, /vier weitere Saisons/);
   assert.match(karte, /Versand zählt mit/);

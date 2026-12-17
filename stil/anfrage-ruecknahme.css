@@ -7,6 +7,3 @@
 .bestand-ruecknahme-dialog p { margin: 0 0 20px; line-height: 1.6; }
 .bestand-ruecknahme-aktionen { display: flex; flex-wrap: wrap; gap: 10px; }
 .bestand-ruecknahme-aktionen button { flex: 1 1 180px; min-width: 0; min-height: 48px; white-space: normal; overflow-wrap: anywhere; }
-.bestand-ruecknahme-aktionen .bestand-knopf-sekundaer { padding: 10px 16px; border: 1px solid var(--muted); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
-.bestand-ruecknahme-bestaetigen { padding: 10px 16px; border: 1px solid var(--marke-dunkel); border-radius: 12px; color: var(--card); background: var(--marke-dunkel); font: inherit; font-weight: 700; cursor: pointer; }
-.bestand-ruecknahme-dialog button:focus-visible, .bestand-ruecknahme-knopf:focus-visible { outline: 3px solid var(--blau); outline-offset: 3px; }

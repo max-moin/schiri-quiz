@@ -19,3 +19,5 @@
 .serie-rettung { border-color: #a95d13; border-left-width: 5px; background: #fff6e8; }
 .serie-rettung h3 { color: #7a3d09; }
 .serie-rettung progress { accent-color: #99500e; }
+/* Im Fehlerfall steht nur der Fehlerkasten da, ohne Karte drumherum. */
+#meine-wochenserie.serie-fehler { padding: 0; border: 0; background: none; box-shadow: none; }

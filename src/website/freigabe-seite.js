@@ -109,7 +109,7 @@ function bestaetigeAuswahl({ art, zeilen, buendelId = null, entscheidung = null 
       ${zeilen.map((z) => `<label><input type="checkbox" value="${sicher(z.id)}" checked>
         <span><b>${sicher(stueckText(z))}</b><small>${sicher(z.person)} · ${euro(z.preis_cent) || "kein Betrag"}</small></span>
       </label>${!zahlung && entscheidung === "freigegeben" && kostenstellen
-        ? kostenstelle(entwuerfe.get(String(z.id))?.topf ?? kostenstellen[z.id]?.vorschlag, z.id, { direkt: true }) : ""}`).join("")}</fieldset>
+        ? kostenstelle(entwuerfe.get(String(z.id))?.topf ?? kostenstellen[z.id]?.vorschlag, z.id, { direkt: true, kategorie: z.kategorie }) : ""}`).join("")}</fieldset>
     <p class="fg-dialog-summe">Ausgewählt: <strong data-auswahl-summe>${euro(ausgang.cent)}${ausgang.ohnePreis
       ? ` · ${ausgang.ohnePreis} ohne Preis` : ""}</strong></p>
     ${!zahlung ? `<label class="fg-notiz">${entscheidung === "abgelehnt" ? "Begründung (Pflicht)" : "Notiz (optional)"}
@@ -270,7 +270,7 @@ function entscheidungsKarte(zeile) {
         <button type="button" class="fg-info" data-fg-details aria-label="Details zur Anfrage" aria-expanded="false">i</button>
       </div>
       <div class="fg-fall-meta">
-        ${kostenstellen ? kostenstelle(topf, zeile.id, { direkt: true }) : ""}
+        ${kostenstellen ? kostenstelle(topf, zeile.id, { direkt: true, kategorie: zeile.kategorie }) : ""}
         <div data-fg-kontingent>${kontingentImFall(zeile, topf)}</div>
       </div>
       ${fall?.folge ? `<p class="fg-hinweis">Folgesaison vorgemerkt: ${sicher(fall.folge.grund)}</p>` : ""}

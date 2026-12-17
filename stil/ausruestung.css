@@ -22,110 +22,17 @@
 
 .bestand-seite { max-width: 780px; overflow-wrap: anywhere; }
 
-/* ---------- Kopf ---------- */
-
-.bestand-kopf { margin: 24px 0 18px; }
-
-.bestand-kopf h1 {
-  margin: 0 0 8px;
-  font-family: var(--font-titel);
-  font-size: clamp(1.6rem, 4.2vw, 2.2rem);
-  font-weight: 800;
-  letter-spacing: -.02em;
-  line-height: 1.1;
-}
-
-.bestand-kopf p {
-  margin: 0;
-  max-width: 56ch;
-  color: var(--muted);
-  font-size: .92rem;
-  line-height: 1.55;
-}
-
-/* Der Hinweis fuer alle, die noch nicht angemeldet sind. */
-.bestand-hinweis {
-  max-width: 620px;
-  margin: 40px auto;
-  padding: 24px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-
-.bestand-hinweis h1 {
-  margin: 0 0 8px;
-  font-family: var(--font-titel);
-  font-size: 1.5rem;
-  font-weight: 800;
-}
-
-.bestand-hinweis p { margin: 0 0 16px; color: var(--muted); line-height: 1.55; }
-
-/* ---------- Knoepfe ----------
-   Mindestens 44 px Trefferflaeche, und jeder Knopf traegt sein Wort:
-   ein Symbol darf begleiten, aber nie allein stehen. */
-
-.bestand-knopf-haupt,
-.bestand-knopf {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 11px 20px;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: .9rem;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.bestand-knopf-haupt {
-  border: 1.5px solid var(--marke);
-  background: var(--marke);
-  color: #fff;
-}
-
-.bestand-knopf-haupt:hover { background: var(--marke-dunkel); }
-
-.bestand-knopf {
-  border: 1.5px solid var(--border);
-  background: var(--card);
-  color: var(--text);
-}
-
-.bestand-knopf:hover { border-color: var(--marke); }
-
-/* Das Loeschen faerbt sich erst rot, wenn es sichtbar wird - es steht
-   ohnehin nur an einem geoeffneten Eintrag. */
-.bestand-knopf-gefahr {
-  border-color: var(--red-hell);
-  background: var(--red-hell);
-  color: var(--red);
-}
-
-.bestand-knopf-gefahr:hover { border-color: var(--red); }
-
+/* Titel, Knöpfe, Karten, Leer- und Fehlerkasten kommen seit 17.12.2026
+   aus stil/einheit.css. Hier bleibt nur, was es nur auf dieser Seite gibt. */
 .bestand-plus { font-size: 1.2rem; line-height: 1; }
-
-.bestand-leiste { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.bestand-leiste { margin: 0 0 var(--abstand-5); }
 
 /* ---------- Das Formular ----------
    Es steht erst da, wenn man es angefordert hat - beim Plus-Knopf oder
    beim Antippen eines Stuecks. Inline, kein Pop-up: auf dieser Seite
    passiert nichts anderes, was ein Fenster verdecken muesste. */
 
-.bestand-formular {
-  margin-bottom: 20px;
-  padding: 18px 18px 20px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
+.bestand-formular { margin-bottom: var(--abstand-5); }
 
 .bestand-formular h2 {
   margin: 0 0 14px;
@@ -249,15 +156,10 @@
 
 .bestand-meldung.bestand-fehler { color: var(--red); font-weight: 600; }
 
-.bestand-formular-aktionen {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
-}
+.bestand-formular-aktionen { margin-top: var(--abstand-4); }
 
 /* Das Loeschen sitzt so weit wie moeglich weg vom Speichern. */
-.bestand-formular-aktionen .bestand-knopf-gefahr { margin-left: auto; }
+.bestand-loeschen { margin-left: auto; }
 
 /* ---------- Der Schrank ---------- */
 
@@ -453,7 +355,7 @@
   font-size: 1.15rem;
 }
 
-.bestand-abschnitt-kopf .bestand-knopf { margin-left: auto; }
+#bestand-anfrage-stellen { margin-left: auto; }
 
 .bestand-abschnitt-text {
   margin: 0 0 12px;
@@ -485,13 +387,11 @@
 }
 
 .bestand-anfrage-aktionen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.bestand-anfrage-aktionen .bestand-knopf-sekundaer { min-height: 44px; }
 .bestand-plakette.status-offen { background: var(--marke-lighter); color: var(--marke); }
 .bestand-plakette.status-angenommen { background: var(--green-light); color: var(--green-dark); }
 .bestand-plakette.status-abgelehnt { background: var(--red-hell); color: var(--text); }
-.bestand-plakette.status-erledigt { background: var(--blau-hell); color: var(--text); }
+.bestand-plakette.status-erledigt { background: var(--green-light); color: var(--green-dark); }
 
-.bestand-leer-zeile { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.55; }
 
 /* Ab Tablet zwei Spalten im Formular. Auf dem Handy bleibt alles
    untereinander - dort wird diese Seite am haeufigsten geoeffnet. */

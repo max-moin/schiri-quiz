@@ -39,6 +39,7 @@
   --green-light: #dcfce7;
   --blau: #2563eb;
   --blau-hell: #dbeafe;
+  --blau-dunkel: #1d4ed8; /* Wochenquiz-Knopf im Kopf, Weiß darauf 6,7:1 */
   --karte-gelb: #facc15;
   --karte-gelb-hell: #fef9c3;
   --red: #dc2626;
@@ -78,6 +79,7 @@
   --flaeche-ruhig: #f7f8fa;
   --linie: var(--border);
   --text-leise: var(--muted);
+  --text-auf-dunkel: #cbd5e1; /* Fließtext auf --marke-dunkel, 11:1 */
 }
 
 * { box-sizing: border-box; }

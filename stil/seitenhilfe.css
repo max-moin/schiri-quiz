@@ -1,69 +1,54 @@
-.seitenhilfe-knopf { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; padding:.5rem .9rem; border:1px solid #cbd5e1; border-radius:999px; background:#fff; color:#1f2937; font:inherit; cursor:pointer; margin:.5rem 0 1rem; }
-.seitenhilfe-knopf span { display:grid; place-items:center; width:24px; height:24px; border:1px solid currentColor; border-radius:50%; font-weight:700; }
-.seitenhilfe-dialog { box-sizing:border-box; width:min(560px,calc(100% - 24px)); max-height:calc(100dvh - 32px); overflow:auto; border:1px solid #cbd5e1; border-radius:20px; padding:24px; color:#1f2937; background:#fff; font:inherit; }
+.seitenhilfe-knopf { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; padding:.5rem .9rem; border:1px solid #cbd5e1; border-radius: var(--radius-pille); background:var(--flaeche); color:var(--marke); font:inherit; cursor:pointer; margin:.5rem 0 1rem; }
+.seitenhilfe-knopf span { display:grid; place-items:center; width:24px; height:24px; border:1px solid currentColor; border-radius:50%; font-weight:var(--gewicht-titel); }
+.seitenhilfe-dialog { box-sizing:border-box; width:min(560px,calc(100% - 24px)); max-height:calc(100dvh - 32px); overflow:auto; border:1px solid #cbd5e1; border-radius: var(--radius-flaeche); padding:24px; color:var(--marke); background:var(--flaeche); font:inherit; }
 .seitenhilfe-dialog::backdrop { background:rgb(15 23 42 / .3); }
 .seitenhilfe-dialog h2 { margin:0 40px 12px 0; font-size:1.25rem; }
 .seitenhilfe-dialog p { line-height:1.6; }
-.seitenhilfe-schliessen { position:absolute; top:12px; right:12px; min-width:44px; min-height:44px; border:0; border-radius:50%; background:#f1f5f9; color:#1f2937; font-size:26px; cursor:pointer; }
-.seitenhilfe-dialog button:not(.seitenhilfe-schliessen), .einrichtung button, .einrichtung a { min-height:44px; border-radius:10px; padding:10px 14px; font:inherit; cursor:pointer; }
-.seitenhilfe-dialog button:not(.seitenhilfe-schliessen) { border:1px solid #cbd5e1; background:#f8fafc; color:#1f2937; }
-.seitenhilfe-dialog button.seitenhilfe-haupt { background:#1f2937; color:#fff; }
+.seitenhilfe-schliessen { position:absolute; top:12px; right:12px; min-width:44px; min-height:44px; border:0; border-radius:50%; background:var(--flaeche-ruhig); color:var(--marke); font-size:26px; cursor:pointer; }
+.seitenhilfe-dialog button:not(.seitenhilfe-schliessen) { min-height:44px; border-radius: var(--radius-steuer); padding:10px 14px; font:inherit; cursor:pointer; }
+.seitenhilfe-dialog button:not(.seitenhilfe-schliessen) { border:1px solid #cbd5e1; background:var(--flaeche-ruhig); color:var(--marke); }
+.seitenhilfe-dialog button.seitenhilfe-haupt { background:var(--marke); color:var(--flaeche); }
 .seitenhilfe-dialog button:disabled { opacity:.45; cursor:default; }
 .seitenhilfe-links { display:flex; flex-wrap:wrap; gap:10px; }
-.seitenhilfe-links a { color:#1f2937; padding:10px 0; }
+.seitenhilfe-links a { color:var(--marke); padding:10px 0; }
 .seitenhilfe-tour { position:fixed; inset:0; width:100%; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:transparent; overflow:hidden; }
 .seitenhilfe-tour::backdrop { background:transparent; }
-.seitenhilfe-spot { position:absolute; box-sizing:border-box; border:2px solid #15803d; border-radius:12px; box-shadow:0 0 0 9999px rgb(15 23 42 / .28); pointer-events:none; }
-.seitenhilfe-karte { position:absolute; box-sizing:border-box; width:min(400px,calc(100% - 24px)); max-height:calc(100dvh - 24px); overflow:auto; padding:22px; border:1px solid #cbd5e1; border-radius:18px; background:#fff; box-shadow:0 12px 48px #0003; }
+.seitenhilfe-spot { position:absolute; box-sizing:border-box; border:2px solid var(--green-dark); border-radius: var(--radius-steuer); box-shadow:0 0 0 9999px rgb(15 23 42 / .28); pointer-events:none; }
+.seitenhilfe-karte { position:absolute; box-sizing:border-box; width:min(400px,calc(100% - 24px)); max-height:calc(100dvh - 24px); overflow:auto; padding:22px; border:1px solid #cbd5e1; border-radius: var(--radius-flaeche); background:var(--flaeche); box-shadow:0 12px 48px #0003; }
 .seitenhilfe-zaehler { font-size:.85rem; color:#475569; margin:0 44px 10px 0; }
 .seitenhilfe-steuerung { display:flex; gap:12px; align-items:center; justify-content:space-between; margin-top:16px; }
 .seitenhilfe-steuerung button { min-width:52px; }
 .seitenhilfe-hinweis { color:#475569; font-size:.9rem; }
-.einrichtung { border:1px solid #cbd5e1; border-radius:16px; background:#fff; margin:24px 0; padding:16px; }
-.einrichtung summary { cursor:pointer; font-weight:700; min-height:44px; line-height:1.5; }
-.einrichtung-liste { list-style:none; padding:0; margin:0; }
-.einrichtung-liste li { border-top:1px solid #e2e8f0; padding:16px 0; }
-.einrichtung-liste strong { display:block; }
-.einrichtung-liste p { color:#475569; margin:8px 0; line-height:1.5; }
-.einrichtung-aktionen { display:flex; flex-wrap:wrap; gap:8px; }
-.einrichtung button { border:1px solid #cbd5e1; background:#f8fafc; color:#1f2937; }
-.einrichtung a { display:inline-flex; align-items:center; border:1px solid #cbd5e1; color:#1f2937; text-decoration:none; }
-.einrichtung button[aria-pressed="true"] { background:#dcfce7; border-color:#15803d; }
 .seiten-werkzeuge { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:0 0 20px; }
 .seiten-werkzeuge .wegweiser, .seiten-werkzeuge .seitenhilfe-knopf { margin:0; }
 .seiten-werkzeuge > .seitenhilfe-knopf:first-child { margin-left:auto; }
-.einrichtung summary { display:flex; align-items:center; gap:12px; list-style:none; }
-.einrichtung summary::-webkit-details-marker { display:none; }
-.einrichtung summary::after { content:'⌄'; margin-left:auto; color:#475569; }
-.einrichtung[open] summary::after { content:'⌃'; }
-.einrichtung-zaehler { border-radius:999px; background:#e2e8f0; padding:3px 10px; font-size:.875rem; white-space:nowrap; }
-.einrichtung-liste { display:grid; gap:8px; }
-.einrichtung-liste li { border:1px solid #e2e8f0; border-radius:12px; padding:14px; }
-.einrichtung-liste li.einrichtung-erledigt { background:#eff6ff; border-color:#bfdbfe; }
-.einrichtung-erledigt strong { color:#1e40af; text-decoration:line-through; }
-.einrichtung-ausgelassen strong { color:#64748b; }
-@media(min-width:1000px) {
-  .einrichtung-liste li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 16px; align-items:center; }
-  .einrichtung-liste strong, .einrichtung-liste p { grid-column:1; margin:0; }
-  .einrichtung-liste .einrichtung-aktionen { grid-column:2; grid-row:1 / span 2; }
-}
-.seitenhilfe-dialog :focus-visible,.seitenhilfe-knopf:focus-visible,.einrichtung :focus-visible { outline:3px solid #1d4ed8; outline-offset:3px; }
+.seitenhilfe-dialog :focus-visible,.seitenhilfe-knopf:focus-visible { outline:3px solid var(--blau-dunkel); outline-offset:3px; }
 @media(max-width:600px) { .seitenhilfe-karte { padding:18px; } .seitenhilfe-dialog { padding:20px; } }
 @media(prefers-reduced-motion:reduce) { .seitenhilfe-dialog *, .einrichtung * { scroll-behavior:auto; transition:none; animation:none; } }
-.einrichtung{border:2px solid #b5cce9;background:linear-gradient(135deg,#eff6ff,#fff 65%);padding:20px}
-.einrichtung progress{display:block;width:100%;height:10px;margin:12px 0 20px;accent-color:#2563eb}
-.einrichtung-schritt{display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 12px;align-items:center;min-width:0}
-.einrichtung-icon{grid-row:1 / span 2;display:grid;place-items:center;border-radius:12px;background:#dceafe;color:#1e40af;width:40px;height:40px}
-.einrichtung-icon svg{width:24px;height:24px}.einrichtung-schritt small{grid-column:2;color:#475569}
-.einrichtung-schritt strong{grid-column:2;grid-row:1;min-width:0;margin:0}
-.einrichtung-liste li{background:#fff;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:center}
-.einrichtung-liste .einrichtung-aktionen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;grid-column:auto;grid-row:auto}
-.einrichtung-aktionen :is(button,a){display:flex;align-items:center;justify-content:center;text-align:center;font-size:.85rem;padding:10px 6px}
-.einrichtung-aktionen :is(button,a):first-child{background:#1d4ed8;border-color:#1d4ed8;color:white}
-.einrichtung-archiv{margin-top:20px}.einrichtung-archiv summary{color:#475569}
-.einrichtung-liste li:is(.einrichtung-erledigt,.einrichtung-ausgelassen){background:#eef0f3;border-color:#d1d5db;color:#4b5563}
-.einrichtung-archiv .einrichtung-icon{background:#dce0e5;color:#4b5563}
-.einrichtung-archiv .einrichtung-aktionen{grid-template-columns:1fr}
-.einrichtung-archiv .einrichtung-aktionen button:first-child{background:#fff;color:#374151;border-color:#9ca3af}
-.einrichtung-erledigt strong{color:#4b5563}.einrichtung>p:last-child{font-size:.75rem;color:#526075}
-@media(min-width:1000px){.einrichtung-liste li{grid-template-columns:minmax(0,1fr) 310px}.einrichtung-archiv .einrichtung-aktionen{justify-self:end;width:150px}}
+
+/* ---------- Dein Einstieg (Checkliste) ----------
+   Erscheint nur auf Einstellungen und Mitteilungen; beide laden
+   stil/basis.css und stil/einheit.css. Deshalb hier Tokens statt fester
+   Farben (Umstellung 17.12.2026). Rahmen, Aufklapper und Knöpfe kommen
+   aus den b-Bausteinen; Blau gehört dem Wochenquiz und fällt hier weg. */
+.einrichtung { margin: var(--abstand-6) 0; }
+.einrichtung > summary { justify-content: flex-start; font-size: 1.05rem; }
+.einrichtung > summary::after { margin-left: auto; }
+.einrichtung-zaehler { padding: 2px var(--abstand-2); border-radius: var(--radius-marke); background: var(--marke-lighter); color: var(--marke-hell); font-size: .82rem; white-space: nowrap; }
+.einrichtung progress { display: block; width: 100%; height: 8px; margin: var(--abstand-2) 0 var(--abstand-4); accent-color: var(--marke); }
+.einrichtung .seitenhilfe-hinweis { margin: var(--abstand-1) 0 0; color: var(--text-leise); }
+.einrichtung-liste { list-style: none; margin: 0; padding: 0; }
+.einrichtung-liste li { display: grid; gap: var(--abstand-3); padding: var(--abstand-4) 0; border-top: 1px solid var(--linie); }
+.einrichtung-schritt { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 2px var(--abstand-3); align-items: center; min-width: 0; }
+.einrichtung-icon { grid-row: 1 / span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-steuer); background: var(--marke-lighter); color: var(--marke); }
+.einrichtung-icon svg { width: 22px; height: 22px; }
+.einrichtung-schritt strong { grid-column: 2; grid-row: 1; min-width: 0; margin: 0; font-weight: var(--gewicht-stark); }
+.einrichtung-schritt small { grid-column: 2; color: var(--text-leise); }
+.einrichtung-aktionen { display: flex; flex-wrap: wrap; gap: var(--abstand-1) var(--abstand-2); }
+.einrichtung-aktionen > * { white-space: nowrap; }
+.einrichtung-archiv { margin-top: var(--abstand-4); color: var(--text-leise); }
+.einrichtung-erledigt strong, .einrichtung-ausgelassen strong { color: var(--text-leise); }
+.einrichtung > p:last-child { margin: var(--abstand-3) 0 0; color: var(--text-leise); font-size: .86rem; }
+@media (min-width: 760px) {
+  .einrichtung-liste li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+}

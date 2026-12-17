@@ -115,7 +115,7 @@ function zeichne(wochen) {
   verlauf.replaceChildren();
   if (!wochen.length) {
     const leer = document.createElement("p");
-    leer.className = "meine-leer";
+    leer.className = "b-leer";
     leer.textContent = "Es gibt noch keine Quizwochen für deinen Verein.";
     verlauf.appendChild(leer);
     return;
@@ -174,7 +174,7 @@ async function lade(person, version) {
   const aktuell = anmeldung.lesen();
   if (version !== datenVersion || aktuell?.id !== person.id || aktuell?.pin !== person.pin) return;
   if (error) {
-    $("statistik-verlauf").innerHTML = '<p class="meine-leer">Dein Verlauf konnte gerade nicht geladen werden.</p>';
+    $("statistik-verlauf").innerHTML = '<p class="b-fehler">Dein Verlauf konnte gerade nicht geladen werden.</p>';
     $("statistik-zeitraum").textContent = "Nicht verfügbar";
     zeichneDeutung(["Ohne deine Zahlen lässt sich hier nichts deuten. Versuch es später noch einmal."]);
     return;

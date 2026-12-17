@@ -46,7 +46,7 @@ body { overflow-x: hidden; }
 
 .band-dunkel {
   background: var(--marke-dunkel);
-  color: #fff;
+  color: var(--flaeche);
   position: relative;
   overflow: hidden;
 }
@@ -64,7 +64,7 @@ body { overflow-x: hidden; }
 .band-dunkel h2 {
   font-family: var(--font-titel);
   font-size: clamp(1.7rem, 3.4vw, 2.6rem);
-  font-weight: 800;
+  font-weight: var(--gewicht-aufmacher);
   letter-spacing: -.025em;
   margin: 0 0 14px;
   line-height: 1.06;
@@ -81,7 +81,7 @@ body { overflow-x: hidden; }
    wirklich auf dem dunklen Grund liegt. */
 .band-dunkel > p,
 .band-dunkel > .aufruf p,
-.band-dunkel > .band-zwei > .band-text p { color: #cbd5e1; line-height: 1.6; margin: 0; }
+.band-dunkel > .band-zwei > .band-text p { color: var(--text-auf-dunkel); line-height: 1.6; margin: 0; }
 
 
 /* ---------- Zahlenstreifen ----------
@@ -93,12 +93,12 @@ body { overflow-x: hidden; }
 .zahlen { display: grid; gap: clamp(26px, 3vw, 44px); grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
 .zahl .z {
   font-family: var(--font-titel);
-  font-size: clamp(2.6rem, 5vw, 4rem); font-weight: 800; line-height: .95;
+  font-size: clamp(2.6rem, 5vw, 4rem); font-weight: var(--gewicht-aufmacher); line-height: .95;
   letter-spacing: -.04em;
 }
 .zahl .b { font-size: .84rem; margin-top: 7px; line-height: 1.45; }
-.band-dunkel .zahl .z { color: #fff; }
-.band-dunkel .zahl .b { color: #cbd5e1; }
+.band-dunkel .zahl .z { color: var(--flaeche); }
+.band-dunkel .zahl .b { color: var(--text-auf-dunkel); }
 
 /* ---------- Wegstrecke (Schiri werden) ----------
    Senkrechte Linie mit nummerierten Punkten. Anderer Bautyp als alles
@@ -116,20 +116,20 @@ body { overflow-x: hidden; }
   content: attr(data-nr);
   position: absolute; left: -46px; top: 0;
   width: 36px; height: 36px; border-radius: 50%;
-  background: var(--marke); color: #fff;
+  background: var(--marke); color: var(--flaeche);
   display: grid; place-items: center;
-  font-family: var(--font-titel); font-weight: 700; font-size: .92rem;
+  font-family: var(--font-titel); font-weight: var(--gewicht-titel); font-size: .92rem;
   box-shadow: 0 0 0 5px var(--bg-start);
 }
-.weg-schritt h3 { margin: 4px 0 7px; font-family: var(--font-titel); font-size: 1.2rem; font-weight: 700; letter-spacing: -.01em; }
+.weg-schritt h3 { margin: 4px 0 7px; font-family: var(--font-titel); font-size: 1.2rem; font-weight: var(--gewicht-titel); letter-spacing: -.01em; }
 /* Zeilenlänge begrenzt: über die volle Spaltenbreite wurden daraus
    Zeilen mit über 120 Zeichen, die man beim Lesen verliert. */
 .weg-schritt p { margin: 0; font-size: .95rem; color: var(--muted); line-height: 1.65; max-width: 62ch; }
 .weg-schritt .dauer {
   display: inline-block; margin-top: 8px;
-  font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  font-size: .78rem; font-weight: var(--gewicht-stark);
   background: var(--marke-lighter); color: var(--marke-hell);
-  padding: 4px 9px; border-radius: 999px;
+  padding: var(--abstand-1) var(--abstand-2); border-radius: var(--radius-marke);
 }
 
 /* ---------- Listenzeilen (Unterlagen) ----------
@@ -138,28 +138,28 @@ body { overflow-x: hidden; }
    gleichbleibender Titelposition schneller zu überfliegen als Karten,
    deren Titel je nach Textlänge woanders steht. */
 
-.liste { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); overflow: hidden; }
+.liste { border: 1px solid var(--linie); border-radius: var(--radius-karte); background: var(--flaeche); box-shadow: var(--shadow); overflow: hidden; }
 .lz {
   display: flex; align-items: flex-start; gap: 14px;
   padding: 14px 16px;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--linie);
   text-decoration: none; color: inherit;
-  transition: background .14s;
+  transition: background var(--dauer-kurz) var(--bewegung);
 }
 .lz:last-child { border-bottom: 0; }
-.lz:hover { background: #f9fafb; }
+.lz:hover { background: var(--flaeche-ruhig); }
 /* Gleicher Grund wie bei .faltung: .liste hat overflow:hidden. */
 .lz:focus-visible { outline-offset: -3px; }
 .lz-symbol {
-  flex: none; width: 38px; height: 38px; border-radius: 10px;
+  flex: none; width: 38px; height: 38px; border-radius: var(--radius-steuer);
   display: grid; place-items: center; font-size: 1.1rem;
   background: var(--marke-lighter);
 }
 .lz-symbol.hier { background: var(--green-light); }
 .lz-symbol.extern { background: var(--blau-hell); }
 .lz-text { flex: 1; min-width: 0; display: block; }
-.lz-titel { display: block; font-size: .92rem; font-weight: 600; font-family: var(--font-titel); line-height: 1.35; overflow-wrap: anywhere; hyphens: auto; }
-.lz-sub { display: block; font-size: .8rem; color: var(--muted); line-height: 1.5; margin-top: 3px; }
+.lz-titel { display: block; font-size: .95rem; font-weight: var(--gewicht-stark); font-family: var(--font-titel); line-height: 1.35; overflow-wrap: anywhere; hyphens: auto; }
+.lz-sub { display: block; font-size: .86rem; color: var(--text-leise); line-height: 1.5; margin-top: 3px; }
 .lz-rechts { flex: none; display: flex; align-items: center; gap: 9px; padding-top: 8px; }
 .lz-pfeil { color: var(--muted); font-size: .9rem; }
 .dokument-zeile { align-items: flex-start; }
@@ -167,9 +167,9 @@ body { overflow-x: hidden; }
 .dokument-zeile .lz-titel { margin-top: 0; }
 .dokument-zeile > .abzeichen { flex-shrink: 0; }
 .dokument-aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 8px; }
-.dokument-aktionen a { display: inline-flex; align-items: center; min-height: 44px; font-size: .82rem; text-decoration: underline; text-underline-offset: 3px; }
-.dokument-download { font-weight: 700; }
-.dokument-quelle { color: var(--muted); }
+.dokument-aktionen a { display: inline-flex; align-items: center; min-height: 44px; font-size: .88rem; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.dokument-download { font-weight: var(--gewicht-stark); }
+.dokument-aktionen .dokument-quelle { color: var(--text-leise); }
 @media (max-width: 480px) {
   .dokument-zeile { flex-wrap: wrap; gap: 8px; }
   .dokument-zeile .lz-text { flex-basis: calc(100% - 24px); }
@@ -179,10 +179,10 @@ body { overflow-x: hidden; }
 /* Abschnittsüberschrift innerhalb einer Liste. */
 .liste-kopf {
   padding: 11px 16px;
-  background: var(--marke-lighter);
-  border-bottom: 1px solid var(--border);
-  font-family: var(--font-titel); font-weight: 700; font-size: .8rem;
-  text-transform: uppercase; letter-spacing: .05em; color: var(--marke-hell);
+  background: var(--flaeche-ruhig);
+  border-bottom: 1px solid var(--linie);
+  font-family: var(--font-titel); font-weight: var(--gewicht-titel); font-size: .9rem;
+  color: var(--text);
 }
 .liste-kopf:not(:first-child) { border-top: 1px solid var(--border); }
 
@@ -199,9 +199,7 @@ body { overflow-x: hidden; }
   display: flex;
   align-items: center;
   gap: 9px;
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: .86rem;
+  font-size: .9rem;
   color: var(--marke-dunkel);
 }
 /* Schlaegt die 40 px aus stil/kopf-fuss.css - dieselbe Spezifitaet, aber
@@ -215,8 +213,8 @@ body { overflow-x: hidden; }
   margin: 34px 0 6px;
   font-family: var(--font-titel);
   font-size: 1.12rem;
-  font-weight: 700;
-  color: var(--marke-dunkel);
+  font-weight: var(--gewicht-titel);
+  color: var(--text);
 }
 
 .info-klapptext {
@@ -227,27 +225,28 @@ body { overflow-x: hidden; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 0 14px 0 6px;
-  font-size: .84rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--marke-hell);
-  font-weight: 800;
+  min-height: 44px;
+  padding: 0 var(--abstand-3);
+  font-size: .9rem;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-steuer);
+  background: var(--flaeche);
+  color: var(--text);
+  font-weight: var(--gewicht-stark);
   cursor: pointer;
   list-style: none;
 }
 .info-klapptext summary::-webkit-details-marker { display: none; }
-.info-klapptext-i { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--marke-lighter); font-weight: 800; }
-.info-klapptext[open] summary { background: var(--marke-lighter); border-color: var(--marke-hell); }
+.info-klapptext-i { display: none; }
+.info-klapptext summary::after { content: ""; width: 7px; height: 7px; margin-left: var(--abstand-1); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.info-klapptext[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.info-klapptext[open] summary { background: var(--flaeche-ruhig); }
 .info-klapptext p {
   margin: 10px 0 0;
   padding: 12px 14px;
-  border-left: 3px solid var(--marke);
-  border-radius: 0 10px 10px 0;
-  background: var(--marke-lighter);
-  color: var(--muted);
+  border-radius: var(--radius-steuer);
+  background: var(--flaeche-ruhig);
+  color: var(--text-leise);
   font-size: .88rem;
   line-height: 1.55;
 }
@@ -260,13 +259,13 @@ body { overflow-x: hidden; }
   display: inline-flex;
   background: var(--marke-lighter);
   border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 4px;
-  gap: 4px;
+  border-radius: var(--radius-pille);
+  padding: var(--abstand-1);
+  gap: var(--abstand-1);
 }
 .segment button {
-  font: inherit; font-size: .85rem; font-weight: 600;
-  padding: 9px 20px; border-radius: 999px;
+  font: inherit; font-size: .85rem; font-weight: var(--gewicht-stark);
+  padding: 9px 20px; border-radius: var(--radius-pille);
   border: 0; background: transparent; color: var(--marke-hell);
   cursor: pointer; min-height: 40px;
   transition: background .15s, color .15s, box-shadow .15s;
@@ -291,9 +290,9 @@ body { overflow-x: hidden; }
 .suchzeile input {
   width: 100%;
   padding: 12px 14px 12px 38px;
-  border: 1px solid var(--border); border-radius: 999px;
-  font: inherit; font-size: .87rem;
-  background: var(--card);
+  border: 1px solid var(--text-leise); border-radius: var(--radius-steuer);
+  font: inherit; font-size: 1rem;
+  background: var(--flaeche);
   min-height: 44px;
 }
 
@@ -301,7 +300,7 @@ body { overflow-x: hidden; }
   display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
   margin-bottom: 14px;
 }
-.trefferzahl { font-size: .8rem; color: var(--muted); margin: 0 0 16px; }
+.trefferzahl { font-size: .86rem; color: var(--text-leise); margin: 0 0 16px; }
 
 /* ---------- Aufruf am Seitenende ---------- */
 
@@ -310,20 +309,22 @@ body { overflow-x: hidden; }
   justify-content: space-between;
 }
 .aufruf-text h2 { margin: 0 0 6px; }
+.unterlagen-schluss { margin-top: var(--abstand-10); }
+.unterlagen-schluss .aufruf-text p { max-width: 56ch; }
 /* Zwei Knoepfe nebeneinander, seit die Unterlagenseite auf beide
    Verbandsseiten verweist (22.08.2026). Auf schmalen Geraeten brechen sie
    um - sonst quetschen sich zwei 48-px-Knoepfe in eine Zeile von 320 px. */
 .aufruf-knoepfe { display: flex; gap: 10px; flex-wrap: wrap; }
 .knopf-weiss {
-  background: #fff; color: var(--marke-dunkel);
-  border: 0; border-radius: 999px;
-  padding: 14px 26px;
-  font: inherit; font-weight: 700; font-size: .9rem;
+  background: var(--flaeche); color: var(--marke-dunkel);
+  border: 0; border-radius: var(--radius-steuer);
+  padding: var(--abstand-3) var(--abstand-5);
+  font: inherit; font-weight: var(--gewicht-stark); font-size: .95rem;
   text-decoration: none; cursor: pointer;
   min-height: 48px;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
 }
-.knopf-weiss:hover { background: #e5e7eb; }
+.knopf-weiss:hover { background: var(--linie); }
 
 /* ---------- Wortmarke statt Warn-Emoji ----------
    Max, 21.08.2026: "nicht so KI-mäßig mit so Icons und so, sondern mit
@@ -334,24 +335,22 @@ body { overflow-x: hidden; }
 .sym-wort {
   flex: none;
   align-self: flex-start;
-  font-size: .66rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: rgba(113, 63, 18, .12);
-  color: #713f12;
+  font-size: .78rem;
+  font-weight: var(--gewicht-stark);
+  padding: 2px var(--abstand-2);
+  border-radius: var(--radius-marke);
+  background: var(--karte-gelb-hell);
+  color: var(--text);
   margin-top: 1px;
 }
-.hinweisbalken.ruhig .sym-wort { background: rgba(30, 58, 95, .12); color: #1e3a5f; }
+.hinweisbalken.ruhig .sym-wort { background: var(--marke-lighter); color: var(--marke-hell); }
 
 /* Ausgeblendete, aber im Dokument verbleibende Auflösung. "hidden" hätte
    sie aus dem Barrierefreiheitsbaum genommen - siehe Kommentar im Markup. */
 .probe-aufloesung.leer { display: none; }
 /* Wiederverwendbare Farbauswahl fuer Ausruestungsbestand und -anfrage. */
 .ausruestungs-farbblock { min-width: 0; margin: 0 0 14px; padding: 0; border: 0; }
-.ausruestungs-farbblock legend { margin-bottom: 8px; font-size: .84rem; font-weight: 700; }
+.ausruestungs-farbblock legend { margin-bottom: 8px; font-size: .9rem; font-weight: var(--gewicht-stark); }
 .ausruestungs-farbwahl { display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr)); gap: 7px; }
 .ausruestungs-farbe { position: relative; display: grid; justify-items: center; gap: 3px; min-width: 0; cursor: pointer; }
 .ausruestungs-farbe input { position: absolute; width: 1px; height: 1px; opacity: 0; }
@@ -399,12 +398,12 @@ body { overflow-x: hidden; }
   min-height: 44px;
   padding: 9px 18px;
   border: 1.5px solid var(--marke-hell);
-  border-radius: 999px;
-  background: var(--card);
+  border-radius: var(--radius-steuer);
+  background: var(--flaeche);
   color: var(--text);
   font: inherit;
-  font-size: .85rem;
-  font-weight: 600;
+  font-size: .95rem;
+  font-weight: var(--gewicht-stark);
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
@@ -436,15 +435,15 @@ body { overflow-x: hidden; }
   justify-content: center;
   gap: 5px;
   padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--card);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-karte);
+  background: var(--flaeche);
   color: var(--text);
   text-decoration: none;
   box-shadow: var(--shadow);
 }
 .funktions-kachel:hover { border-color: var(--marke-hell); }
-.funktions-kachel span { color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.funktions-kachel span { color: var(--text-leise); font-size: .9rem; line-height: 1.45; }
 @media (max-width: 600px) {
   .hilfe-raster { grid-template-columns: 1fr; }
 }

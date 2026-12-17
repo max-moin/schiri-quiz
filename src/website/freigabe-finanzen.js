@@ -13,12 +13,13 @@ export function sichererText(wert) {
   return String(wert ?? "").replace(/[&<>"']/g, z => zeichen[z]);
 }
 
-export function kostenstelle(vorschlag, id, { verein = false, direkt = false } = {}) {
-  const optionen = Object.entries(TOPF).filter(([k]) => k !== "anwaerter" && (!verein || k !== "budget"));
+export function kostenstelle(vorschlag, id, { verein = false, direkt = false, kategorie = null } = {}) {
+  const fest = !verein && (vorschlag === "anwaerter" || (kategorie === "schiedsrichterfahnen" && vorschlag === "assistenz"));
+  const optionen = Object.entries(TOPF).filter(([k]) => fest ? k === vorschlag : k !== "anwaerter" && (!verein || k !== "budget"));
   const topf = optionen.some(([k]) => k === vorschlag) ? vorschlag : optionen[0][0];
   return `<div class="fg-kosten">
     ${direkt ? "" : `<span class="fg-topf fg-topf-${topf}">Vorschlag: ${TOPF[topf]}</span>`}
-    <label>${direkt ? "Belastung" : "Kostenstelle"} <select data-kosten-id="${sichererText(id)}">
+    <label>${direkt ? "Belastung" : "Kostenstelle"} <select data-kosten-id="${sichererText(id)}"${fest ? " disabled" : ""}>
       ${optionen.map(([k, t]) => `<option value="${k}"${k === topf ? " selected" : ""}>${t}</option>`).join("")}
     </select></label>
   </div>`;

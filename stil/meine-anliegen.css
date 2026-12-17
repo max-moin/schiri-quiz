@@ -1,392 +1,87 @@
 /* ============================================================
-   Persoenlicher Bereich: eigene Vorgaenge und transparente Datensicht
+   Persönlicher Bereich: Meine Anliegen und Quizstatistik
+   ============================================================
+   Seit 17.12.2026 nur noch Anordnung und seitentypische Teile. Titel,
+   Knöpfe, Karten, Marken, Aufklapper, Leer- und Fehlerkasten kommen aus
+   stil/einheit.css. Diese Datei laden auch Einstellungen, Meine Daten,
+   Mitteilungen und Sammlung mit.
    ============================================================ */
 
-.meine-seite { max-width: 920px; }
+.meine-seite { max-width: 790px; }
 
-.meine-kopf { margin: 24px 0 20px; }
-.meine-kopf h1,
-.meine-zugang h1 {
-  margin: 0 0 8px;
-  font-family: var(--font-titel);
-  font-size: clamp(1.7rem, 4.3vw, 2.4rem);
-  line-height: 1.1;
-}
-.meine-kopf p,
-.meine-zugang p {
-  max-width: 62ch;
-  margin: 0;
-  color: var(--muted);
-  line-height: 1.55;
-}
+/* ---------- Abschnittskopf mit Aktion ---------- */
+.meine-vorgaenge { margin-top: var(--abstand-8); }
+.meine-vorgaenge-kopf { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-3); margin-bottom: var(--abstand-3); }
+.meine-vorgaenge-kopf p { margin: var(--abstand-1) 0 0; color: var(--text-leise); font-size: .88rem; }
 
-.meine-zugang {
-  max-width: 620px;
-  margin: 40px auto;
-  padding: 24px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
+/* ---------- Filter ---------- */
+.meine-filter { display: flex; flex-wrap: wrap; gap: var(--abstand-1); margin-bottom: var(--abstand-3); }
+.meine-filter button { min-height: 44px; }
 
-.meine-hauptknopf,
-.meine-textlink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 10px 18px;
-  border: 1.5px solid var(--marke);
-  border-radius: 999px;
-  background: var(--marke);
-  color: #fff;
-  font: inherit;
-  font-size: .86rem;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-}
-.meine-zugang .meine-hauptknopf { margin-top: 16px; }
-.meine-hauptknopf:hover,
-.meine-textlink:hover { background: var(--marke-dunkel); }
+/* ---------- Vorgänge ---------- */
+.meine-vorgangsliste { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--abstand-3); }
+.meine-vorgang { padding: 0; }
+.meine-vorgang > summary { align-items: flex-start; padding: var(--abstand-3) var(--abstand-4); }
+.meine-vorgang > summary::after { margin-top: var(--abstand-3); }
+.meine-vorgang-titel { flex: 1; min-width: 0; }
+.meine-vorgang-art { display: block; color: var(--text-leise); font-size: .8rem; font-weight: var(--gewicht-betont); }
+.meine-vorgang-name { display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+.meine-vorgang-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-2); margin-top: var(--abstand-2); font-weight: var(--gewicht-text); }
+.meine-vorgang-datum { color: var(--text-leise); font-size: .82rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-.meine-bearbeiten {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 9px 14px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--text);
-  font: inherit;
-  font-size: .8rem;
-  font-weight: 700;
-  cursor: pointer;
-}
+.meine-vorgang-inhalt { padding: 0 var(--abstand-4) var(--abstand-4); border-top: 1px solid var(--linie); color: var(--text-leise); font-size: .9rem; line-height: 1.55; }
+.meine-vorgang-inhalt p { margin: var(--abstand-3) 0 0; white-space: pre-wrap; }
+.meine-vorgang-inhalt strong { color: var(--text); }
+.meine-vorgang-inhalt > button, .meine-vorgang-inhalt > a { margin: var(--abstand-4) var(--abstand-2) 0 0; }
 
-.meine-uebersicht {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 14px;
-}
+/* Aufgeklappt: erst der eigene Fall, dann der Verlauf. Die beiden
+   Überschriften tragen die Erklärung; ohne sie hat eine Testperson die
+   Angaben für die Antwort des Obmanns gehalten. */
+.meine-fall h3, .meine-verlauf h3 { margin: var(--abstand-4) 0 0; font-size: .92rem; font-weight: var(--gewicht-stark); color: var(--text); }
+.meine-verlauf ol { margin: var(--abstand-2) 0 0; padding: 0; list-style: none; }
 
-.meine-karte {
-  padding: 18px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
+/* Der senkrechte Faden macht aus den Schritten sichtbar eine Abfolge. */
+.meine-schritt { position: relative; padding: 0 0 var(--abstand-3) var(--abstand-5); border-left: 2px solid var(--linie); }
+.meine-schritt:last-child { padding-bottom: 0; border-left-color: transparent; }
+.meine-schritt::before { content: ""; position: absolute; top: 6px; left: -6px; width: 10px; height: 10px; border-radius: var(--radius-pille); background: var(--linie); }
+.meine-schritt.du::before { background: var(--marke); }
+.meine-schritt.obmann::before { background: var(--green-dark); }
+.meine-verlauf .meine-schritt-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--abstand-1) var(--abstand-2); margin: 0; }
+.meine-verlauf .meine-schritt-kopf span:not([class]) { color: var(--text-leise); font-size: .82rem; }
+.meine-verlauf .meine-schritt-text { margin: var(--abstand-1) 0 0; }
+.meine-verlauf .meine-verlauf-hinweis { margin: var(--abstand-3) 0 0; color: var(--text-leise); font-size: .86rem; }
 
-.meine-karte-kopf {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-.meine-karte-kopf h2 {
-  margin: 0;
-  font-family: var(--font-titel);
-  font-size: 1.05rem;
-}
-.meine-symbol {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  flex: none;
-  border-radius: 10px;
-  background: var(--marke-lighter);
-  color: var(--marke);
-}
-.meine-symbol svg {
-  width: 21px;
-  height: 21px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+/* Bearbeiten eines eigenen Hinweises */
+.meine-bearbeitungsformular { margin-top: var(--abstand-4); padding-top: var(--abstand-4); border-top: 1px solid var(--linie); }
+.meine-bearbeitungsformular textarea { width: 100%; min-height: 100px; resize: vertical; }
+.meine-formular-hinweis { min-height: 1.2em; margin: 0; color: var(--text-leise); font-size: .86rem; }
 
-.meine-datenliste { margin: 0; }
-.meine-datenliste > div {
-  display: grid;
-  grid-template-columns: 80px minmax(0, 1fr);
-  gap: 10px;
-  padding: 7px 0;
-  border-top: 1px solid var(--border);
-}
-.meine-datenliste dt { color: var(--muted); font-size: .8rem; }
-.meine-datenliste dd { margin: 0; font-size: .88rem; font-weight: 700; }
-.meine-datenschutz,
-.meine-anonym-hinweis {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: .77rem;
-  line-height: 1.5;
-}
-
-.meine-daten-seite { max-width: 680px; }
-.meine-daten-seite > h2,
-.meine-daten-hinweis h2 { margin: 0 0 12px; font-family: var(--font-titel); font-size: 1.05rem; }
-.meine-daten-hinweis { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); }
-.meine-daten-hinweis p { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.55; }
-
-.meine-quiz-stand {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.meine-kennzahl {
-  min-width: 78px;
-  padding: 9px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--marke-lighter);
-}
-.meine-kennzahl strong { display: block; font-family: var(--font-titel); font-size: 1.15rem; }
-.meine-kennzahl span { display: block; color: var(--muted); font-size: .72rem; }
+/* ---------- Quizstatistik (meine-statistik.html) ---------- */
+.meine-quiz-stand { display: flex; flex-wrap: wrap; gap: var(--abstand-2); margin: var(--abstand-4) 0; }
+.meine-kennzahl { min-width: 88px; padding: var(--abstand-2) var(--abstand-3); border-radius: var(--radius-steuer); background: var(--flaeche-ruhig); }
+.meine-kennzahl strong { display: block; font-family: var(--font-titel); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.meine-kennzahl span { display: block; color: var(--text-leise); font-size: .8rem; }
 .meine-kennzahl.richtig strong { color: var(--green-dark); }
 .meine-kennzahl.nachbessern strong { color: #9a6700; }
 .meine-kennzahl.falsch strong { color: var(--red); }
 
-/* Die Deutung steht direkt unter den Kennzahlen und in Saetzen - zwei
-   Testpersonen konnten aus den Zahlen allein keine Schwaeche ablesen. */
-.statistik-deutung {
-  margin-top: 4px;
-  padding: 14px 16px;
-  border-radius: var(--radius-sm);
-  background: var(--marke-lighter);
-}
-.statistik-deutung h3 {
-  margin: 0 0 6px;
-  font-family: var(--font-titel);
-  font-size: .95rem;
-}
-.statistik-deutung p { margin: 6px 0 0; font-size: .86rem; line-height: 1.55; }
-.statistik-deutung p:first-of-type { margin-top: 0; font-weight: 700; }
-.statistik-deutung p:last-child { color: var(--muted); font-size: .78rem; }
+/* Die Deutung steht direkt unter den Kennzahlen und in Sätzen - zwei
+   Testpersonen konnten aus den Zahlen allein keine Schwäche ablesen. */
+.statistik-deutung { padding: var(--abstand-4); border-radius: var(--radius-steuer); background: var(--flaeche-ruhig); }
+.statistik-deutung h3 { margin: 0 0 var(--abstand-1); font-size: .95rem; font-weight: var(--gewicht-stark); }
+.statistik-deutung p { margin: var(--abstand-1) 0 0; font-size: .9rem; line-height: 1.55; }
+.statistik-deutung p:last-child { color: var(--text-leise); }
 
-.statistik-verlauf { display: grid; gap: 9px; }
-.statistik-woche {
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--card);
-  box-shadow: var(--shadow);
-}
-.statistik-woche.aktuell { border-color: color-mix(in srgb, var(--marke) 55%, var(--border)); }
-.statistik-woche-kopf { display: flex; justify-content: space-between; gap: 12px; }
-.statistik-woche-kopf strong { font-size: .9rem; }
-.statistik-woche-kopf span { color: var(--muted); font-size: .78rem; text-align: right; }
-.statistik-balken { height: 8px; margin-top: 10px; overflow: hidden; border-radius: 999px; background: var(--border); }
+.statistik-verlauf { display: grid; gap: var(--abstand-2); }
+.statistik-woche { border: 1px solid var(--linie); border-radius: var(--radius-karte); background: var(--flaeche); box-shadow: var(--shadow); }
+.statistik-woche.aktuell { border-color: var(--marke-hell); }
+.statistik-woche-kopf { display: flex; justify-content: space-between; gap: var(--abstand-3); }
+.statistik-woche-kopf strong { font-size: .95rem; }
+.statistik-woche-kopf span { color: var(--text-leise); font-size: .84rem; text-align: right; }
+.statistik-balken { height: 8px; margin-top: var(--abstand-3); overflow: hidden; border-radius: var(--radius-pille); background: var(--linie); }
 .statistik-balken span { display: block; height: 100%; border-radius: inherit; background: var(--marke); }
-.statistik-woche-details { margin: 8px 0 0; color: var(--muted); font-size: .76rem; }
-
-.meine-bearbeitungsformular { display: grid; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
-.meine-bearbeitungsformular label { display: grid; gap: 6px; font-size: .8rem; font-weight: 700; }
-.meine-bearbeitungsformular textarea { width: 100%; min-height: 100px; resize: vertical; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; }
-.meine-formular-aktionen { display: flex; flex-wrap: wrap; gap: 8px; }
-.meine-formular-hinweis { min-height: 1.2em; margin: 0; color: var(--muted); font-size: .76rem; }
-
-.meine-vorgaenge { margin-top: 28px; }
-.meine-vorgaenge-kopf {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 14px;
-}
-.meine-neu {
-  gap: 7px;
-  min-width: 44px;
-  padding-inline: 14px;
-  border-color: #3f4650;
-  background: #3f4650;
-}
-.meine-neu-symbol { font-size: 1.3rem; line-height: 1; }
-.meine-vorgaenge-kopf h2 {
-  margin: 0 0 4px;
-  font-family: var(--font-titel);
-  font-size: 1.25rem;
-}
-.meine-vorgaenge-kopf p { margin: 0; color: var(--muted); font-size: .84rem; }
-
-.meine-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.meine-filter button {
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--muted);
-  font: inherit;
-  font-size: .8rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.meine-filter button[aria-pressed="true"] {
-  border-color: var(--marke);
-  background: var(--marke);
-  color: #fff;
-}
-
-.meine-vorgangsliste { display: grid; gap: 9px; }
-.meine-vorgang {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-}
-.meine-vorgang summary {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px 12px;
-  min-height: 58px;
-  padding: 12px 42px 12px 14px;
-  cursor: pointer;
-  list-style: none;
-}
-.meine-vorgang summary::-webkit-details-marker { display: none; }
-.meine-vorgang summary:hover { background: var(--marke-lighter); }
-.meine-vorgang summary::after {
-  content: "›";
-  position: absolute;
-  top: 50%;
-  right: 16px;
-  color: var(--muted);
-  font-size: 1.35rem;
-  line-height: 1;
-  transform: translateY(-50%);
-}
-.meine-vorgang[open] summary::after { transform: translateY(-50%) rotate(90deg); }
-.meine-vorgang-titel { min-width: 0; }
-.meine-vorgang-art { display: block; color: var(--muted); font-size: .72rem; font-weight: 700; }
-.meine-vorgang-name {
-  display: block;
-  margin-top: 2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: .9rem;
-  font-weight: 700;
-}
-.meine-vorgang-meta { display: flex; align-items: center; gap: 8px; }
-.meine-vorgang-datum { color: var(--muted); font-size: .74rem; white-space: nowrap; }
-.meine-status {
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: var(--marke-lighter);
-  color: var(--marke);
-  font-size: .7rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
-/* Neue Obmann-Antwort (25.09.2026): Wort statt Punkt, damit die Marke
-   auch ohne Farbwahrnehmung verstanden wird. Weiss auf --blau: 5,2:1.
-   Eigener Klassenname: ".meine-neu" ist schon der Knopf "+ Neu" oben. */
-.meine-neue-antwort {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--blau);
-  color: #fff;
-  font-size: .75rem;
-  font-weight: 700;
-  letter-spacing: .01em;
-  white-space: nowrap;
-}
-.meine-verlauf .meine-schritt-kopf .meine-neue-antwort { margin-left: 6px; color: #fff; font-size: .72rem; }
-.meine-vorgang-meta .meine-neue-antwort { margin-right: 2px; }
-
-.meine-status.in-pruefung,
-.meine-status.rueckfrage { background: var(--karte-gelb-hell); color: #755700; }
-.meine-status.angenommen,
-.meine-status.erledigt { background: var(--green-light); color: var(--green-dark); }
-.meine-status.abgelehnt { background: var(--red-hell); color: #991b1b; }
-
-.meine-vorgang-inhalt {
-  padding: 0 14px 14px;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: .84rem;
-  line-height: 1.55;
-}
-.meine-vorgang-inhalt p { margin: 11px 0 0; white-space: pre-wrap; }
-.meine-vorgang-inhalt strong { color: var(--text); }
-.meine-vorgang-inhalt .meine-textlink { margin-top: 12px; color: #fff; }
-/* Beide Knoepfe folgen jetzt auf den Verlaufsblock statt auf einen
-   Absatz und brauchen den Abstand deshalb selbst. */
-.meine-vorgang-inhalt .meine-bearbeiten { margin-top: 12px; }
-.meine-vorgang-inhalt .meine-bearbeiten + .meine-textlink { margin-left: 8px; }
-
-/* Aufgeklappter Vorgang: erst der eigene Fall, dann der Verlauf. Die
-   beiden Ueberschriften tragen die Erklaerung - ohne sie hat eine
-   Testperson die Angaben fuer die Antwort des Obmanns gehalten. */
-.meine-fall h3,
-.meine-verlauf h3 {
-  margin: 16px 0 0;
-  font-family: var(--font-titel);
-  font-size: .82rem;
-  letter-spacing: .02em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.meine-verlauf { margin-top: 4px; }
-.meine-verlauf ol { margin: 8px 0 0; padding: 0; list-style: none; }
-
-/* Der senkrechte Faden macht aus den Schritten sichtbar eine Abfolge. */
-.meine-schritt {
-  position: relative;
-  padding: 0 0 12px 20px;
-  border-left: 2px solid var(--border);
-}
-.meine-schritt:last-child { padding-bottom: 0; border-left-color: transparent; }
-.meine-schritt::before {
-  content: "";
-  position: absolute;
-  top: 6px;
-  left: -6px;
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: var(--border);
-}
-.meine-schritt.du::before { background: var(--marke); }
-.meine-schritt.obmann::before { background: var(--green-dark); }
-/* Die Auszeichnung mit .meine-verlauf davor ist noetig, weil
-   ".meine-vorgang-inhalt p" sonst die Abstaende gewinnen wuerde. */
-.meine-verlauf .meine-schritt-kopf {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin: 0;
-}
-.meine-verlauf .meine-schritt-kopf span { color: var(--muted); font-size: .74rem; }
-.meine-verlauf .meine-schritt-text { margin: 4px 0 0; }
-.meine-verlauf .meine-verlauf-hinweis { margin: 12px 0 0; color: var(--muted); font-size: .76rem; font-style: italic; }
-.meine-leer {
-  margin: 0;
-  padding: 22px;
-  text-align: center;
-  color: var(--muted);
-  background: var(--card);
-  border: 1.5px dashed var(--border);
-  border-radius: var(--radius);
-}
-.meine-fehler { color: var(--red); }
+.statistik-woche-details { margin: var(--abstand-2) 0 0; color: var(--text-leise); font-size: .84rem; }
 
 @media (max-width: 680px) {
-  .meine-uebersicht { grid-template-columns: 1fr; }
-  .meine-vorgaenge-kopf { align-items: stretch; flex-direction: column; }
-  .meine-vorgaenge-kopf .meine-hauptknopf { align-self: flex-start; }
-  .meine-vorgang summary { grid-template-columns: 1fr; }
-  .meine-vorgang-meta { justify-content: space-between; }
+  .meine-vorgaenge-kopf { align-items: flex-start; flex-direction: column; }
 }

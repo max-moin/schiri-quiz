@@ -5,31 +5,31 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="stylesheet" href="stil/ausruestungsbudget.css" />
-  <meta name="apple-mobile-web-app-title" content="Kickers SR" /><title>Mein Ausrüstungsbestand – FV Löbtauer Kickers</title><meta name="robots" content="noindex"><link rel="icon" href="bilder/logo.png"><link rel="stylesheet" href="stil/basis.css"><link rel="stylesheet" href="stil/kopf-fuss.css"><link rel="stylesheet" href="stil/bausteine.css"><link rel="stylesheet" href="stil/anmeldung.css"><link rel="stylesheet" href="stil/profil.css"><link rel="stylesheet" href="stil/ausruestung.css"><link rel="stylesheet" href="stil/ausruestung-buendel.css"><link rel="stylesheet" href="stil/prozess-linie.css"><link rel="stylesheet" href="stil/anfrage-ruecknahme.css"></head>
+  <meta name="apple-mobile-web-app-title" content="Kickers SR" /><title>Mein Ausrüstungsbestand – FV Löbtauer Kickers</title><meta name="robots" content="noindex"><link rel="icon" href="bilder/logo.png"><link rel="stylesheet" href="stil/basis.css"><link rel="stylesheet" href="stil/kopf-fuss.css"><link rel="stylesheet" href="stil/bausteine.css"><link rel="stylesheet" href="stil/einheit.css"><link rel="stylesheet" href="stil/anmeldung.css"><link rel="stylesheet" href="stil/profil.css"><link rel="stylesheet" href="stil/ausruestung.css"><link rel="stylesheet" href="stil/ausruestung-buendel.css"><link rel="stylesheet" href="stil/prozess-linie.css"><link rel="stylesheet" href="stil/anfrage-ruecknahme.css"></head>
 <body>
   <a class="sprungmarke" href="#inhalt">Zum Inhalt springen</a>
   <header class="seiten-kopf"><div class="kopf-innen"><a class="marken-knopf" href="index.html"><img class="wappen" src="bilder/logo.png" alt="" width="40" height="40"><span class="marken-titel">Schiri-Quiz</span></a><a class="sekundaer-button" href="index.html">Zur Vereinsseite</a></div></header>
 <main class="inhalt bestand-seite" id="inhalt" tabindex="-1">
-  <div id="bestand-zugang" class="bestand-hinweis" hidden>
+  <div id="bestand-zugang" class="b-titel" hidden>
     <h1>Mein Ausrüstungsbestand</h1>
     <p>Bitte melde dich zuerst über die Vereinsseite an.</p>
-    <a class="bestand-knopf-haupt" href="modus.html">Zum Anmelden</a>
+    <div class="b-knopfreihe"><a class="b-knopf" href="modus.html">Zum Anmelden</a></div>
   </div>
 
   <div id="bestand-inhalt" hidden>
-    <div class="bestand-kopf">
+    <div class="b-titel">
       <h1>Mein Ausrüstungsbestand</h1>
       <p>Deine Bekleidung und dein Equipment auf einen Blick. Neben dir sieht der Obmann die Liste – so weiß er, was dir noch fehlt.</p>
     </div>
 
-    <div class="bestand-leiste">
-      <button id="bestand-hinzufuegen" type="button" class="bestand-knopf-haupt"><span class="bestand-plus" aria-hidden="true">+</span> Eintrag hinzufügen</button>
+    <div class="b-knopfreihe bestand-leiste">
+      <button id="bestand-hinzufuegen" type="button" class="b-knopf"><span class="bestand-plus" aria-hidden="true">+</span> Eintrag hinzufügen</button>
     </div>
 
     <!-- Das Formular ist zu Beginn verborgen: beim Öffnen der Seite sieht
          man nur den Bestand. Es kommt über den Plus-Knopf oder beim
          Antippen eines Stücks - inline, nicht als Pop-up. -->
-    <form id="bestand-formular" class="bestand-formular" hidden>
+    <form id="bestand-formular" class="b-karte bestand-formular" hidden>
       <input id="bestand-id" type="hidden">
       <h2 id="bestand-formular-titel" tabindex="-1">Neuer Eintrag</h2>
       <div class="bestand-raster">
@@ -86,11 +86,11 @@
         <textarea id="bestand-anmerkung" rows="3" placeholder="Was du dir dazu merken willst"></textarea>
       </label>
       <p id="bestand-meldung" class="bestand-meldung" aria-live="polite"></p>
-      <div class="bestand-formular-aktionen">
-        <button type="submit" class="bestand-knopf-haupt">Speichern</button>
-        <button id="bestand-speichern-weiter" type="submit" class="bestand-knopf" name="weiter" value="ja">Speichern &amp; weiteres hinzufügen</button>
-        <button id="bestand-abbrechen" type="button" class="bestand-knopf">Abbrechen</button>
-        <button id="bestand-loeschen" type="button" class="bestand-knopf bestand-knopf-gefahr" hidden>Eintrag löschen</button>
+      <div class="b-knopfreihe bestand-formular-aktionen">
+        <button type="submit" class="b-knopf">Speichern</button>
+        <button id="bestand-speichern-weiter" type="submit" class="b-knopf-neben" name="weiter" value="ja">Speichern &amp; weiteres hinzufügen</button>
+        <button id="bestand-abbrechen" type="button" class="b-knopf-leise">Abbrechen</button>
+        <button id="bestand-loeschen" type="button" class="b-knopf-leise b-knopf-gefahr bestand-loeschen" hidden>Eintrag löschen</button>
       </div>
     </form>
 
@@ -99,10 +99,10 @@
 
     <section class="bestand-abschnitt">
       <div class="bestand-abschnitt-kopf">
-        <h2>Meine Ausrüstungsanfragen</h2>
-        <button id="bestand-anfrage-stellen" type="button" class="bestand-knopf">Ausrüstung anfragen</button>
+        <h2 class="b-unter">Meine Ausrüstungsanfragen</h2>
+        <button id="bestand-anfrage-stellen" type="button" class="b-knopf-neben">Ausrüstung anfragen</button>
       </div>
-      <section id="bestand-budget" class="bestand-budget" aria-labelledby="bestand-budget-titel" hidden>
+      <section id="bestand-budget" class="b-karte bestand-budget" aria-labelledby="bestand-budget-titel" hidden>
         <div class="bestand-budget-kopf">
           <h3 id="bestand-budget-titel">Ausrüstungsbudget</h3>
           <p><strong>100&nbsp;€</strong> pro Saison für aktive Schiris</p>
@@ -113,10 +113,10 @@
           <li>Auch für Funkfahnen</li>
         </ul>
         <p class="bestand-budget-stand" aria-live="polite"><strong id="bestand-budget-saldo">Persönlicher Restbetrag noch nicht abrufbar</strong></p>
-        <button id="bestand-budget-verlauf-knopf" class="bestand-knopf" type="button" aria-controls="bestand-budget-verlauf" aria-expanded="false" hidden>Buchungen und Saisons</button>
+        <button id="bestand-budget-verlauf-knopf" class="b-knopf-leise" type="button" aria-controls="bestand-budget-verlauf" aria-expanded="false" hidden>Buchungen und Saisons</button>
         <div id="bestand-budget-verlauf" hidden></div>
       </section>
-      <details class="faltung bestand-ablauf">
+      <details class="b-karte b-aufklapper bestand-ablauf">
         <summary>So läuft eine Anfrage ab</summary>
         <ol>
           <li>Du wählst direkt in der Anfrage, ob du selbst kaufen möchtest oder der Verein bestellen soll. Selbst kaufen ist vorausgewählt.</li>

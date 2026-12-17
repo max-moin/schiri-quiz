@@ -20,12 +20,12 @@
    Dokumentkacheln daneben sind entfallen. */
 
 .abzeichen {
-  font-size: .68rem; font-weight: 700;
-  padding: 3px 8px; border-radius: 999px;
-  text-transform: uppercase; letter-spacing: .03em;
+  font-size: .78rem; font-weight: var(--gewicht-stark);
+  padding: 2px var(--abstand-2); border-radius: var(--radius-marke);
+  background: var(--marke-lighter); color: var(--marke-hell);
 }
 .abz-hier { background: var(--green-light); color: var(--green-dark); }
-.abz-extern { background: var(--blau-hell); color: #1d4ed8; }
+.abz-extern { background: var(--marke-lighter); color: var(--marke-hell); }
 
 /* ---------- Regelübersicht ----------
    Das Original des Stadtverbands ist eine Tabelle mit zehn Spalten. Auf
@@ -60,12 +60,12 @@
 /* ---------- Ausklappbare Frage/Antwort ---------- */
 
 .faltung {
-  border: 1px solid var(--border); border-radius: var(--radius-sm);
-  background: var(--card); margin-bottom: 9px; overflow: hidden;
+  border: 1px solid var(--linie); border-radius: var(--radius-karte);
+  background: var(--flaeche); margin-bottom: var(--abstand-2); overflow: hidden;
 }
 .faltung > summary {
   padding: 15px 17px;
-  font-weight: 600; font-size: .92rem; font-family: var(--font-titel);
+  font-weight: var(--gewicht-stark); font-size: .95rem; font-family: var(--font-titel);
   cursor: pointer; list-style: none;
   display: flex; align-items: center; gap: 11px;
   min-height: 44px;
@@ -77,7 +77,7 @@
   transition: transform .18s;
 }
 .faltung[open] > summary::after { content: "−"; }
-.faltung > summary:hover { background: #f9fafb; }
+.faltung > summary:hover { background: var(--flaeche-ruhig); }
 /* .faltung hat overflow:hidden (fuer die runden Ecken). Der Fokusrahmen
    liegt mit outline-offset:2px ausserhalb und wurde dadurch komplett
    weggeschnitten - Tastaturbedienung ohne jede Rueckmeldung. Rahmen nach
@@ -266,9 +266,9 @@
    eine Angabe geradesteht, entscheidet bei widersprüchlichen Quellen alles.
    Kontrast 7,4:1 auf dem hellen Grund, also deutlich über WCAG AA. */
 
-.abz-land { background: #ede9fe; color: #5b21b6; }
-.abz-dfb { background: var(--red-hell); color: #991b1b; }
-.lz-symbol.land { background: #ede9fe; }
+.abz-land { background: var(--karte-gelb-hell); color: var(--text); }
+.abz-dfb { background: var(--red-hell); color: var(--text); }
+.lz-symbol.land { background: var(--karte-gelb-hell); }
 
 /* Gesamtsumme, in der etwas fehlt oder ungeprüft ist. Grün signalisiert
    "fertig" - genau das darf hier nicht stehen, wenn z.B. die Fahrtkosten

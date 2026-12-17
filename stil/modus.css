@@ -37,9 +37,9 @@
 /* Die hervorgehobene Kachel ist die einzige dunkle Flaeche der Seite.
    Genau eine - zwei Hervorhebungen sind keine. */
 .modus-kachel.hervorgehoben {
-  background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
-  border-color: #1d4ed8;
-  color: #fff;
+  background: var(--blau-dunkel);
+  border-color: var(--blau-dunkel);
+  color: var(--flaeche);
 }
 
 .modus-kachel.gesperrt {
@@ -57,10 +57,10 @@
    Unterschied zu .gesperrt: dort fehlt dem Nutzer noch ein Schritt, hier
    fehlt uns noch der Inhalt. */
 .modus-kachel.modus-vorbereitung {
-  background: #f3f4f6;
+  background: var(--flaeche-ruhig);
   border-style: dashed;
   box-shadow: none;
-  color: #4b5563;
+  color: var(--text-leise);
   cursor: not-allowed;
 }
 
@@ -72,7 +72,7 @@
   box-shadow: none;
 }
 
-.modus-pille.vorbereitung { background: var(--karte-gelb-hell); color: #8b5e00; }
+.modus-pille.vorbereitung { background: var(--karte-gelb-hell); color: var(--text); }
 
 .modus-kopf {
   display: flex;
@@ -88,7 +88,7 @@
   gap:10px;
   font-family: var(--font-titel);
   font-size: 1.15rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
 }
 .modus-symbol { width:26px; height:26px; flex:none; }
 .modus-kopf { flex-wrap:wrap; }
@@ -96,29 +96,28 @@
 
 .modus-pille {
   flex: none;
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: 2px var(--abstand-2);
+  border-radius: var(--radius-marke);
   background: var(--marke-lighter);
-  color: var(--marke);
-  font-size: .74rem;
-  font-weight: 700;
-  letter-spacing: .02em;
+  color: var(--marke-hell);
+  font-size: .8rem;
+  font-weight: var(--gewicht-stark);
 }
 
 .hervorgehoben .modus-pille {
   background: rgba(255, 255, 255, .16);
-  color: #fff;
+  color: var(--flaeche);
 }
 
 .modus-pille.erledigt { background: var(--green-light); color: var(--green-dark); }
-.modus-pille.neu      { background: var(--blau-hell);   color: #1d4ed8; }
-.modus-pille.serie    { background: var(--karte-gelb-hell); color: #854d0e; }
+.modus-pille.neu      { background: var(--blau-hell);   color: var(--blau-dunkel); }
+.modus-pille.serie    { background: var(--karte-gelb-hell); color: var(--text); }
 
 .hervorgehoben .modus-pille.erledigt,
 .hervorgehoben .modus-pille.neu,
 .hervorgehoben .modus-pille.serie {
   background: rgba(255, 255, 255, .16);
-  color: #fff;
+  color: var(--flaeche);
 }
 
 .modus-text {
@@ -133,7 +132,7 @@
 .modus-balken {
   height: 6px;
   margin-top: 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   background: var(--marke-lighter);
   overflow: hidden;
 }
@@ -143,12 +142,12 @@
 .modus-balken > span {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   background: var(--green);
   transition: width .3s ease;
 }
 
-.hervorgehoben .modus-balken > span { background: #fff; }
+.hervorgehoben .modus-balken > span { background: var(--flaeche); }
 
 .modus-fuss {
   display: block;
@@ -174,17 +173,17 @@
   min-height: 44px;
   margin-top: 14px;
   padding: 10px 18px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-steuer);
   background: var(--marke);
-  color: #fff;
+  color: var(--flaeche);
   font-size: .95rem;
-  font-weight: 700;
+  font-weight: var(--gewicht-stark);
 }
 
 /* Auf der hervorgehobenen (dunklen) Kachel dreht sich das Verhaeltnis um -
    sonst verschwindet der anthrazitfarbene Knopf im anthrazitfarbenen Grund. */
 .hervorgehoben .modus-aktion {
-  background: #fff;
+  background: var(--flaeche);
   color: var(--marke-dunkel);
 }
 
@@ -202,12 +201,12 @@
   margin-top: 14px;
   padding: 11px 18px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-steuer);
   background: var(--marke);
-  color: #fff;
+  color: var(--flaeche);
   font-family: var(--font-text);
   font-size: .95rem;
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   cursor: pointer;
 }
 
@@ -223,7 +222,7 @@
    Auf keiner anderen Vereinsseite sieht ein Link so aus. */
 .modus-nachsatz a {
   color: var(--marke);
-  font-weight: 600;
+  font-weight: var(--gewicht-stark);
   text-decoration: none;
   border-bottom: 1px solid var(--border);
 }
@@ -241,7 +240,7 @@
 .modus-gastalternative { margin-top: 24px; color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
 .modus-gastalternative a { display: inline-block; padding-block: 10px; color: var(--marke); text-underline-offset: 3px; }
 .modus-weitere{display:grid;gap:16px;grid-column:1 / -1;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
-.modus-gastalternative{border-top:5px solid #23834b;border-radius:14px;background:#edf7ef;padding:16px 20px;color:#21432c}
-.modus-gastalternative p{margin:6px 0;font-size:.9rem}.modus-gastalternative a{color:#175c33;min-height:44px;box-sizing:border-box}
-.modus-kachel:focus-visible, .modus-gastalternative a:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 4px; }
+.modus-gastalternative{border:1px solid var(--linie);border-radius:var(--radius-karte);background:var(--flaeche);padding:16px 20px;color:var(--text)}
+.modus-gastalternative p{margin:6px 0;font-size:.9rem}.modus-gastalternative a{color:var(--text);min-height:44px;box-sizing:border-box}
+.modus-kachel:focus-visible, .modus-gastalternative a:focus-visible { outline: 3px solid var(--blau-dunkel); outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .modus-kachel, .modus-balken > span { transition: none; } }

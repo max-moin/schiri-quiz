@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="stil/basis.css" />
   <link rel="stylesheet" href="stil/kopf-fuss.css" />
   <link rel="stylesheet" href="stil/bausteine.css" />
+  <link rel="stylesheet" href="stil/einheit.css" />
   <link rel="stylesheet" href="stil/anmeldung.css" />
   <link rel="stylesheet" href="stil/profil.css" />
   <link rel="stylesheet" href="stil/hilfe.css" />
@@ -49,7 +50,7 @@
           <label>Rolle<select name="rolle"><option value="">Alle Rollen</option></select></label>
           <label>Zeitpunkt<select name="phase"><option value="">Alle Zeitpunkte</option></select></label>
         </div>
-        <button type="reset">Zurücksetzen</button>
+        <button type="reset" class="b-knopf-leise">Zurücksetzen</button>
       </form>
       <p id="hilfe-suchstatus" role="status"></p>
       <ul id="hilfe-suchergebnisse" class="hilfe-suchergebnisse"></ul>
@@ -57,7 +58,7 @@
     <section class="hilfe-leitfaden hilfe-einstieg" id="hilfe-einstieg" aria-labelledby="einstieg-titel">
       <h2 id="einstieg-titel">Die Website kennenlernen</h2>
       <p>Schritt für Schritt – jederzeit beenden, ohne etwas abzusenden.</p>
-      <button class="knopf-haupt hilfe-tour-start" type="button" data-einstieg-starten><span aria-hidden="true">→</span> Einführungstour</button>
+      <div class="b-knopfreihe"><button class="b-knopf" type="button" data-einstieg-starten>Einführungstour starten</button></div>
       <p class="hilfe-quellen"><a href="einstellungen.html">Zur Einrichtungscheckliste</a></p>
     </section>
     <div class="hilfe-kategorien" id="hilfe-uebersicht">
@@ -72,7 +73,7 @@
       <a class="funktions-kachel" href="mitteilungen.html"><strong>Mitteilungen einstellen</strong><span>Gerätestatus, freiwillige Auswahl und Testmitteilung.</span></a>
       <a class="funktions-kachel" href="modus.html"><strong>Anmeldung und Quiz</strong><span>Zum Wochenquiz, Üben oder Quiz-Duell.</span></a>
       <a class="funktions-kachel" href="ausruestung.html"><strong>Meine Ausrüstung</strong><span>Bestand pflegen, Ausrüstung anfragen und den Verlauf ansehen.</span></a>
-      <a class="funktions-kachel" href="#schiri-treff"><span class="hilfe-icon" aria-hidden="true">☷</span><strong>Unser Schiri-Treff</strong><span>Themen und Protokolle.</span></a>
+      <a class="funktions-kachel" href="#schiri-treff"><strong>Unser Schiri-Treff</strong><span>Themen und Protokolle.</span></a>
       <a class="funktions-kachel" href="melden.html"><strong>Problem melden</strong><span>Technischen Fehler oder Feedback zur Website senden.</span></a>
       <a class="funktions-kachel" href="schiri-werden.html"><strong>Schiedsrichter werden</strong><span>Der Weg zur Pfeife und häufige Fragen.</span></a>
       <a class="funktions-kachel" href="#bedraengt"><strong>Ich werde bedrängt oder bedroht</strong><span>Schutz, Unterstützung und vertrauliche Meldung.</span></a>
@@ -90,7 +91,7 @@
     </div>
     <section class="hilfe-leitfaden" id="dfbnet" aria-labelledby="dfbnet-titel">
       <h2 id="dfbnet-titel">DFBnet: vor deinem Spiel</h2>
-      <p><a href="dfbnet.html" class="knopf-haupt">Alle DFBnet-Hilfethemen öffnen →</a></p>
+      <p><a href="dfbnet.html" class="b-knopf">Alle DFBnet-Hilfethemen öffnen →</a></p>
       <p><a href="spielbericht.html">Nach dem Spiel: Spielbericht Schritt für Schritt →</a></p>
       <p><a href="rote-karte.html">Zum Spieltag-Guide: Rote Karte & Sonderbericht →</a></p>
       <ol class="hilfe-schritte">
@@ -98,7 +99,7 @@
         <li><strong>Sperrtermine aktuell halten</strong><p>Zeiten, an denen du nicht angesetzt werden kannst, im DFBnet eintragen. Bereits angesetzte Spiele werden dadurch nicht automatisch abgesagt.</p></li>
         <li><strong>Ein Spiel zurückgeben?</strong><p>Nutze den Ablauf und die E-Mail-Vorlage unter <a href="vorlagen.html">Absagen</a>. Eine Nachricht allein hebt deine Ansetzung noch nicht auf.</p></li>
       </ol>
-      <details><summary>Originalanleitung und verbindliche Hinweise</summary>
+      <details class="b-aufklapper"><summary>Originalanleitung und verbindliche Hinweise</summary>
         <p>Die <a href="https://www.svf-dresden.de/dokumente/kategorie/schiedsrichter/" target="_blank" rel="noopener noreferrer">Unterlagen des Stadtverbandes</a> enthalten die „DFBnet Anleitung für Schiedsrichter“ und die aktuellen Anweisungen. Menübezeichnungen können je nach DFBnet-Version abweichen.</p>
         <p><a href="https://www.svf-dresden.de/schiedsrichter/infos-fuer-schiedsrichter/" target="_blank" rel="noopener noreferrer">Verbindliche Hinweise des SVF Dresden</a> · Stand der Verlinkung: 11.10.2026.</p>
       </details>
@@ -106,16 +107,16 @@
     </section>
     <section class="hilfe-leitfaden" id="sonderbericht" aria-labelledby="sonderbericht-titel">
       <h2 id="sonderbericht-titel">Meine erste rote Karte / mein erster Sonderbericht</h2>
-      <p><a href="rote-karte.html" class="knopf-haupt">Neuen Spieltag-Guide öffnen →</a></p>
+      <p><a href="rote-karte.html" class="b-knopf">Neuen Spieltag-Guide öffnen →</a></p>
       <p><a href="rote-karte.html#sonderbericht-schreiben">Direkt zur Schreibhilfe und Checkliste</a></p>
-      <a class="hilfe-anrufen" href="tel:+4917674782083">Max anrufen · 0176 74782083</a>
+      <a class="b-knopf hilfe-anrufen" href="tel:+4917674782083">Max anrufen · 0176 74782083</a>
       <p>Ruf Max nach dem Spiel an, wenn du erstmals Rot gegeben hast oder Unterstützung beim Bericht brauchst. Gemeinsam klärt ihr das weitere Vorgehen.</p>
       <ol class="hilfe-schritte">
         <li><strong>Fakten direkt notieren</strong><p>Spielkennung, Spielminute, beteiligte Personen und deine eigene Wahrnehmung festhalten. Wer tat oder sagte was? Den Ablauf sachlich beschreiben, ohne Vermutungen.</p></li>
         <li><strong>Beobachtung von Bewertung trennen</strong><p>Konkrete Handlung und gegebenenfalls den Wortlaut notieren. Angaben deiner Assistenten ausdrücklich als deren Beobachtung kennzeichnen.</p></li>
         <li><strong>Offizielle Vorlage verwenden</strong><p>Den <a href="https://www.svf-dresden.de/dokumente/sonderbericht/" target="_blank" rel="noopener noreferrer">Sonderbericht des SVF Dresden</a> nutzen. Mit Max Vollständigkeit, zuständigen Empfänger und die geltende Abgabefrist klären; den Bericht rechtzeitig selbst übermitteln.</p></li>
       </ol>
-      <details><summary>Was sollte ich vor dem Abschicken prüfen?</summary>
+      <details class="b-aufklapper"><summary>Was sollte ich vor dem Abschicken prüfen?</summary>
         <ul><li>Spiel und beteiligte Personen eindeutig zugeordnet?</li><li>Vorfall, Ablauf und eigene Entscheidung nachvollziehbar beschrieben?</li><li>Nur tatsächlich beobachtete oder klar zugeordnete Angaben enthalten?</li><li>Offizieller Übermittlungsweg und Frist eingehalten?</li></ul>
         <p>Keine Namen oder Berichte im öffentlichen Website-Feedback veröffentlichen. Für eine vertrauliche Rückfrage kannst du <a href="melden.html">ein persönliches Anliegen</a> senden; bei naher Frist Max direkt kontaktieren.</p>
       </details>

@@ -18,9 +18,9 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 
 const OBERGRENZE = {
-  hexFarben: 1378,
-  grossbuchstabenLabels: 42,
-  eckenradien: 42,
+  hexFarben: 643,
+  grossbuchstabenLabels: 6,
+  eckenradien: 34,
 };
 // Erlaubte Schriftstärken. Neue Zwischenwerte (450, 550, 680 …) nicht
 // hinzufügen; Ziel ist 400/500/600/700 plus 800 für den Aufmacher.
@@ -93,4 +93,19 @@ test("stil/einheit.css nimmt nur Tokens", () => {
   assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/, "feste Farbe in einheit.css");
   assert.doesNotMatch(css, /font-weight:\s*\d/, "feste Schriftstärke in einheit.css");
   assert.doesNotMatch(css, /border-radius:\s*[0-9]/, "fester Eckenradius in einheit.css");
+});
+
+test("das Quiz-Bündel style.css führt dieselben Rasterwerte wie stil/basis.css", () => {
+  // quiz.html lädt basis.css nicht; die Tokens stehen dort ein zweites Mal
+  // (17.12.2026). Weichen sie ab, sieht das Quiz anders aus als der Rest.
+  const lese = (datei) => {
+    const text = readFileSync(new URL("../" + datei, import.meta.url), "utf8");
+    const root = text.match(/:root\s*\{[\s\S]*?\n\}/)[0];
+    return Object.fromEntries([...root.matchAll(/--((?:abstand|radius|gewicht|dauer)-[a-z0-9]+):\s*([^;]+);/g)]
+      .map((t) => [t[1], t[2].trim()]));
+  };
+  const basis = lese("stil/basis.css");
+  const quiz = lese("style.css");
+  assert.ok(Object.keys(basis).length >= 20, "Rasterwerte in basis.css nicht gefunden");
+  assert.deepEqual(quiz, basis);
 });

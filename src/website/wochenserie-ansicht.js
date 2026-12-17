@@ -80,10 +80,12 @@ export function erstelleSerienSteuerung({ziel,rpc,anmeldung,bereich='alles'}) {
     laedt=false;ziel.removeAttribute('aria-busy');
     try {
       if(error)throw new Error('Nicht verfügbar');
-      zeichneWochenserie(ziel,data,{bereich});
+      ziel.classList?.remove('serie-fehler');zeichneWochenserie(ziel,data,{bereich});
     } catch {
-      ziel.replaceChildren(element(doc,'p','serie-stand','Deine Serie konnte gerade nicht geladen werden. Deine Antworten bleiben gespeichert.'));
-      const neu=element(doc,'button','serie-neuladen','Erneut versuchen');neu.type='button';neu.dataset.serieNeuladen='';ziel.append(neu);
+      // Einheitlicher Fehlerkasten (stil/einheit.css): ein Satz, eine Aktion.
+      const kasten=element(doc,'div','b-fehler');const reihe=element(doc,'div','b-knopfreihe');
+      const neu=element(doc,'button','b-knopf-neben serie-neuladen','Erneut versuchen');neu.type='button';neu.dataset.serieNeuladen='';reihe.append(neu);
+      kasten.append(element(doc,'p','serie-stand','Deine Serie konnte gerade nicht geladen werden. Deine Antworten bleiben gespeichert.'),reihe);ziel.replaceChildren(kasten);ziel.classList?.add('serie-fehler');
     }
   }
   ziel.addEventListener('click',event=>{if(event.target.closest('[data-serie-neuladen]')&&!laedt)void laden();});

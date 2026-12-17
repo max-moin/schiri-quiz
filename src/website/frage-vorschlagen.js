@@ -78,7 +78,7 @@ function zeichneLoesung(antworten=MC_START){
     const anzahl=Math.min(MC_BUCHSTABEN.length,Math.max(MC_START,antworten));
     const mehrfach=typ==="mehrfachauswahl";
     ziel.innerHTML=MC_BUCHSTABEN.slice(0,anzahl).map((x,i)=>antwortFeld(x,i>=MC_START)).join("")
-      +'<button type="button" id="antwort-hinzufuegen" class="neben-knopf antwort-hinzufuegen">Weitere Antwort hinzufügen</button>'
+      +'<button type="button" id="antwort-hinzufuegen" class="b-knopf-neben antwort-hinzufuegen">Weitere Antwort hinzufügen</button>'
       +feld("richtig",mehrfach?"Welche Antworten sind richtig?":"Welche Antwort ist richtig?",mehrfach?"z. B. A,C":"z. B. B",mehrfach?"Pflichtfeld. Die Buchstaben der richtigen Antworten, mit Komma getrennt.":"Pflichtfeld. Der Buchstabe der richtigen Antwort.");
     $("antwort-hinzufuegen").addEventListener("click",fuegeAntwortHinzu);
     ziel.querySelectorAll("[data-entfernen]").forEach((knopf)=>knopf.addEventListener("click",()=>entferneAntwort(knopf.dataset.entfernen)));

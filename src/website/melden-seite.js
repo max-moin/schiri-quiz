@@ -193,7 +193,7 @@ function zeichneAnmeldeAufforderung() {
       + "bevor der Datensatz angelegt wird.")
   );
 
-  const knopf = el("button", "melden-anmelden", "Anmelden");
+  const knopf = el("button", "b-knopf melden-anmelden", "Anmelden");
   knopf.type = "button";
   knopf.addEventListener("click", async () => {
     const ergebnis = await loginDialog?.oeffne({
@@ -263,7 +263,7 @@ function waehleArt(art) {
   if (!person() && art !== "website") {
     gewaehlteArt = art;
     zeichneAnmeldeAufforderung();
-    const zurueck = el("button", "melden-anmelden", "Website-Feedback ohne Anmeldung");
+    const zurueck = el("button", "b-knopf-neben melden-anmelden", "Website-Feedback ohne Anmeldung");
     zurueck.type = "button";
     zurueck.addEventListener("click", () => { zeichneGeruest(); waehleArt("website"); });
     bereich.appendChild(zurueck);
@@ -399,7 +399,7 @@ function zeichneFormular(art) {
   meldung.setAttribute("role", "status");
   meldung.hidden = true;
 
-  const senden = el("button", "melden-senden", "Meldung abschicken");
+  const senden = el("button", "b-knopf melden-senden", "Meldung abschicken");
   senden.type = "submit";
 
   form.append(meldung, senden);
@@ -505,7 +505,7 @@ function zeigeDank(art, anonym) {
       + "Absichtserklärung, sondern eine Bedingung in der Datenbank."));
   }
 
-  const nochmal = el("button", "melden-anmelden", "Noch etwas melden");
+  const nochmal = el("button", "b-knopf-neben melden-anmelden", "Noch etwas melden");
   nochmal.type = "button";
   nochmal.addEventListener("click", () => waehleArt(art));
   karte.appendChild(nochmal);

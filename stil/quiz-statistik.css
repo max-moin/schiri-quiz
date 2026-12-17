@@ -6,9 +6,9 @@
 .statistik-woche > summary { display: block; cursor: pointer; list-style: none; min-height: 44px; padding: 18px; }
 .statistik-woche > summary::-webkit-details-marker { display: none; }
 .statistik-woche > summary::marker { content: ''; }
-.statistik-woche > summary:hover { background: #f3f6fa; }
-.statistik-woche[open] > summary { background: #f3f6fa; }
-.statistik-woche > summary:focus-visible { outline: 3px solid #1d4ed8; outline-offset: -4px; border-radius: 12px; }
+.statistik-woche > summary:hover { background: var(--flaeche-ruhig); }
+.statistik-woche[open] > summary { background: var(--flaeche-ruhig); }
+.statistik-woche > summary:focus-visible { outline-offset: -4px; }
 .statistik-woche .statistik-balken { display: flex; height: 12px; }
 .statistik-woche .statistik-balken span { border-radius: 0; flex: none; }
 .statistik-balken .richtig { background: #237542; }

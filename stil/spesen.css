@@ -21,11 +21,11 @@
   width: 92px;
   text-align: right;
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
   font-size: .92rem;
   padding: 6px 8px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-steuer);
   background: transparent;
   color: inherit;
 }
@@ -34,19 +34,19 @@
 .q-eingabe.geaendert { border-color: var(--karte-gelb); background: var(--karte-gelb-hell); }
 
 .q-summen { border-top: 1px solid var(--border); }
-.q-summen .q-zeile { font-weight: 600; }
+.q-summen .q-zeile { font-weight: var(--gewicht-stark); }
 /* Gleiche Sprache wie die Personenueberschrift darueber (.person-kopf),
    damit der Block als eigener Abschnitt gelesen wird und nicht als
    Wiederholung der Zeilen davor. */
 .q-summen-kopf {
   padding: 12px 16px 2px;
-  font-size: .72rem; font-weight: 800;
-  text-transform: uppercase; letter-spacing: .07em;
+  font-size: .72rem; font-weight: var(--gewicht-aufmacher);
+  ; letter-spacing: .07em;
   color: var(--muted);
 }
 
 .linkknopf {
-  font: inherit; font-size: inherit; font-weight: 700;
+  font: inherit; font-size: inherit; font-weight: var(--gewicht-titel);
   background: none; border: 0; padding: 0;
   color: var(--marke-dunkel); cursor: pointer;
   text-decoration: underline;
@@ -83,7 +83,7 @@
 
 .feldname {
   display: block;
-  font-size: .79rem; font-weight: 600;
+  font-size: .79rem; font-weight: var(--gewicht-stark);
   color: var(--marke-hell); margin-bottom: 6px;
 }
 
@@ -97,10 +97,10 @@
 .wahl-gruppe { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .wahl-knopf {
   display: inline-flex; align-items: center; justify-content: center;
-  font: inherit; font-weight: 600;
+  font: inherit; font-weight: var(--gewicht-stark);
   padding: 9px 12px; text-align: center;
   border: 1px solid var(--border);
-  background: #fff; color: var(--marke-hell);
+  background: var(--flaeche); color: var(--marke-hell);
   cursor: pointer;
   transition: background .15s, border-color .15s, color .15s;
 }
@@ -108,7 +108,7 @@
   border-color: var(--marke);
   background: var(--marke-lighter);
   color: var(--marke-dunkel);
-  font-weight: 700;
+  font-weight: var(--gewicht-titel);
 }
 
 /* Die eine Stelle fuer Hoehe, Radius und Schriftgrad aller
@@ -121,11 +121,11 @@
 .rechner .haken {
   min-height: 46px;
   font-size: .9rem;
-  border-radius: 11px;
+  border-radius: var(--radius-steuer);
   border-width: 1px;
 }
 .q-eingabe-halter { display: inline-flex; align-items: center; gap: 3px; flex: none; }
-.q-euro { font-weight: 700; font-size: .92rem; }
+.q-euro { font-weight: var(--gewicht-titel); font-size: .92rem; }
 
 
 /* ============================================================
@@ -156,16 +156,16 @@
        steht, und jeder Schritt stellt genau eine Frage. */
     .schritt { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 14px; overflow: hidden; }
     .schritt-kopf { display: flex; align-items: center; gap: 11px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
-    .schritt-nr { width: 26px; height: 26px; border-radius: 50%; background: var(--marke); color: #fff; display: grid; place-items: center; font-size: .78rem; font-weight: 700; flex: none; }
+    .schritt-nr { width: 26px; height: 26px; border-radius: 50%; background: var(--marke); color: var(--flaeche); display: grid; place-items: center; font-size: .78rem; font-weight: var(--gewicht-titel); flex: none; }
     .schritt-kopf h2 { font-family: var(--font-titel); font-size: .97rem; margin: 0; }
     .schritt-koerper { padding: 16px 18px 18px; }
 
-    label { display: block; font-size: .79rem; font-weight: 600; margin-bottom: 6px; color: var(--marke-hell); }
+    label { display: block; font-size: .79rem; font-weight: var(--gewicht-stark); margin-bottom: 6px; color: var(--marke-hell); }
     /* Erklaerender Nachsatz am Etikett: leiser als das Etikett selbst,
        damit er das Feld nicht ueberschreit (22.08.2026). */
-    .etikett-zusatz { font-weight: 500; color: var(--muted); }
-    .feld { width: 100%; padding: 12px 13px; border: 1px solid var(--border); border-radius: 11px; font: inherit; font-size: .9rem; background: #fff; min-height: 46px; }
-    .feld:disabled { background: #f9fafb; color: #9ca3af; }
+    .etikett-zusatz { font-weight: var(--gewicht-betont); color: var(--muted); }
+    .feld { width: 100%; padding: 12px 13px; border: 1px solid var(--border); border-radius: var(--radius-steuer); font: inherit; font-size: .9rem; background: var(--flaeche); min-height: 46px; }
+    .feld:disabled { background: var(--flaeche-ruhig); color: #9ca3af; }
     .hinweis-klein { font-size: .75rem; color: var(--muted); line-height: 1.5; margin: 7px 0 0; }
 
     /* ---------- Ligen als Leiter statt Auswahlliste ----------
@@ -176,31 +176,31 @@
        gedreht. Vorher liefen Tastaturfokus und Screenreader genau
        entgegengesetzt zur Anzeige. */
     .vb-svfd { background: var(--green-light); color: var(--green-dark); }
-    .vb-sfv { background: var(--blau-hell); color: #1d4ed8; }
+    .vb-sfv { background: var(--blau-hell); color: var(--blau-dunkel); }
 
     .haken-reihe { display: flex; flex-wrap: wrap; gap: 8px; }
-    .haken { display: flex; align-items: center; gap: 9px; border: 1.5px solid var(--border); border-radius: 999px; padding: 10px 16px 10px 13px; cursor: pointer; font-size: .85rem; font-weight: 500; background: #fff; user-select: none; min-height: 46px; }
+    .haken { display: flex; align-items: center; gap: 9px; border: 1.5px solid var(--border); border-radius: var(--radius-pille); padding: 10px 16px 10px 13px; cursor: pointer; font-size: .85rem; font-weight: var(--gewicht-betont); background: var(--flaeche); user-select: none; min-height: 46px; }
     .haken input { margin: 0; width: 16px; height: 16px; accent-color: var(--marke); }
-    .haken.an { border-color: var(--marke); background: var(--marke-lighter); font-weight: 600; }
+    .haken.an { border-color: var(--marke); background: var(--marke-lighter); font-weight: var(--gewicht-stark); }
     .haken.gesperrt { opacity: .55; cursor: not-allowed; }
 
     /* ---------- Quittung ---------- */
     .quittung { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; position: sticky; top: 80px; background: var(--card); box-shadow: var(--shadow); }
-    .q-kopf { background: var(--marke); color: #fff; padding: 15px 18px; }
-    .q-kopf h2 { margin: 0; font-size: .95rem; font-family: var(--font-titel); font-weight: 600; }
+    .q-kopf { background: var(--marke); color: var(--flaeche); padding: 15px 18px; }
+    .q-kopf h2 { margin: 0; font-size: .95rem; font-family: var(--font-titel); font-weight: var(--gewicht-stark); }
     .q-kopf .sub { font-size: .74rem; opacity: .7; margin-top: 3px; }
     .person { border-bottom: 1px solid var(--border); }
-    .person-kopf { background: #fafafa; padding: 9px 18px; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--marke-hell); }
-    .q-zeile { display: flex; justify-content: space-between; font-size: .86rem; padding: 10px 18px; gap: 14px; border-bottom: 1px solid #f7f7f8; }
+    .person-kopf { background: var(--flaeche-ruhig); padding: 9px 18px; font-size: .74rem; font-weight: var(--gewicht-titel); letter-spacing: .04em; color: var(--marke-hell); }
+    .q-zeile { display: flex; justify-content: space-between; font-size: .86rem; padding: 10px 18px; gap: 14px; border-bottom: 1px solid var(--linie); }
     .q-zeile:last-child { border-bottom: 0; }
     .q-zeile b { white-space: nowrap; }
-    .q-zeile .klein { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; font-weight: 400; }
-    .q-zeile.person-summe { background: #fcfcfd; font-weight: 600; }
-    .q-zeile.unsicher { background: #fffbeb; }
+    .q-zeile .klein { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; font-weight: var(--gewicht-text); }
+    .q-zeile.person-summe { background: var(--flaeche); font-weight: var(--gewicht-stark); }
+    .q-zeile.unsicher { background: var(--flaeche-ruhig); }
     .q-zeile.unsicher b { color: #854d0e; }
     .q-gesamt { display: flex; justify-content: space-between; padding: 17px 18px; background: var(--green-light); font-size: 1.15rem; align-items: center; font-family: var(--font-titel); }
     .q-gesamt b:last-child { color: var(--green-dark); }
-    .q-haftung { font-size: .74rem; color: #713f12; padding: 13px 18px; background: #fffbeb; border-top: 1px solid #fde68a; line-height: 1.55; margin: 0; }
+    .q-haftung { font-size: .74rem; color: #713f12; padding: 13px 18px; background: var(--flaeche-ruhig); border-top: 1px solid #fde68a; line-height: 1.55; margin: 0; }
 
     /* ---------- Sichtbarer Abschluss (Testrunde 2) ----------
        Woertlich: "Man wusste nicht, wann man fertig ist." Der Rechner
@@ -209,18 +209,18 @@
        darueber und hat nach oben keine Trennlinie: Summe und "was jetzt
        zu tun ist" sollen als EIN Block gelesen werden, nicht als zwei. */
     .q-abschluss { padding: 0 18px 18px; background: var(--green-light); }
-    .q-abschluss-titel { margin: 0 0 4px; font-size: .88rem; font-weight: 700; font-family: var(--font-titel); color: var(--green-dark); }
+    .q-abschluss-titel { margin: 0 0 4px; font-size: .88rem; font-weight: var(--gewicht-titel); font-family: var(--font-titel); color: var(--green-dark); }
     .q-abschluss-text { margin: 0 0 12px; font-size: .8rem; line-height: 1.55; color: var(--marke-hell); }
     .q-drucken {
       display: inline-flex; align-items: center; justify-content: center;
       min-height: 44px; padding: 10px 18px;
-      font: inherit; font-size: .86rem; font-weight: 700;
-      border: 1px solid var(--marke); border-radius: 11px;
-      background: var(--marke); color: #fff; cursor: pointer;
+      font: inherit; font-size: .86rem; font-weight: var(--gewicht-titel);
+      border: 1px solid var(--marke); border-radius: var(--radius-steuer);
+      background: var(--marke); color: var(--flaeche); cursor: pointer;
     }
     .q-drucken:hover { background: var(--marke-dunkel); border-color: var(--marke-dunkel); }
 
-    .lage-marker { display: inline-block; font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; margin-left: 6px; }
+    .lage-marker { display: inline-block; font-size: .72rem; font-weight: var(--gewicht-titel); padding: 3px 9px; border-radius: var(--radius-pille); margin-left: 6px; }
     .lm-dd { background: var(--green-light); color: var(--green-dark); }
     .lm-aus { background: var(--karte-gelb-hell); color: #854d0e; }
     .lm-frag { background: var(--red-hell); color: #991b1b; }
@@ -270,30 +270,30 @@
 .schnell-kopf p { font-size: .84rem; color: var(--muted); margin: 4px 0 14px; }
 .schnell-felder { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
 .schnell-ergebnis { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 10px; margin: 16px 0 0; }
-.schnell-ergebnis > div { background: var(--bg-start); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
-.schnell-ergebnis dt { font-size: .74rem; font-weight: 600; color: var(--muted); }
+.schnell-ergebnis > div { background: var(--bg-start); border: 1px solid var(--border); border-radius: var(--radius-steuer); padding: 10px 12px; }
+.schnell-ergebnis dt { font-size: .74rem; font-weight: var(--gewicht-stark); color: var(--muted); }
 .schnell-ergebnis dd { margin: 2px 0 0; font-family: var(--font-titel); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 .schnell-ergebnis .schnell-gesamt { background: var(--green-light); border-color: transparent; }
 .schnell-gesamt dd { color: var(--green-dark); font-size: 1.35rem; }
 .schnell-annahme { font-size: .78rem; color: var(--muted); margin: 10px 0 0; line-height: 1.45; }
 .schnell-annahme:empty { display: none; }
 .schnell-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.schnell-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); font: inherit; font-size: .82rem; font-weight: 600; color: var(--marke-hell); text-decoration: none; cursor: pointer; }
+.schnell-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius-pille); background: var(--card); font: inherit; font-size: .82rem; font-weight: var(--gewicht-stark); color: var(--marke-hell); text-decoration: none; cursor: pointer; }
 .schnell-link:hover { border-color: var(--marke-hell); }
 .satz-uebersicht { margin-top: 14px; display: grid; gap: 8px; }
-.satz-gruppe { border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
-.satz-gruppe > summary { min-height: 44px; display: flex; align-items: center; padding: 0 14px; font-weight: 700; font-family: var(--font-titel); cursor: pointer; }
+.satz-gruppe { border: 1px solid var(--border); border-radius: var(--radius-steuer); background: var(--card); }
+.satz-gruppe > summary { min-height: 44px; display: flex; align-items: center; padding: 0 14px; font-weight: var(--gewicht-titel); font-family: var(--font-titel); cursor: pointer; }
 .satz-gruppe > summary::-webkit-details-marker { display: none; }
 .satz-gruppe > summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .15s; }
 .satz-gruppe[open] > summary::after { transform: rotate(180deg); }
-.satz-gruppe > summary:focus-visible { outline: 3px solid var(--marke-hell); outline-offset: 2px; border-radius: 12px; }
+.satz-gruppe > summary:focus-visible { outline: 3px solid var(--marke-hell); outline-offset: 2px; border-radius: var(--radius-steuer); }
 .satz-gruppe .satz-tabelle { margin: 0 0 6px; }
 .satz-gruppe .satz-tabelle th:first-child, .satz-gruppe .satz-tabelle td:last-child { padding-inline: 14px; }
 .satz-tabelle { width: 100%; border-collapse: collapse; font-size: .84rem; }
-.satz-tabelle th, .satz-tabelle td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; font-weight: 500; }
-.satz-tabelle thead th { font-size: .72rem; color: var(--muted); font-weight: 600; }
+.satz-tabelle th, .satz-tabelle td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; font-weight: var(--gewicht-betont); }
+.satz-tabelle thead th { font-size: .72rem; color: var(--muted); font-weight: var(--gewicht-stark); }
 .satz-tabelle td { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.satz-verband { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; font-size: .66rem; font-weight: 700; }
+.satz-verband { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: var(--radius-marke); font-size: .66rem; font-weight: var(--gewicht-titel); }
 .genau-titel { font-family: var(--font-titel); font-size: 1.05rem; margin: 6px 0 12px; }
 
 @media (max-width: 880px) {
@@ -315,7 +315,7 @@
     box-shadow: 0 -6px 18px rgba(16, 24, 40, .10);
   }
   .ergebnis-leiste.verdeckt { display: none; }
-  .el-titel { font-size: .8rem; font-weight: 600; color: var(--muted); }
+  .el-titel { font-size: .8rem; font-weight: var(--gewicht-stark); color: var(--muted); }
   .el-betrag {
     margin-left: auto;
     font-family: var(--font-titel);
@@ -326,8 +326,8 @@
   .el-sprung {
     display: inline-flex; align-items: center;
     min-height: 44px; padding: 0 14px;
-    border: 1px solid var(--border); border-radius: 999px;
-    font-size: .8rem; font-weight: 600;
+    border: 1px solid var(--border); border-radius: var(--radius-pille);
+    font-size: .8rem; font-weight: var(--gewicht-stark);
     text-decoration: none; color: var(--marke-hell);
     white-space: nowrap;
   }
@@ -353,7 +353,7 @@
     min-height: 44px;
     padding: 8px 10px;
     border-color: var(--border);
-    background: #fff;
+    background: var(--flaeche);
   }
   .q-zeile { align-items: center; padding: 12px 16px; }
   /* Ohne min-width: 0 schiebt die lange Erklaerzeile links das Feld aus
@@ -401,20 +401,20 @@
   .quittung {
     position: static;
     box-shadow: none;
-    border: 1px solid #999;
+    border: 1px solid var(--marke-hell);
     break-inside: avoid;
   }
-  .q-kopf { background: #fff; color: #000; border-bottom: 1px solid #999; }
+  .q-kopf { background: var(--flaeche); color: var(--text); border-bottom: 1px solid var(--marke-hell); }
   .q-kopf .sub { opacity: 1; }
-  .q-gesamt { background: #fff; border-top: 1px solid #999; }
-  .q-haftung { background: #fff; color: #000; }
+  .q-gesamt { background: var(--flaeche); border-top: 1px solid var(--marke-hell); }
+  .q-haftung { background: var(--flaeche); color: var(--text); }
   /* Eingabefeld auf dem Papier: nur noch die Zahl. */
   .q-eingabe {
     width: 78px; min-height: 0; padding: 0;
-    border: 0; background: transparent; color: #000;
+    border: 0; background: transparent; color: var(--text);
   }
   .q-eingabe.geaendert { background: transparent; }
 }
 .spesen-werkzeuge { display:flex; flex-wrap:wrap; gap:.75rem; margin:1.25rem 0; }
 .spesen-werkzeuge button { min-height:44px; cursor:pointer; }
-.spesen-werkzeuge button[aria-pressed="false"] { background:white; color:#1f2937; border:1px solid #64748b; }
+.spesen-werkzeuge button[aria-pressed="false"] { background:white; color:var(--marke); border:1px solid var(--marke-hell); }

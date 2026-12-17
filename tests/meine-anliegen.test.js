@@ -69,7 +69,8 @@ test("Vorgaenge bleiben kompakt und zeigen Details erst nach dem Oeffnen", () =>
   assert.match(js, /document\.createElement\("summary"\)/);
   assert.match(css, /min-height: 44px/);
   assert.doesNotMatch(html, /Anonym gesendetes Website-Feedback erscheint hier nicht/);
-  assert.match(html, /aria-label="Neue Idee oder Rückmeldung"/);
+  // Sichtbares Wort statt "Neu" mit abweichendem Vorlesetext (17.12.2026).
+  assert.match(html, /href="melden.html">Neues Anliegen</);
 });
 
 test("Ausruestungsanfragen stehen mit unter den eigenen Vorgaengen", () => {
