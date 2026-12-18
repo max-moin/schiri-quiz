@@ -25,10 +25,12 @@
 
 .bestand-budget-regeln li {
   padding: 4px 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-pille);
   background: var(--marke-lighter);
   color: var(--text);
   font-size: .83rem;
 }
 
 .bestand-budget-stand { margin: 0; font-size: .9rem; }
+.bestand-budget-erklaerung { margin: var(--abstand-2) 0 0; font-size: .86rem; color: var(--text-leise); line-height: 1.5; }
+.bestand-budget-regeln[hidden] + .bestand-budget-stand { margin-top: var(--abstand-3); }

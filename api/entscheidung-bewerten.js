@@ -294,6 +294,10 @@ export function bereinigeEntscheidung(antwort) {
 
 export async function pruefeFreieEntscheidung(antwort, kontext, {nachfragen = false} = {}) {
   const brauchtBegruendung = kontext.fordert_begruendung === true;
+  // Stufe 2 (17.12.2026): Begründung ist Pflicht, wird aber nicht geprüft und
+  // zählt nicht. Kein KI-Aufruf; richtig:true lässt die Gesamtnote unberührt,
+  // geprueft:false sorgt für die neutrale Anzeige.
+  const pruefeBegruendung = brauchtBegruendung && kontext.begruendung_pruefen !== false;
   const ortNoetig = ortWirdVerlangt(antwort, kontext);
   const ort = { gleichwertig: true, feedback: null };
   const begruendung = { richtig: false, feedback: null };
@@ -303,14 +307,14 @@ export async function pruefeFreieEntscheidung(antwort, kontext, {nachfragen = fa
       ort.gleichwertig = lokal === true;
       if (lokal === null) ort.feedback = 'Die freie Ortsangabe wurde bei falscher Grundentscheidung nicht zusätzlich geprüft.';
     }
-    if (brauchtBegruendung) begruendung.feedback = 'Die Entscheidung ist nicht richtig. Die Begründung kann das nicht ausgleichen.';
+    if (pruefeBegruendung) begruendung.feedback = 'Die Entscheidung ist nicht richtig. Die Begründung kann das nicht ausgleichen.';
   } else {
     const lokal = ortNoetig ? vergleicheOrtLokal(antwort.fortsetzung_ort, kontext.fortsetzung_ort) : true;
     if (lokal !== null) ort.gleichwertig = lokal;
     if (lokal === false) {
       ort.feedback = 'Die Ortsangabe bezeichnet einen anderen regeltechnischen Anknüpfungspunkt.';
-      if (brauchtBegruendung) begruendung.feedback = 'Der Ausführungsort ist nicht richtig. Die Begründung kann das nicht ausgleichen.';
-    } else if (brauchtBegruendung) {
+      if (pruefeBegruendung) begruendung.feedback = 'Der Ausführungsort ist nicht richtig. Die Begründung kann das nicht ausgleichen.';
+    } else if (pruefeBegruendung) {
       // One compact request for all necessary free fields. No names, PINs or IDs.
       const apiKey = process.env.GEMINI_API_KEY;
       if (!apiKey) throw new Error('GEMINI_API_KEY fehlt');
@@ -337,7 +341,7 @@ Falls ort vorhanden: anhand der konkreten Szene sinngemäße Gleichwertigkeit pr
       Object.assign(ort, await vergleicheOrtMitGemini(process.env.GEMINI_API_KEY, geminiModellFuer('GEMINI_ENTSCHEIDUNGS_MODELL'), kontext.frage_text, antwort.fortsetzung_ort, kontext.fortsetzung_ort));
     }
   }
-  if (brauchtBegruendung) antwort._begruendung = begruendung;
+  if (brauchtBegruendung) antwort._begruendung = pruefeBegruendung ? begruendung : { richtig: true, geprueft: false, feedback: null };
   else delete antwort.begruendung;
   return ort;
 }

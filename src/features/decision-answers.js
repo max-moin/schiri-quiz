@@ -892,7 +892,19 @@
       liste.appendChild(strafenZeile(
         teilnoteOk(e.strafe_richtig, e.strafziel_richtig, e.rolle_richtig, e.rueckennummer_richtig),
         strafenAusAntwort(gegeben), strafenAusAntwort(loesung)));
-      if (loesung.fordert_begruendung === true) {
+      if (loesung.fordert_begruendung === true && e.begruendung_richtig == null) {
+        // Stufe 2 (17.12.2026): Pflichtbegründung ohne Bewertung. Der Schiri
+        // sieht seinen Text neutral; die Lösung zeigen die Zeilen darüber,
+        // die Erklärung kommt über "Erklär mir".
+        const li = document.createElement('li');
+        li.className = 'entscheidung-ergebnis-zeile offen';
+        const text = document.createElement('span');
+        const stark = document.createElement('strong');
+        stark.textContent = 'Deine Begründung';
+        text.append(stark, document.createTextNode(`: ${gegeben.begruendung || '—'}`));
+        li.append(text);
+        liste.appendChild(li);
+      } else if (loesung.fordert_begruendung === true) {
         liste.appendChild(ergebnisZeile('Begründung', e.begruendung_richtig === true,
           gegeben.begruendung || 'Keine Begründung', loesung.begruendung_muster || ''));
         if (e.begruendung_feedback) {

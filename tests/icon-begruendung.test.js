@@ -82,3 +82,22 @@ test('Formular, vierte Ergebniszeile und reduzierte Bewegung sind verdrahtet',()
  assert.match(js,/frage.fordert_begruendung === true/);assert.match(js,/text.maxLength = 600/);assert.match(js,/e.begruendung_richtig === true/);
  assert.match(readFileSync(new URL('../stil/wochen-entscheidung.css',import.meta.url),'utf8'),/prefers-reduced-motion:no-preference/);
 });
+test('Ungeprüfte Pflichtbegründung (Stufe 2) ruft keine KI und zählt nicht',async t=>{
+ env(t);t.mock.method(globalThis,'fetch',async()=>{throw new Error('kein KI-Aufruf erwartet');});
+ const a=antwort();await pruefeFreieEntscheidung(a,{...kontext,begruendung_pruefen:false,begruendung_muster:null});
+ assert.deepEqual(a._begruendung,{richtig:true,geprueft:false,feedback:null});
+ assert.equal(a.begruendung,'Stoppt einen aussichtsreichen Angriff.');
+ const falsch=antwort();await pruefeFreieEntscheidung(falsch,{...kontext,kern_richtig:false,begruendung_pruefen:false});
+ assert.deepEqual(falsch._begruendung,{richtig:true,geprueft:false,feedback:null});
+ assert.match(pruefeVollstaendig({...antwort(),begruendung:' '},{...kontext,begruendung_pruefen:false}),/Begründung fehlt/);
+});
+test('Migration für die drei Begründungsstufen hält bestehende Fragen auf KI-Prüfung',()=>{
+ const sql=readFileSync(new URL('../supabase/migrations/20261217180331_begruendung_ungeprueft.sql',import.meta.url),'utf8');
+ assert.match(sql,/add column begruendung_pruefen boolean not null default true/);
+ assert.match(sql,/not fordert_begruendung or not begruendung_pruefen/);
+ assert.match(sql,/_begruendung,geprueft/);
+});
+test('Ungeprüfte Begründung erscheint im Ergebnis neutral, ohne Haken oder Kreuz',()=>{
+ const js=readFileSync(new URL('../src/features/decision-answers.js',import.meta.url),'utf8');
+ assert.match(js,/e\.begruendung_richtig == null/);assert.match(js,/entscheidung-ergebnis-zeile offen/);assert.match(js,/Deine Begründung/);
+});

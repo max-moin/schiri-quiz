@@ -78,7 +78,7 @@
 .fg-bereich-summary { display: flex; align-items: center; justify-content: space-between;
   gap: 14px; cursor: pointer; list-style: none; margin-bottom: 12px; }
 .fg-bereich-summary::-webkit-details-marker { display: none; }
-.fg-bereich-summary h2 { display: flex; align-items: center; gap: 9px; margin: 0;
+.fg-bereich-summary h2 { flex: 1; display: flex; align-items: center; gap: 9px; margin: 0;
   font-size: 1.18rem; }
 .fg-bereich-summary > span { color: var(--fg-leise); font-size: .84rem; }
 .fg-bereich-summary::before { content: "▾"; color: var(--fg-leise); font-size: .82rem; }
@@ -295,6 +295,7 @@
   .fg-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fg-buendel { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fg-buendel-kopf, .fg-buendel-notiz { grid-column: 1 / -1; }
+  .fg-anfrage-personengruppe .fg-liste, .fg-anfrage-personengruppe .fg-buendel { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 960px) {
@@ -350,11 +351,11 @@
   margin-bottom: 22px; padding: 0 0 .45rem; }
 .fg-arbeitsnav button, .fg-textknopf, .fg-bestand-sprung { border: 1px solid transparent;
   border-radius: var(--radius-steuer); padding: .5rem .7rem; min-height: 40px; font: inherit;
-  color: #334455; background: transparent; cursor: pointer; }
-.fg-arbeitsnav button[aria-pressed=true] { border-color: #cdd7e3; background: #edf2f8; color: #24384d; font-weight: var(--gewicht-titel); }
-.fg-arbeitsnav button span { margin-left: .3rem; padding: .1rem .34rem; background: #e8edf2; border-radius: var(--radius-pille); font-size: .79em; }
-.fg-arbeitsnav button:hover, .fg-textknopf:hover, .fg-bestand-sprung:hover { background: #f0f3f6; }
-.fg-arbeitsnav button:focus-visible, .fg-textknopf:focus-visible, .fg-heim:focus-visible, .fg-info:focus-visible { outline: 2px solid #285782; outline-offset: 3px; }
+  color: var(--marke-hell); background: transparent; cursor: pointer; }
+.fg-arbeitsnav button[aria-pressed=true] { border-color: var(--linie); background: var(--marke-lighter); color: var(--marke); font-weight: var(--gewicht-titel); }
+.fg-arbeitsnav button span { margin-left: .3rem; padding: .1rem .34rem; background: var(--marke-lighter); border-radius: var(--radius-pille); font-size: .79em; }
+.fg-arbeitsnav button:hover, .fg-textknopf:hover, .fg-bestand-sprung:hover { background: var(--flaeche-ruhig); }
+.fg-arbeitsnav button:focus-visible, .fg-textknopf:focus-visible, .fg-heim:focus-visible, .fg-info:focus-visible { outline: 2px solid var(--marke); outline-offset: 3px; }
 .fg-anfrage-personengruppe .fg-zeile, .fg-buendel { background: var(--flaeche); }
 .fg-anfrage-personengruppe .fg-liste { margin-top: .65rem; }
 .fg-zeile { border: 1px solid var(--fg-linie); }
@@ -365,7 +366,7 @@
 .fg-fall-details { padding: .55rem .85rem; background: var(--flaeche-ruhig); border-radius: var(--radius-steuer); }
 [data-fg-panel][hidden], .fg-fall-details[hidden] { display: none; }
 .fg-info { align-self: flex-start; width: 36px; min-height: 36px; border-radius: 50%;
-  border: 1px solid #ced8e2; background: var(--flaeche); color: #2e567c; font: var(--gewicht-titel) 1rem Georgia, serif; cursor: pointer; }
+  border: 1px solid var(--linie); background: var(--flaeche); color: var(--marke); font: var(--gewicht-titel) 1rem Georgia, serif; cursor: pointer; }
 .fg-bestand-sprung { text-decoration: underline; padding-left: 0; }
 .fg-notiz small { color: var(--fg-leise); font-weight: var(--gewicht-text); }
 .fg-kontingent { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .14rem .55rem; align-items: baseline;
@@ -390,10 +391,16 @@
 .fg-gruppenkasse, .fg-verlauf-zahlung { justify-content: space-between; align-items: baseline; }
 .fg-verlauf-zahlung > :nth-child(2) { flex: 1; }
 .fg-verlauf-zahlung svg { width: 20px; }
+.fg-notiz > span { display: block; }
+.fg-vereinsregel { margin-top: var(--abstand-6); }
+.fg-vereinsregel .fg-mini { justify-content: space-between; }
+.fg-vereinsregel .fg-mini > div { flex: 1; }
+.fg-vereinsregel .fg-mini strong { font-variant-numeric: tabular-nums; }
 .fg-dialog-auswahl .fg-kosten label { display: grid; gap: .3rem; padding: 5px 0 11px; }
 @media (min-width: 950px) { .fg-personengruppen { grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; } }
 @media (max-width: 560px) {
   .fg-arbeitskopf { flex-wrap: wrap; }
+  .fg-finanz-tabelle th, .fg-finanz-tabelle td { padding: .45rem .3rem; font-size: .84rem; }
   .fg-fall-meta { grid-template-columns: minmax(0, 1fr); }
   .fg-arbeitsnav button { padding-inline: .5rem; }
 }

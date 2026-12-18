@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { budgetSaldo, richteBudgetkarteEin } from "../src/website/ausruestungsbudget.js";
+import { budgetErklaerung, budgetSaldo, richteBudgetkarteEin } from "../src/website/ausruestungsbudget.js";
 import { ladeVereinsSaison, saisonJahr } from "../src/features/vereins-saison.js";
 
 const vereinsnamen = ["FV Löbtauer Kickers", "Löbtauer Kickers"];
@@ -73,4 +73,15 @@ test("Saisonstandard Berlin, Vereinsdatum beim persönlichen Abruf bevorzugen", 
   };
   assert.equal(await ladeVereinsSaison({ jetzt, datenbank, person, fetchFn }), 2026);
   assert.equal(await ladeVereinsSaison({ jetzt, datenbank, person, fetchFn: async () => { throw Error("offline"); } }), 2027);
+});
+
+test("Erklärung: Schiri sieht, warum der Rest stimmt; Anwärter sieht die Zwei-Trikot-Regel", () => {
+  const schiri = budgetErklaerung({ aktiviert: true, berechtigt: true, jahr: 2026, rest_cent: 3250,
+    buchungen: [{ status: "gebucht", betrag: 3600 }, { status: "pruefen", betrag: 3600 }] });
+  assert.match(schiri, /2026\/27.*schon abgezogen/);
+  assert.match(schiri, /Kauf über 36,00\s€ passt nicht/);
+  const anwaerter = budgetErklaerung({ aktiviert: true, berechtigt: false, jahr: 2026, nutzbar_ab: 2027 });
+  assert.match(anwaerter, /zwei Trikots/);
+  assert.match(anwaerter, /Ab Saison 2027\/28.*100 €/);
+  assert.equal(budgetErklaerung({ aktiviert: false }), "");
 });

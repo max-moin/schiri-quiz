@@ -29,6 +29,12 @@ ausführen. Neue Änderungen einzeln einspielen (Supabase-MCP
 | `20261216174416_vorstandsportal_kontingent_und_abrechnungen` | `20261216183030` | |
 | `20261216183118_persoenliche_auslagen_und_anwaertertopf` | `20261216183512` | |
 | `20261216191449_manuelle_erstattung_sammelerinnerung` | `20261216191744` | |
+| `20261217180331_begruendung_ungeprueft` | `20261217180331` | 17.12. live, Datei nachträglich auf Live-Nummer umbenannt |
+| `20261217185732_vereinsregel_nachtraeglich` | `20261217185732` | 17.12. live · `obmann_vereinsregel_freigeben`: Anwärter-Trikots (max. 2) und Assistentenfahnen nachträglich ohne Vorstand freigeben |
+| `20261217185843_budget_nachbuchung_saison_2026` | `20261217185843` | 17.12. live · einmalige Nachbuchung der Budget-Käufe 2026/27 vor dem Budgetstart (9 Buchungen, eine davon „pruefen“) |
+| `20261217190024_freigabe_vereinsregel_liste` | `20261217190024` | 17.12. live · `freigabe_vereinsregel`: Vorstandsseite zeigt Vereinsregel-Freigaben zur Kenntnis |
+| `20261217190328_gruppenkasse_events` | `20261217190328` | 17.12. live · `bestellung.gruppe_soll_jahr`, Kasse 2025 mit Soccer-Golf, `gruppenkasse_erwartet`, Grenze zählt Bestellungen mit |
+| `20261218190850_peter_trikot_verein_uebernimmt` | `20261218190850` | 18.12. live · Peter G.: 32,50 € Budget, 3,50 € Verein (vor der Budgetregel angefragt) |
 
 Vor dem 26.09. weichen die Nummern ebenfalls häufig ab (Juli–September,
 v1–v161). Diese Altlast ist vollständig live und wird nicht mehr angefasst.

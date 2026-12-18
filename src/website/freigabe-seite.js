@@ -42,7 +42,7 @@ import {
   bestandsKurztext, bestandsSymbol,
 } from "./freigabe-bestand.js";
 import { kostenstelle, finanzAnsicht, vereinsbedarfAnsicht, TOPF } from "./freigabe-finanzen.js";
-import { kontingentKarte, bildschirmRegister } from "./freigabe-arbeitsliste.js";
+import { kontingentKarte, bildschirmRegister, vereinsregelAnsicht } from "./freigabe-arbeitsliste.js";
 
 const bereich = document.getElementById("freigabeBereich");
 const zugriff = erstelleFreigabeZugriff({
@@ -65,6 +65,7 @@ let kostenFehler = false;
 let finanzen = null;
 let finanzJahr = null;
 let vereinsbedarf = [];
+let vereinsregel = [];
 let register = "freigaben";
 let kontext = { kontingente: {}, faelle: {}, zahlungsverlauf: [] };
 let abrechnungen = { abrechnungen: [], gruppenkasse: [], gesperrte_ids: [], auslagen: [] };
@@ -228,7 +229,7 @@ function kopf() {
   const persoenlich = zugangsinfo?.art === "dauerhaft" && zugangsinfo?.name;
   return `
     <section class="fg-kopf fg-arbeitskopf">
-      <div><p class="fg-kicker">${sicher(stand.verein)} · Saison ${sicher(stand.saison?.bezeichnung)}</p>
+      <div><p class="fg-kicker">Saison ${sicher(stand.saison?.bezeichnung)}</p>
       <h1>Arbeitsliste</h1></div>
       ${persoenlich ? `<div class="fg-identitaet">
         <span class="fg-zugang-label">Persönlicher Zugang</span>
@@ -282,7 +283,7 @@ function entscheidungsKarte(zeile) {
       ${zugangsinfo?.art === "dauerhaft" ? `<button type="button" class="fg-bestand-sprung"
         data-bestand-oeffnen="${sicher(zeile.person)}" data-bestand-id="${sicher(fall?.person_id)}">
         Bestand ansehen</button>` : ""}
-      <label class="fg-notiz">Notiz <small>(optional)</small>
+      <label class="fg-notiz"><span>Notiz <small>(optional)</small></span>
         <input type="text" data-notiz maxlength="200"
                value="${sicher(entwurf?.notiz)}" placeholder="Wird dem Schiedsrichter angezeigt" />
       </label>
@@ -421,11 +422,20 @@ function vorgemerkteAuslagen() {
 }
 
 function gruppenkasse() {
-  return `<section class="fg-abschnitt"><h2>Gruppenzuschlag</h2>
-    ${abrechnungen.gruppenkasse.length ? `<ul class="fg-mini-liste">${abrechnungen.gruppenkasse.map(k => `<li class="fg-mini fg-gruppenkasse"><div>
-      <b>Soll-Saison ${saisonLabel(k.jahr)}</b><small>${euro(k.bezahlt_cent)} bezahlt · Rahmen 200 €</small>
-      </div><strong>${euro(k.frei_cent)} frei</strong></li>`).join("")}</ul>` : '<p class="fg-leer">Keine bestätigte Soll-Saison erfasst.</p>'}
-  </section>`;
+  const erwartet = abrechnungen.gruppenkasse_erwartet;
+  const kassen = abrechnungen.gruppenkasse || [];
+  if (!kassen.length && !erwartet) return "";
+  return `<section class="fg-abschnitt"><h2>Gruppenkasse · Events</h2>
+    <p class="fg-hinweis">Erfüllen alle das Soll, gibt der Verein 200 € je Saison für ein gemeinsames Event.</p>
+    <ul class="fg-mini-liste">
+    ${erwartet ? `<li class="fg-mini fg-gruppenkasse"><div><b>Soll-Saison ${saisonLabel(erwartet.jahr)}</b>
+      <small>Erwartet, sobald das Soll erfüllt ist</small></div><strong>${euro(erwartet.cent)}</strong></li>` : ""}
+    ${kassen.map(k => `<li class="fg-mini fg-gruppenkasse"><div>
+      <b>Soll-Saison ${saisonLabel(k.jahr)}</b><small>${(k.ausgaben || []).length
+        ? k.ausgaben.map(a => `${sicher(a.titel)} ${datum(a.am)} · ${euro(a.cent)}`).join("<br>")
+        : "Noch nichts ausgegeben"}</small>
+      </div><strong>${euro(k.frei_cent)} frei</strong></li>`).join("")}
+    </ul></section>`;
 }
 
 function aktionsDialog(titel, inhalt, text, ausfuehren) {
@@ -490,6 +500,7 @@ function zeichne() {
       ${rechnung.ohnePreis ? `<p class="fg-warnung">${rechnung.ohnePreis} ohne Preis · Summe unvollständig</p>` : ""}
       ${offen.length ? `<div class="fg-personengruppen">${gruppiereNachPerson(offen).map(entscheidungsGruppe).join("")}</div>` : '<p class="fg-leer">Keine offenen Freigaben.</p>'}
       ${vereinsbedarfAnsicht(vereinsbedarf)}
+      ${vereinsregelAnsicht(vereinsregel)}
     </section>
     <section id="fg-register-zahlungen" data-fg-panel="zahlungen" class="fg-abschnitt">
       <h2>Zahlungen</h2>
@@ -673,13 +684,14 @@ async function laden() {
       zugriff.dashboard(token),
       zugriff.zugang(token),
     ]);
-    const [topf, summen, bedarf, arbeitskontext, abrechnungsdaten] = await Promise.allSettled([
+    const [topf, summen, bedarf, arbeitskontext, abrechnungsdaten, regel] = await Promise.allSettled([
       zugriff.kostenstellen(token), zugriff.finanzen(token, finanzJahr), zugriff.vereinsbedarf(token), zugriff.vorstandKontext(token),
-      zugriff.abrechnungen(token),
+      zugriff.abrechnungen(token), zugriff.vereinsregel(token),
     ]);
     kostenstellen = topf.status === "fulfilled" ? topf.value : null;
     kostenFehler = topf.status === "rejected" && topf.reason?.code !== "PGRST202";
     finanzen = summen.status === "fulfilled" ? summen.value : null;
+    vereinsregel = regel.status === "fulfilled" && Array.isArray(regel.value) ? regel.value : [];
     vereinsbedarf = bedarf.status === "fulfilled" && Array.isArray(bedarf.value) ? bedarf.value : [];
     kontext = arbeitskontext.status === "fulfilled" && arbeitskontext.value ? arbeitskontext.value : {kontingente: {}, faelle: {}, zahlungsverlauf: []};
     abrechnungen = { abrechnungen: [], gruppenkasse: [], gesperrte_ids: [], auslagen: [], ...(abrechnungsdaten.value || {}) };

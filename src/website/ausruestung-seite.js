@@ -638,6 +638,7 @@ $("bestand-loeschen").onclick = async (e) => {
 richteBudgetkarteEin({ anmeldung, karte: $("bestand-budget"), vereinsnamen: [VEREIN.name, VEREIN.kurz],
   lade: (p) => rpc.rpc("mein_ausruestungsbudget", { p_schiedsrichter_id: p.id, p_pin: p.pin }),
   saldo: $("bestand-budget-saldo"), verlauf: $("bestand-budget-verlauf"), knopf: $("bestand-budget-verlauf-knopf"),
+  erklaerung: $("bestand-budget-erklaerung"), regeln: $("bestand-budget-regeln"),
 });
 if (ich()) {
   $("bestand-inhalt").hidden = false;

@@ -86,6 +86,8 @@
 .entscheidung-ergebnis-zeile { display: grid; grid-template-columns: 28px 1fr; gap: 9px; align-items: start; border: 1px solid; border-radius: var(--radius-steuer); padding: 10px 12px; }
 .entscheidung-ergebnis-zeile.gut { border-color: #86c59b; background: var(--flaeche-ruhig); }
 .entscheidung-ergebnis-zeile.schlecht { border-color: #efa4a4; background: var(--flaeche-ruhig); }
+/* Ungeprüfte Pflichtbegründung: ohne Haken/Kreuz, neutraler Rand. */
+.entscheidung-ergebnis-zeile.offen { grid-template-columns: 1fr; border-color: var(--linie); background: var(--flaeche); }
 .entscheidung-ergebnis-marke { font-size: 1.2rem; font-weight: var(--gewicht-aufmacher); }
 .entscheidung-ergebnis-zeile small { display: block; margin-top: 3px; }
 .entscheidung-ort-feedback { font-size: .9rem; color: #7f1d1d; }

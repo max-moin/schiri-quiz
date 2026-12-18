@@ -13,7 +13,22 @@ export function budgetSaldo(daten) {
   return offen;
 }
 
-export function richteBudgetkarteEin({ anmeldung, karte, vereinsnamen, lade, saldo, verlauf, knopf }) {
+// Ein Satz, warum die Zahl stimmt (Schiri) bzw. was für Anwärter gilt.
+export function budgetErklaerung(daten) {
+  if (!daten?.aktiviert || !Number.isSafeInteger(daten.jahr)) return "";
+  if (daten.berechtigt) {
+    const pruefen = (daten.buchungen || []).filter(b => b.status === "pruefen")
+      .reduce((s, b) => s + (Number(b.betrag) || 0), 0);
+    return `Gerechnet ab Beginn der Saison ${saisonLabel(daten.jahr)}: Alles, was du in dieser Saison über dein Budget bekommen hast, ist schon abgezogen. Jede Buchung steht unter „Buchungen und Saisons“.${
+      pruefen > 0 ? ` Ein Kauf über ${geld(pruefen)} passt nicht mehr ganz hinein und wird noch vom Obmann geklärt.` : ""}`;
+  }
+  if (Number.isSafeInteger(daten.nutzbar_ab) && daten.nutzbar_ab > daten.jahr) {
+    return `Als Anwärter bekommst du in deiner ersten Saison zwei Trikots vom Verein, ohne Abzug. Weitere Ausrüstung gibt es in dieser Saison nicht. Ab Saison ${saisonLabel(daten.nutzbar_ab)} hast du dann 100 € pro Saison.`;
+  }
+  return "";
+}
+
+export function richteBudgetkarteEin({ anmeldung, karte, vereinsnamen, lade, saldo, verlauf, knopf, erklaerung, regeln }) {
   if (!karte) return;
   let version = 0;
   const zuklappen = () => {
@@ -29,6 +44,8 @@ export function richteBudgetkarteEin({ anmeldung, karte, vereinsnamen, lade, sal
     const abfrage = ++version;
     karte.hidden = true;
     if (saldo) saldo.textContent = offen;
+    if (erklaerung) { erklaerung.textContent = ""; erklaerung.hidden = true; }
+    if (regeln) regeln.hidden = false;
     if (knopf) knopf.hidden = true;
     verlauf?.replaceChildren();
     zuklappen();
@@ -41,6 +58,11 @@ export function richteBudgetkarteEin({ anmeldung, karte, vereinsnamen, lade, sal
         if (!ergebnis.data || !Number.isSafeInteger(ergebnis.data.jahr)) return;
         const daten = ergebnis.data;
         saldo.textContent = budgetSaldo(daten);
+        if (erklaerung) {
+          erklaerung.textContent = budgetErklaerung(daten);
+          erklaerung.hidden = !erklaerung.textContent;
+        }
+        if (regeln) regeln.hidden = !daten.berechtigt && daten.nutzbar_ab > daten.jahr;
         karte.hidden = false;
         if (daten.berechtigt) zeigeVerlauf(daten, knopf, verlauf);
         return;
