@@ -35,6 +35,7 @@ ausführen. Neue Änderungen einzeln einspielen (Supabase-MCP
 | `20261217190024_freigabe_vereinsregel_liste` | `20261217190024` | 17.12. live · `freigabe_vereinsregel`: Vorstandsseite zeigt Vereinsregel-Freigaben zur Kenntnis |
 | `20261217190328_gruppenkasse_events` | `20261217190328` | 17.12. live · `bestellung.gruppe_soll_jahr`, Kasse 2025 mit Soccer-Golf, `gruppenkasse_erwartet`, Grenze zählt Bestellungen mit |
 | `20261218190850_peter_trikot_verein_uebernimmt` | `20261218190850` | 18.12. live · Peter G.: 32,50 € Budget, 3,50 € Verein (vor der Budgetregel angefragt) |
+| `20261219003400_fehlbetrag_wahl` | `20261219003400` | 19.12. live · Fehlbetrag bei Freigabe: Verein übernimmt oder nächstes Budget |
 
 Vor dem 26.09. weichen die Nummern ebenfalls häufig ab (Juli–September,
 v1–v161). Diese Altlast ist vollständig live und wird nicht mehr angefasst.

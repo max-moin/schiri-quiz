@@ -92,8 +92,9 @@
 .fg-anfrage-person-kopf h3 { margin: 0; font-size: 1.08rem; }
 .fg-anfrage-person-kopf small { color: var(--fg-leise); }
 .fg-anfrage-person-kopf strong { font-variant-numeric: tabular-nums; text-align: right; }
-.fg-person-bestand { margin: 10px 0 12px; color: var(--fg-leise); font-size: .83rem;
-  line-height: 1.5; }
+.fg-person-bestand { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--abstand-3);
+  margin: 10px 0 12px; color: var(--fg-leise); font-size: .83rem; line-height: 1.5; }
+.fg-person-bestand .fg-bestand-sprung { margin-top: 0; }
 .fg-anfrage-personengruppe .fg-zeile { background: var(--flaeche-ruhig); }
 
 /* ---------- Entscheidungskarten ---------- */
@@ -180,7 +181,7 @@
 .fg-bestand-tabs button[aria-selected="true"] > b { background: var(--fg-gruen); color: var(--flaeche); }
 .fg-bestand-symbol { width: 20px; height: 20px; display: block; }
 
-.fg-bestand-personen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+.fg-bestand-personen { display: grid; grid-template-columns: minmax(0, 1fr);
   gap: 10px; margin-top: 14px; }
 .fg-bestand-person { border: 1px solid var(--fg-linie); border-radius: var(--radius-steuer); overflow: clip;
   background: var(--flaeche); }
@@ -195,25 +196,10 @@
   border-radius: var(--radius-pille); background: var(--marke-lighter); font-size: .78rem; font-weight: var(--gewicht-titel);
   font-variant-numeric: tabular-nums; }
 .fg-bestand-person[open] > summary { background: #f0f5f1; border-bottom: 1px solid var(--fg-linie); }
-.fg-bestand-person ul { list-style: none; margin: 0; padding: 0; }
-.fg-bestand-eintrag { display: grid; grid-template-columns: 42px 1fr auto; align-items: center;
-  gap: 10px; padding: 12px 13px; border-bottom: 1px solid var(--linie); }
-.fg-bestand-eintrag:last-child { border-bottom: 0; }
 .fg-bestand-icon { width: 40px; height: 40px; display: grid; place-items: center;
   border-radius: var(--radius-steuer); background: var(--flaeche-ruhig); color: #31543c; }
-.fg-bestand-text { display: grid; gap: 4px; min-width: 0; }
-.fg-bestand-text b { font-size: .9rem; }
-.fg-bestand-text small { display: flex; flex-wrap: wrap; gap: 5px; }
-.fg-bestand-text small > span { display: inline-flex; align-items: center; gap: 4px;
-  padding: 2px 7px; border-radius: var(--radius-pille); background: var(--flaeche-ruhig); color: var(--text-leise);
-  font-size: .72rem; }
-.fg-bestand-text small > span[data-zustand="verschlissen"],
-.fg-bestand-text small > span[data-zustand="fehlt"] { color: var(--fg-rot); background: var(--fg-rot-hell); }
-.fg-bestand-text em { color: var(--fg-leise); font-size: .76rem; font-style: normal;
-  overflow-wrap: anywhere; }
 .fg-farbpunkt { width: 12px; height: 12px; flex: 0 0 12px; display: inline-block; border-radius: 50%;
   background: var(--farbe); box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); }
-.fg-bestand-menge { font-size: .8rem; font-variant-numeric: tabular-nums; }
 .fg-bestand-leer { margin: 0; padding: 15px 13px; color: var(--fg-leise); font-size: .84rem; }
 .fg-bestand-fehler { padding: 16px; border: 1px solid #e8beb8; border-radius: var(--radius-steuer);
   background: var(--fg-rot-hell); color: #64251d; }
@@ -346,8 +332,8 @@
 .fg-arbeitskopf h1 { font-size: clamp(1.7rem, 3vw, 2.45rem); margin: 0; letter-spacing: -.035em; }
 .fg-arbeitskopf .fg-kicker { color: var(--fg-leise); }
 .fg-arbeitskopf .fg-identitaet { background: var(--flaeche); border-color: var(--fg-linie); }
-.fg-arbeitskopf .fg-identitaet .fg-zugang-label { color: var(--fg-leise); }
-.fg-arbeitsnav { display: flex; gap: .4rem; flex-wrap: wrap; border-bottom: 1px solid var(--fg-linie);
+.fg-arbeitsnav button { flex: 0 0 auto; white-space: nowrap; }
+.fg-arbeitsnav { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--fg-linie);
   margin-bottom: 22px; padding: 0 0 .45rem; }
 .fg-arbeitsnav button, .fg-textknopf, .fg-bestand-sprung { border: 1px solid transparent;
   border-radius: var(--radius-steuer); padding: .5rem .7rem; min-height: 40px; font: inherit;
@@ -365,24 +351,49 @@
 .fg-fall-meta .fg-kosten select { width: 100%; }
 .fg-fall-details { padding: .55rem .85rem; background: var(--flaeche-ruhig); border-radius: var(--radius-steuer); }
 [data-fg-panel][hidden], .fg-fall-details[hidden] { display: none; }
-.fg-info { align-self: flex-start; width: 36px; min-height: 36px; border-radius: 50%;
-  border: 1px solid var(--linie); background: var(--flaeche); color: var(--marke); font: var(--gewicht-titel) 1rem Georgia, serif; cursor: pointer; }
+.fg-info { align-self: flex-start; min-height: 36px; padding: 0 var(--abstand-3); border-radius: var(--radius-pille);
+  border: 1px solid var(--linie); background: var(--flaeche); color: var(--text); font: inherit; font-size: .8rem; font-weight: var(--gewicht-titel); cursor: pointer; }
+/* Rest-Wahl über die ganze Kartenbreite (19.12.2026) */
+[data-fg-kontingent] { display: contents; }
+.fg-rest-wahl { grid-column: 1 / -1; }
 .fg-bestand-sprung { text-decoration: underline; padding-left: 0; }
 .fg-notiz small { color: var(--fg-leise); font-weight: var(--gewicht-text); }
 .fg-kontingent { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .14rem .55rem; align-items: baseline;
   border: 1px solid var(--fg-linie); background: var(--flaeche-ruhig); padding: .66rem .75rem; border-radius: var(--radius-steuer); }
 .fg-kontingent strong { font-variant-numeric: tabular-nums; }
+/* Wahl beim Budgetfehlbetrag (19.12.2026) */
+.fg-rest-wahl { display: flex; flex-wrap: wrap; gap: var(--abstand-2); align-items: center; margin: var(--abstand-2) 0 0; padding: 0; border: 0; }
+.fg-rest-wahl legend { float: left; margin-right: var(--abstand-2); font-size: .8rem; font-weight: var(--gewicht-titel); color: var(--red); }
+.fg-rest-wahl label { display: inline-flex; align-items: center; gap: var(--abstand-1); min-height: 44px; padding: 0 var(--abstand-3);
+  border: 1px solid var(--linie); border-radius: var(--radius-pille); background: var(--flaeche); font-size: .85rem; cursor: pointer; }
+.fg-rest-wahl label:has(input:checked) { border-color: var(--text); background: var(--flaeche-ruhig); font-weight: var(--gewicht-titel); }
 .fg-kontingent span, .fg-kontingent small { font-size: .8rem; }
 .fg-kontingent small { grid-column: 1 / -1; }
 .fg-kontingent[data-ton=gruen] { color: #20583c; background: var(--flaeche-ruhig); border-color: #b7d8c6; }
 .fg-kontingent[data-ton=rot] { color: #8c2525; background: var(--flaeche-ruhig); border-color: #e4b7b7; }
-.fg-bestand-budget { padding: .65rem; }
-.fg-wardrobe { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: .65rem; padding: .65rem; }
-.fg-wardrobe-fach { min-width: 0; padding: .55rem; border: 1px solid var(--fg-linie); border-radius: var(--radius-steuer); }
-.fg-wardrobe-fach h3 { display: flex; align-items: center; gap: .4rem; margin: 0 0 .5rem; font-size: .92rem; }
-.fg-wardrobe-fach h3 svg { width: 22px; height: 22px; }
-.fg-wardrobe-fach h3 strong { margin-left: auto; }
-.fg-wardrobe-fach ul { list-style: none; padding: 0; margin: 0; }
+/* Bestand als Item-Shop (19.12.2026): je Stück eine Kachel in seiner Farbe. */
+.fg-shop { display: flex; flex-wrap: wrap; gap: var(--abstand-4) var(--abstand-5); padding: var(--abstand-3); }
+.fg-shop-fach { flex: 0 1 auto; min-width: 0; }
+.fg-shop-fach h3 { display: flex; align-items: baseline; gap: var(--abstand-2); margin: 0 0 var(--abstand-2); font-size: .92rem; }
+.fg-shop-fach h3 strong { color: var(--fg-leise); font-size: .8rem; }
+.fg-shop-raster { display: flex; flex-wrap: wrap; gap: var(--abstand-2); list-style: none; margin: 0; padding: 0; }
+.fg-shop-raster > li { width: 132px; box-sizing: border-box; }
+.fg-item { --farbe: #8b9098; position: relative; display: grid; justify-items: center; align-content: start; gap: var(--abstand-1);
+  padding: var(--abstand-3) var(--abstand-2); border: 1px solid color-mix(in srgb, var(--farbe) 35%, var(--linie));
+  border-radius: var(--radius-karte); background: linear-gradient(160deg, color-mix(in srgb, var(--farbe) 18%, var(--flaeche)), var(--flaeche) 75%);
+  text-align: center; }
+.fg-item-bild { display: grid; place-items: center; width: 72px; height: 72px; color: var(--farbe); }
+.fg-item-symbol { width: 64px; height: 64px; stroke: color-mix(in srgb, var(--farbe) 55%, var(--text)); }
+.fg-item b { font-size: .9rem; }
+.fg-item small { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px var(--abstand-2); color: var(--fg-leise); font-size: .76rem; }
+.fg-item em { font-style: normal; font-size: .7rem; color: var(--fg-leise); }
+.fg-item em[data-finanzierung="verein"] { color: var(--fg-gruen); font-weight: var(--gewicht-titel); }
+.fg-item-menge { position: absolute; top: var(--abstand-2); right: var(--abstand-2); padding: 0 var(--abstand-2);
+  border-radius: var(--radius-pille); background: var(--text); color: var(--flaeche); font-size: .75rem; }
+.fg-item-zustand { position: absolute; top: var(--abstand-2); left: var(--abstand-2); padding: 0 var(--abstand-2);
+  border-radius: var(--radius-pille); background: var(--flaeche-ruhig); font-size: .68rem; font-weight: var(--gewicht-titel); }
+.fg-item:is([data-zustand="verschlissen"], [data-zustand="fehlt"]) .fg-item-zustand { background: var(--fg-rot-hell); color: var(--fg-rot); }
+.fg-item:is([data-zustand="verschlissen"], [data-zustand="fehlt"]) .fg-item-bild { opacity: .55; }
 .fg-abrechnung details { margin: .55rem 0; }
 .fg-abrechnung-positionen { list-style: none; padding: 0; margin: .45rem 0; }
 .fg-abrechnung-positionen li, .fg-abrechnung-aktionen { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; padding: .45rem 0; }

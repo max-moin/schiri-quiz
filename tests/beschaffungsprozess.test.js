@@ -238,7 +238,7 @@ test("Bestand ist nur im persoenlichen Dauerzugang und auf den eigenen Verein be
   // Seit dem Umbau zur Arbeitsliste ist der Bestand ein eigener Bereich.
   // Der Sprung dorthin heißt nur noch "Bestand ansehen" und erscheint
   // ausschließlich im persönlichen Dauerzugang.
-  assert.match(seite, /zugangsinfo\?\.art === "dauerhaft"\s*\?\s*`<button[^>]*data-bestand-oeffnen=/);
+  assert.match(seite, /zugangsinfo\?\.art === "dauerhaft"\s*\?\s*`<p class="fg-person-bestand">[\s\S]*?<button[^>]*data-bestand-oeffnen=/);
   assert.match(seite, /Bestand ansehen<\/button>/);
   assert.match(seite,
     /if \(zugangsinfo\?\.art === "dauerhaft"\) \{\s*try \{\s*bestandsstand = await zugriff\.bestand\(token\)/);

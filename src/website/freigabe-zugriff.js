@@ -55,7 +55,6 @@ export function erstelleFreigabeZugriff({ adresse, oeffentlicherSchluessel }) {
         return rufe("freigabe_mit_kostenstelle", { ...parameter, p_entscheidung: "freigegeben" });
       }
     },
-    folgesaison: (token, id, grund) => rufe("freigabe_folgesaison_vermerken", { p_token: token, p_id: id, p_grund: grund }),
     abrechnungen: (token) => rufe("freigabe_abrechnungen", { p_token: token }),
     vereinsregel: (token) => rufe("freigabe_vereinsregel", { p_token: token }),
     abrechnungBeleg: (token, id) => rufe("freigabe_abrechnung_beleg", { p_token: token, p_id: id }),

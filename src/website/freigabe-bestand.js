@@ -7,7 +7,7 @@
 // Freigabelogik zu duplizieren.
 // ============================================================
 
-import { kontingentKarte } from "./freigabe-arbeitsliste.js";
+import { euro } from "./freigabe-zugriff.js";
 
 const sicher = (wert) => String(wert ?? "").replace(/[&<>"']/g,
   (z) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]));
@@ -68,6 +68,8 @@ export function bestandsSymbol(art) {
     equipment: '<path d="M5 8h14v12H5V8Zm4 0V5h6v3M8 13h8M8 17h5"/>',
     technik: '<path d="M6 13v-2a6 6 0 0 1 12 0v2M6 12H4v6h4v-6H6Zm12 0h2v6h-4v-6h2Z"/>',
     sonstiges: '<path d="M5 7h14v13H5V7Zm3 0V4h8v3M8 12h8M8 16h8"/>',
+    karte: '<path d="M8 4h12v19H8z"/>',
+    pfeife: '<path d="M4 11h11a5 5 0 1 1-5 5H4v-5Zm11 0V8h6v3"/>',
   };
   return `<svg class="fg-bestand-symbol" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
     <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -89,21 +91,33 @@ function anzahl(eintraege) {
   return eintraege.reduce((summe, eintrag) => summe + (Number(eintrag.anzahl) || 1), 0);
 }
 
+// 19.12.2026: Bestand als Artikelraster im Item-Shop-Stil (Max' Fortnite-
+// Referenz): große Kachel je Stück, Kleidung in ihrer echten Farbe.
+const GEFUELLT = new Set(["trikot", "hose", "stutzen", "schuhe", "karte"]);
+const EIGENES_BILD = { gelbe_karte: ["karte", "gelb"], rote_karte: ["karte", "rot"], pfeife: ["pfeife", ""] };
+function itemBild(art) {
+  const svg = bestandsSymbol(art).replace('class="fg-bestand-symbol"', 'class="fg-item-symbol"');
+  return GEFUELLT.has(art) ? svg.replace('fill="none"', 'fill="currentColor"') : svg;
+}
+
 function eintragHtml(eintrag, gruppe) {
-  const name = bestandsBezeichnung(eintrag);
-  const farbwert = bestandsFarbwert(eintrag.farbe);
+  const [bild, bildfarbe] = EIGENES_BILD[eintrag.kategorie] || [gruppe.symbol, ""];
+  const farbwert = bestandsFarbwert(eintrag.farbe || bildfarbe);
+  const menge = Number(eintrag.anzahl) || 1;
+  const zustand = eintrag.zustand || "einsatzbereit";
+  const finanzierung = eintrag.finanzierung || "unbekannt";
   const merkmale = [
-    eintrag.farbe && `<span>${farbwert ? `<i class="fg-farbpunkt" style="--farbe:${farbwert}"></i>` : ""}${sicher(eintrag.farbe)}</span>`,
+    eintrag.farbe && `<span>${sicher(eintrag.farbe)}</span>`,
     eintrag.groesse && `<span>Größe ${sicher(eintrag.groesse)}</span>`,
-    eintrag.aermellaenge && `<span>${sicher(eintrag.aermellaenge)}er Arm</span>`,
-    `<span data-zustand="${sicher(eintrag.zustand)}">${sicher(ZUSTAENDE[eintrag.zustand] || eintrag.zustand)}</span>`,
-    `<span data-finanzierung="${sicher(eintrag.finanzierung || "unbekannt")}">${sicher(FINANZIERUNG[eintrag.finanzierung || "unbekannt"])}</span>`,
   ].filter(Boolean).join("");
-  return `<li class="fg-bestand-eintrag">
-    <span class="fg-bestand-icon">${bestandsSymbol(gruppe.symbol)}</span>
-    <span class="fg-bestand-text"><b>${sicher(name)}</b><small>${merkmale}</small>
-      ${eintrag.anmerkung ? `<em>${sicher(eintrag.anmerkung)}</em>` : ""}</span>
-    ${Number(eintrag.anzahl) > 1 ? `<strong class="fg-bestand-menge">× ${Number(eintrag.anzahl)}</strong>` : ""}
+  return `<li class="fg-item"${farbwert ? ` style="--farbe:${farbwert}"` : ""} data-zustand="${sicher(zustand)}"
+      ${eintrag.anmerkung ? `title="${sicher(eintrag.anmerkung)}"` : ""}>
+    ${zustand !== "einsatzbereit" ? `<span class="fg-item-zustand">${sicher(ZUSTAENDE[zustand] || zustand)}</span>` : ""}
+    ${menge > 1 ? `<strong class="fg-item-menge">× ${menge}</strong>` : ""}
+    <span class="fg-item-bild">${itemBild(bild)}</span>
+    <b>${sicher(bestandsBezeichnung(eintrag))}</b>
+    ${merkmale ? `<small>${merkmale}</small>` : ""}
+    <em data-finanzierung="${sicher(finanzierung)}">${sicher(FINANZIERUNG[finanzierung] || finanzierung)}</em>
   </li>`;
 }
 
@@ -127,9 +141,20 @@ export function bestandsKurztext(bestandsstand, personName) {
 }
 
 const AERMEL = { kurz: "Kurzarm", lang: "Langarm", offen: "Ohne Angabe" };
+// Gleiche Stücke (Art, Farbe, Größe, Arm, Zustand, Finanzierung) als eine Kachel mit Anzahl.
+function zusammenfassen(eintraege) {
+  const gleich = new Map();
+  for (const x of eintraege) {
+    const key = [x.kategorie, x.bezeichnung, x.farbe, x.groesse, x.aermellaenge, x.zustand, x.finanzierung, x.anmerkung].join("|");
+    const alt = gleich.get(key);
+    if (alt) alt.anzahl = (Number(alt.anzahl) || 1) + (Number(x.anzahl) || 1);
+    else gleich.set(key, { ...x, anzahl: Number(x.anzahl) || 1 });
+  }
+  return [...gleich.values()];
+}
 function faecher(eintraege) {
   const gruppiert = new Map();
-  for (const x of eintraege) {
+  for (const x of zusammenfassen(eintraege)) {
     const gruppe = bestandsgruppe(x.kategorie);
     const arm = x.kategorie === "trikot" ? (Object.hasOwn(AERMEL, x.aermellaenge) ? x.aermellaenge : "offen") : null;
     const key = arm ? `trikot:${arm}` : gruppe.id;
@@ -168,16 +193,17 @@ export function bestandsInhalt(bestandsstand, filter = "alle", personFilter = ""
     <div class="fg-bestand-personen">
       ${personen.map((person) => {
         const eintraege = eintraegeDerPerson(person, gruppe);
-        const bereich = gruppe?.titel || "allen Kategorien";
+        const k = kontingente[person.id];
+        const budget = Number.isSafeInteger(k?.rest_cent) ? `Budget ${euro(k.rest_cent)}`
+          : k?.status === "anwaerter" ? "Erstausstattung" : "";
         return `<details class="fg-bestand-person" data-bestand-person="${sicher(person.name)}"${personFilter ? " open" : ""}>
-          <summary><span><b>${sicher(person.name)}</b><small>${anzahl(eintraege)} in ${sicher(bereich)}</small></span>
+          <summary><span><b>${sicher(person.name)}</b>${budget ? `<small>${sicher(budget)}</small>` : ""}</span>
             <span class="fg-bestand-badge">${anzahl(eintraege)}</span></summary>
-          ${kontingente[person.id] ? `<div class="fg-bestand-budget">${kontingentKarte(kontingente[person.id])}</div>` : ""}
-          ${eintraege.length ? `<div class="fg-wardrobe">${faecher(eintraege).map(fach => `<section class="fg-wardrobe-fach">
-              <h3>${bestandsSymbol(fach.gruppe.symbol)} ${sicher(fach.titel)} <strong>${anzahl(fach.stuecke)}</strong></h3>
-              <ul>${fach.stuecke.map(x => eintragHtml(x, fach.gruppe)).join("")}</ul>
+          ${eintraege.length ? `<div class="fg-shop">${faecher(eintraege).map(fach => `<section class="fg-shop-fach">
+              <h3>${sicher(fach.titel)} <strong>${anzahl(fach.stuecke)}</strong></h3>
+              <ul class="fg-shop-raster">${fach.stuecke.map(x => eintragHtml(x, fach.gruppe)).join("")}</ul>
             </section>`).join("")}</div>`
-            : `<p class="fg-bestand-leer">Kein Eintrag in dieser Kategorie.</p>`}
+            : `<p class="fg-bestand-leer">Nichts in dieser Kategorie.</p>`}
         </details>`;
       }).join("") || `<p class="fg-leer">Noch keine Schiedsrichter im Bestand.</p>`}
     </div>`;

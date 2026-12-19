@@ -37,11 +37,12 @@ export function summenProTopf(zeilen = []) {
 
 const zeile = z => `<td>${euro(z.pruefung_cent)}</td><td>${euro(z.offen_cent)}</td><td>${euro(z.bezahlt_cent)}</td>`;
 const saison = jahr => `${jahr}/${String(jahr + 1).slice(-2)}`;
-export function finanzAnsicht(stand, offen, kontingente = {}) {
+export function finanzAnsicht(stand, _offen, kontingente = {}) {
   if (!stand) return "";
   const jahre = Array.from({ length: 5 }, (_, i) => Number(stand.aktuell) - i);
-  return `<details id="fgFinanzen" class="fg-abschnitt" ${offen ? "open" : ""}>
-    <summary class="fg-bereich-summary"><h2>Beschaffungsfinanzen</h2><span>${saison(Number(stand.jahr))}</span></summary>
+  // 19.12.2026: Eigenes Register, daher kein Aufklappen und kein doppeltes Saisonlabel mehr.
+  return `<section id="fgFinanzen" class="fg-abschnitt">
+    <h2>Beschaffungsfinanzen</h2>
     <label class="fg-finanz-saison">Saison <select data-finanz-jahr>
       ${jahre.map(j => `<option value="${j}"${j === stand.jahr ? " selected" : ""}>${saison(j)}</option>`).join("")}
     </select></label>
@@ -60,7 +61,7 @@ export function finanzAnsicht(stand, offen, kontingente = {}) {
       <ul class="fg-mini-liste">${Object.values(kontingente).sort((a,b) => a.name.localeCompare(b.name, "de")).map(k => `<li class="fg-mini fg-gruppenkasse">
         <b>${sichererText(k.name)}</b><strong>${Number.isSafeInteger(k.rest_cent) ? euro(k.rest_cent) : k.status === "anwaerter" ? "Erstausstattung" : "–"}</strong>
       </li>`).join("")}</ul></details>` : ""}
-  </details>`;
+  </section>`;
 }
 
 export function vereinsbedarfAnsicht(liste = []) {
@@ -70,7 +71,7 @@ export function vereinsbedarfAnsicht(liste = []) {
     <div class="fg-liste">${offen.map(z => `<article class="fg-zeile" data-vereinsvorgang="${sichererText(z.id)}">
       <div class="fg-zeile-kopf"><b>${sichererText(z.artikel)} · ${Number(z.menge)} Stück</b><strong>${euro(z.vorgeschlagen_cent)}</strong></div>
       <p class="fg-anmerkung">${sichererText(z.notiz)}</p>
-      ${kostenstelle(z.vorschlag, z.id, { verein: true })}
+      ${kostenstelle(z.vorschlag, z.id, { verein: true, direkt: true })}
       <label class="fg-notiz">Notiz (bei Ablehnung Pflicht)<input data-vereinsnotiz maxlength="200"></label>
       <div class="fg-knoepfe"><button type="button" class="fg-ja" data-vereinsentscheidung="freigegeben">Vereinsbedarf freigeben</button>
       <button type="button" class="fg-nein" data-vereinsentscheidung="abgelehnt">Ablehnen</button></div>

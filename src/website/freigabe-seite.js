@@ -151,7 +151,8 @@ function bestaetigeAuswahl({ art, zeilen, buendelId = null, entscheidung = null 
         else await zugriff.zahlungAngewiesen(token, auswahl[0].id, name.trim());
       } else if (entscheidung === "freigegeben" && kostenstellen) {
         const auswahlTopf = new Map([...ziel.querySelectorAll("[data-kosten-id]")].map(s => [s.dataset.kostenId, s.value]));
-        await zugriff.mitKostenstelleFreigeben(token, auswahl.map(z => ({ id: z.id, topf: auswahlTopf.get(String(z.id)) })),
+        await zugriff.mitKostenstelleFreigeben(token, auswahl.map(z => ({ id: z.id, topf: auswahlTopf.get(String(z.id)),
+          rest: entwuerfe.get(String(z.id))?.rest || null })),
           name.trim(), notiz);
       } else {
         if (buendelId) await zugriff.buendelEntscheiden(
@@ -232,7 +233,6 @@ function kopf() {
       <div><p class="fg-kicker">Saison ${sicher(stand.saison?.bezeichnung)}</p>
       <h1>Arbeitsliste</h1></div>
       ${persoenlich ? `<div class="fg-identitaet">
-        <span class="fg-zugang-label">Persönlicher Zugang</span>
         <b>${sicher(zugangsinfo.name)}</b>
         ${zugangsinfo.rolle ? `<small>${sicher(zugangsinfo.rolle)}</small>` : ""}
       </div>` : `<label class="fg-name">Dein Name
@@ -246,8 +246,15 @@ function kontingentImFall(z, topf) {
   const fall = kontext.faelle[String(z.id)];
   const b = kontext.kontingente[fall?.person_id];
   const fehlen = Number.isSafeInteger(b?.rest_cent) && Number.isSafeInteger(z.preis_cent) && b.rest_cent < z.preis_cent;
+  if (!(fehlen && topf === "budget")) return kontingentKarte(b, { preis: z.preis_cent, topf });
+  // 19.12.2026: Reicht das Budget nicht, wählt der Vereinsverantwortliche,
+  // wer den Rest trägt. Gebucht wird erst bei der Bestellung.
+  const wahl = entwuerfe.get(String(z.id))?.rest;
+  const option = (wert, text) => `<label><input type="radio" name="rest-${sicher(z.id)}" value="${wert}"
+    data-rest${wahl === wert ? " checked" : ""}><span>${text}</span></label>`;
   return kontingentKarte(b, { preis: z.preis_cent, topf }) +
-    (fehlen && topf === "budget" ? `<button type="button" class="fg-textknopf" data-folgesaison="${sicher(z.id)}">Folgesaison prüfen</button>` : "");
+    `<fieldset class="fg-rest-wahl"><legend>Rest</legend>
+      ${option("verein", "Verein übernimmt")}${option("folgejahr", "Nächstes Budget")}</fieldset>`;
 }
 
 function entscheidungsKarte(zeile) {
@@ -263,26 +270,21 @@ function entscheidungsKarte(zeile) {
       <div class="fg-zeile-kopf">
         <div>
           ${anfrageAusstattung(zeile)}
-          <span class="fg-person">Für ${sicher(zeile.person)}</span>
         </div>
         <div class="fg-preis">
           <b>${preis || "kein Preis"}</b>
         </div>
-        <button type="button" class="fg-info" data-fg-details aria-label="Details zur Anfrage" aria-expanded="false">i</button>
+        <button type="button" class="fg-info" data-fg-details aria-expanded="false">Details</button>
       </div>
       <div class="fg-fall-meta">
         ${kostenstellen ? kostenstelle(topf, zeile.id, { direkt: true, kategorie: zeile.kategorie }) : ""}
         <div data-fg-kontingent>${kontingentImFall(zeile, topf)}</div>
       </div>
-      ${fall?.folge ? `<p class="fg-hinweis">Folgesaison vorgemerkt: ${sicher(fall.folge.grund)}</p>` : ""}
       ${fall?.finanzhinweis ? `<p class="fg-warnung"><b>Vorprüfung:</b> ${sicher(fall.finanzhinweis)}</p>` : ""}
       <div class="fg-fall-details" hidden>
         ${zeile.anmerkung ? `<p class="fg-anmerkung">„${sicher(zeile.anmerkung)}“</p>` : ""}
         <p class="fg-kontext">${sicher(saisonKontext(zeile))} ${sicher(weg)} Anfrage vom ${datum(zeile.erstellt_am)}.</p>
       </div>
-      ${zugangsinfo?.art === "dauerhaft" ? `<button type="button" class="fg-bestand-sprung"
-        data-bestand-oeffnen="${sicher(zeile.person)}" data-bestand-id="${sicher(fall?.person_id)}">
-        Bestand ansehen</button>` : ""}
       <label class="fg-notiz"><span>Notiz <small>(optional)</small></span>
         <input type="text" data-notiz maxlength="200"
                value="${sicher(entwurf?.notiz)}" placeholder="Wird dem Schiedsrichter angezeigt" />
@@ -320,8 +322,11 @@ function entscheidungsGruppe(gruppe) {
   const luecke = gruppe.summe.ohnePreis
     ? ` · ${gruppe.summe.ohnePreis} ${gruppe.summe.ohnePreis === 1 ? "Preis fehlt" : "Preise fehlen"}`
     : "";
+  const personId = kontext.faelle[String(gruppe.eintraege[0]?.id)]?.person_id;
   const bestand = zugangsinfo?.art === "dauerhaft"
-    ? `<p class="fg-person-bestand"><b>Vorhanden:</b> ${sicher(bestandsKurztext(bestandsstand, gruppe.person))}</p>`
+    ? `<p class="fg-person-bestand"><span><b>Vorhanden:</b> ${sicher(bestandsKurztext(bestandsstand, gruppe.person))}</span>
+        <button type="button" class="fg-bestand-sprung" data-bestand-oeffnen="${sicher(gruppe.person)}"
+          data-bestand-id="${sicher(personId)}">Bestand ansehen</button></p>`
     : "";
   const anfragen = new Map();
   for (const zeile of gruppe.eintraege) {
@@ -503,7 +508,6 @@ function zeichne() {
       ${vereinsregelAnsicht(vereinsregel)}
     </section>
     <section id="fg-register-zahlungen" data-fg-panel="zahlungen" class="fg-abschnitt">
-      <h2>Zahlungen</h2>
       ${zahlungenFehler ? `<p class="fg-warnung">${sicher(zahlungenFehler)} <button type="button" data-zahlungen-neuladen>Erneut laden</button></p>` : ""}
       ${abrechnungenFehler ? `<p class="fg-warnung" role="alert">${sicher(abrechnungenFehler)}</p>` : ""}
       ${rechnungenOffen.length || zahlungen.length ? `<div class="fg-liste">${rechnungenOffen.map(abrechnungsKarte).join("")}${zahlungsGruppen(zahlungen)}</div>` : '<p class="fg-leer">Keine offenen Zahlungsaufträge.</p>'}
@@ -516,7 +520,6 @@ function zeichne() {
       ${dauer && !abrechnungenFehler ? gruppenkasse() : ""}
     </div>
     <section id="fg-register-verlauf" data-fg-panel="verlauf" class="fg-abschnitt">
-      <h2>Verlauf</h2>
       ${rechnungenBezahlt.length || einzelnBezahlt.length ? `<h3>Überwiesen</h3><div class="fg-liste">${rechnungenBezahlt.map(abrechnungsKarte).join("")}
         <ul class="fg-mini-liste">${einzelnBezahlt.map(zahlungsVerlauf).join("")}</ul></div>` : ""}
       ${verlauf.length ? `<h3>Entscheidungen</h3><ul class="fg-mini-liste">${verlauf.map(verlaufZeile).join("")}</ul>` : '<p class="fg-leer">Noch keine Entscheidungen.</p>'}
@@ -527,7 +530,7 @@ function zeichne() {
 }
 
 function zahlungsVerlauf(z) {
-  return `<li class="fg-mini fg-verlauf-zahlung"><span aria-hidden="true">${bestandsSymbol("equipment")}</span>
+  return `<li class="fg-mini fg-verlauf-zahlung"><span aria-hidden="true">${bestandsSymbol(bestandsgruppe(z.artikel).symbol)}</span>
     <div><b>${sicher(bestandsBezeichnung({ kategorie: z.artikel }))} <span class="fg-person">· ${sicher(z.person)}</span></b>
       <small>${datum(z.zeit)} · ${sicher(z.von || "Vereinsverantwortlicher")} · ${sicher(TOPF[z.topf] || "Überwiesen")}</small></div>
     <strong>${euro(z.cent) || "–"}</strong></li>`;
@@ -559,8 +562,12 @@ function verdrahte() {
       const zeile = (stand.offen || []).find(z => String(z.id) === a.dataset.id);
       if (zeile) a.querySelector("[data-fg-kontingent]").innerHTML = kontingentImFall(zeile, konto.value);
     });
-    function merke() { entwuerfe.set(a.dataset.id, { topf: konto?.value, notiz: notiz?.value || "" }); }
+    function merke() {
+      entwuerfe.set(a.dataset.id, { topf: konto?.value, notiz: notiz?.value || "",
+        rest: a.querySelector("[data-rest]:checked")?.value || entwuerfe.get(a.dataset.id)?.rest });
+    }
     notiz?.addEventListener("input", merke);
+    a.addEventListener("change", (e) => { if (e.target.matches("[data-rest]")) merke(); });
   });
   const feld = document.getElementById("fgName");
   if (feld) feld.addEventListener("input", () => { name = feld.value; });
@@ -637,15 +644,7 @@ function verdrahte() {
 function delegierteAktion(e) {
   const knopf = e.target.closest("button");
   if (!knopf) return;
-  if (knopf.dataset.folgesaison) {
-    const id = knopf.dataset.folgesaison;
-    aktionsDialog("Folgesaison prüfen", '<p>Der Fehlbetrag wird zur Prüfung notiert. Es wird nichts freigegeben oder gebucht.</p><label class="fg-notiz">Grund<input maxlength="200" data-grund></label>',
-      "Vormerken", ziel => {
-        const grund = ziel.querySelector("[data-grund]").value.trim();
-        if (grund.length < 3) throw Error("Bitte kurz begründen.");
-        return zugriff.folgesaison(token, id, grund);
-      });
-  } else if (knopf.dataset.beleg) {
+  if (knopf.dataset.beleg) {
     void zeigeBeleg(knopf.dataset.beleg, knopf);
   } else if (knopf.dataset.abrechnung) {
     const a = abrechnungen.abrechnungen.find(z => String(z.id) === knopf.dataset.abrechnung);

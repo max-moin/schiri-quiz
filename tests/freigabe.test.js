@@ -350,7 +350,7 @@ test("die Vorstandsseite zeigt bei Dauerzugang die feste Identitaet", () => {
   const seite = lies("src/website/freigabe-seite.js");
   assert.match(zugriff, /freigabe_zugang/);
   assert.match(seite, /zugangsinfo\?\.art === "dauerhaft"/);
-  assert.match(seite, /Persönlicher Zugang/);
+  assert.match(seite, /<b>\$\{sicher\(zugangsinfo\.name\)\}<\/b>/);
   assert.match(seite, /name = zugangsinfo\.name/);
 });
 

@@ -21,7 +21,7 @@ export function bildschirmRegister(register, { dauer = false, offen = 0, zahlung
     ...(dauer ? [["bestand","Bestand"]] : []),["verlauf","Verlauf"],["finanzen","Finanzen"]];
   return `<nav class="fg-arbeitsnav" aria-label="Arbeitsbereiche">${optionen.map(([key, text, count]) =>
     `<button type="button" data-fg-register="${key}" aria-controls="fg-register-${key}" aria-pressed="${register === key}">${text}
-      ${Number.isInteger(count) ? `<span>${count}</span>` : ""}</button>`).join("")}</nav>`;
+      ${count > 0 ? `<span>${count}</span>` : ""}</button>`).join("")}</nav>`;
 }
 
 const REGEL_STAND = { freigegeben: "wird beschafft", bestellt: "bestellt", eingegangen: "eingegangen",
