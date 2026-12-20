@@ -236,8 +236,8 @@ test("das Meldefenster bleibt auf dem iPhone steuerbar und loest keinen Eingabez
     "mobil ist das Meldefenster kein kompakt erreichbares Bottom-Sheet");
   assert.match(melden, /eingabe\.hidden = true/,
     "die Texteingabe ist vor der Auswahl einer Kategorie schon sichtbar");
-  assert.match(melden, /kategorieFelder\[0\]\.focus\(\)/,
-    "beim Öffnen wird nicht die erste Auswahl, sondern möglicherweise das Textfeld fokussiert");
+  assert.match(melden, /erstes = fenster\.kategorieFelder\.find\(\(feld\) => !feld\.disabled\)[\s\S]*?erstes\.focus\(\)/,
+    "beim Öffnen wird nicht die erste sichtbare Auswahl, sondern möglicherweise das Textfeld fokussiert");
 });
 
 test("der Knopf hat eine Trefferflaeche von mindestens 44 Punkten", () => {
@@ -344,14 +344,22 @@ test("die Bauer der OFFENEN Fragekarten holen keine Loesungsaktionen", () => {
   assert.ok(gefunden >= 2, "flexible-answers.js holt die Loesungsaktionen gar nicht mehr");
 });
 
-test("es gibt genau die fuenf Kategorien der Datenbank", () => {
-  // Ein sechster Eintrag hier wuerde vom Server abgelehnt (v111 prueft
-  // die Liste), ein fehlender waere ein Weg, den niemand mehr findet.
+test("es gibt genau die Kategorien der Datenbank", () => {
+  // Ein weiterer Eintrag hier wuerde vom Server abgelehnt (v111, erweitert
+  // 20261219133441), ein fehlender waere ein Weg, den niemand mehr findet.
   const werte = globalThis.SchiriQuizFrageMeldung.KATEGORIEN.map((k) => k.wert);
-  assert.deepEqual(werte, ["antwort", "feedback", "text_unklar", "video_technik", "sonstiges"]);
+  assert.deepEqual(werte, ["antwort", "fortsetzung", "strafe", "begruendung", "musterantwort",
+    "feedback", "text_unklar", "video_technik", "sonstiges"]);
 
   const woerter = globalThis.SchiriQuizFrageMeldung.KATEGORIEN.map((k) => k.text);
-  assert.deepEqual(woerter, ["Antwort", "Feedback", "Text unklar", "Video/Technik", "Sonstiges"]);
+  assert.deepEqual(woerter, ["Antwort", "Spielfortsetzung", "Persönliche Strafe", "Begründung", "Musterantwort",
+    "Feedback", "Text unklar", "Video/Technik", "Sonstiges"]);
+
+  // Bei Icon-Antworten ersetzen die feinen Bezuege das grobe "Antwort".
+  const nachWert = Object.fromEntries(globalThis.SchiriQuizFrageMeldung.KATEGORIEN.map((k) => [k.wert, k]));
+  assert.equal(nachWert.antwort.ohne, "entscheidung");
+  for (const wert of ["fortsetzung", "strafe", "begruendung"]) assert.equal(nachWert[wert].nur, "entscheidung");
+  assert.equal(nachWert.musterantwort.nur, "freitext");
 
   // Jede Kategorie traegt ein Wort, keine steht als blosses Kuerzel da.
   for (const kategorie of globalThis.SchiriQuizFrageMeldung.KATEGORIEN) {

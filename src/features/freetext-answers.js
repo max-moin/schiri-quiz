@@ -1,6 +1,13 @@
 (function stelleFreitextAntwortenBereit(global) {
   "use strict";
 
+  // Haengt an die Loesungszeile, welcher Antworttyp das war. Das
+  // Feedback-Fenster bietet danach die passenden Bezuege an.
+  function mitBezug(zeile, bezug) {
+    if (zeile && zeile.dataset) zeile.dataset.bezug = bezug;
+    return zeile;
+  }
+
   function erstelleFreitextAntworten({
     getZugang,
     zeigeFehler,
@@ -295,7 +302,7 @@
       ergebnisWrap.className = "beantwortet-ergebnis " + (status === "richtig" ? "richtig" : "falsch");
       ergebnisWrap.appendChild(baueFreitextErgebnisInhalt(ergebnis));
       wrap.appendChild(ergebnisWrap);
-      wrap.appendChild(baueWarumButton(frageId, false));
+      wrap.appendChild(mitBezug(baueWarumButton(frageId, false), "freitext"));
 
       if (karte) {
         karte.classList.remove("teilweise-karte");
@@ -388,7 +395,7 @@
         return container;
       }
 
-      container.appendChild(baueWarumButton(frage.id, false));
+      container.appendChild(mitBezug(baueWarumButton(frage.id, false), "freitext"));
 
       return container;
     }
@@ -471,7 +478,7 @@
         container.classList.add("teilweise-karte");
         feedback.appendChild(baueErgaenzungsBereich(frageId, ergebnis.ki_nachfrage));
       } else {
-        feedback.appendChild(baueWarumButton(frageId, false));
+        feedback.appendChild(mitBezug(baueWarumButton(frageId, false), "freitext"));
       }
 
       // Auch eine offene Ergänzung zählt als beantwortet. Das ist bewusst so:

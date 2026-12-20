@@ -51,10 +51,17 @@
 (function stelleFrageMeldungBereit(global) {
   "use strict";
 
-  // Genau die fuenf Kategorien der Datenbank (v111). Ein sechster Eintrag
-  // hier wuerde vom Server abgelehnt - die Liste ist keine Deko.
+  // Genau die Kategorien der Datenbank (v111, erweitert 19.12.2026). Ein
+  // weiterer Eintrag hier wuerde vom Server abgelehnt - die Liste ist keine
+  // Deko. "nur" zeigt eine Kategorie bloss bei diesem Antworttyp, "ohne"
+  // blendet sie dort aus: Bei Icon-Antworten ersetzen Spielfortsetzung,
+  // Strafe und Begruendung das grobe "Antwort".
   const KATEGORIEN = [
-    { wert: "antwort", text: "Antwort", hinweis: "Die hinterlegte Lösung stimmt nicht." },
+    { wert: "antwort", text: "Antwort", hinweis: "Die hinterlegte Lösung stimmt nicht.", ohne: "entscheidung" },
+    { wert: "fortsetzung", text: "Spielfortsetzung", hinweis: "Fortsetzung oder Ort stimmt nicht.", nur: "entscheidung" },
+    { wert: "strafe", text: "Persönliche Strafe", hinweis: "Karte oder Strafe stimmt nicht.", nur: "entscheidung" },
+    { wert: "begruendung", text: "Begründung", hinweis: "Die Erklärung passt nicht.", nur: "entscheidung" },
+    { wert: "musterantwort", text: "Musterantwort", hinweis: "Die Musterantwort passt nicht.", nur: "freitext" },
     { wert: "feedback", text: "Feedback", hinweis: "Anmerkung zur Frage." },
     { wert: "text_unklar", text: "Text unklar", hinweis: "Die Frage ist missverständlich." },
     { wert: "video_technik", text: "Video/Technik", hinweis: "Video oder Bild lädt nicht." },
@@ -195,6 +202,8 @@
       KATEGORIEN.forEach((kategorie) => {
         const label = document.createElement("label");
         label.className = "melde-kategorie";
+        if (kategorie.nur && label.dataset) label.dataset.nur = kategorie.nur;
+        if (kategorie.ohne && label.dataset) label.dataset.ohne = kategorie.ohne;
         const feld = document.createElement("input");
         feld.type = "radio";
         feld.name = "melde-kategorie";
@@ -386,7 +395,7 @@
           + `Sie hat jetzt ${anzahl} Einträge.`);
     }
 
-    function oeffne(frageId) {
+    function oeffne(frageId, bezug = "") {
       dialogVersion += 1;
       if (!fenster) {
         fenster = baueFenster();
@@ -405,7 +414,7 @@
             return;
           }
           if (ereignis.key !== "Tab") return;
-          const ziele = [fenster.schliessenKnopf, ...fenster.kategorieFelder];
+          const ziele = [fenster.schliessenKnopf, ...fenster.kategorieFelder.filter((feld) => !feld.disabled)];
           if (!fenster.eingabe.hidden) ziele.push(fenster.text, fenster.senden, fenster.abbrechen);
           const aktiveZiele = ziele.filter((el) => !el.disabled);
           if (aktiveZiele.length === 0) return;
@@ -417,7 +426,15 @@
       }
 
       offeneFrageId = frageId;
-      fenster.kategorieFelder.forEach((feld) => { feld.checked = false; });
+      fenster.kategorieFelder.forEach((feld) => {
+        feld.checked = false;
+        // Das Feld steckt direkt im Label (siehe baueFenster).
+        const label = feld.parentNode;
+        const daten = (label && label.dataset) || {};
+        const sichtbar = (!daten.nur || daten.nur === bezug) && (!daten.ohne || daten.ohne !== bezug);
+        if (label) label.hidden = !sichtbar;
+        feld.disabled = !sichtbar;
+      });
       fenster.eingabe.hidden = true;
       fenster.text.value = "";
       fenster.zaehler.hidden = true;
@@ -433,14 +450,15 @@
       vorherigerFokus = document.activeElement;
       fenster.overlay.hidden = false;
       document.body.classList.add("melde-dialog-offen");
-      fenster.kategorieFelder[0].focus();
+      const erstes = fenster.kategorieFelder.find((feld) => !feld.disabled);
+      if (erstes) erstes.focus();
     }
 
     // ---------- Der Knopf ----------
 
     // Modulintern und ohne Ausgang nach draussen: so kann ihn niemand an
     // eine offene Frage haengen, siehe Kopfkommentar.
-    function baueMeldeKnopf(frageId) {
+    function baueMeldeKnopf(frageId, zeile) {
       const knopf = document.createElement("button");
       knopf.type = "button";
       knopf.className = "melde-knopf";
@@ -455,7 +473,9 @@
         + '<circle class="melde-symbol-punkt" cx="12" cy="16.5" r=".8"></circle></svg>';
       knopf.append(symbol, document.createTextNode("Feedback geben"));
       knopf.setAttribute("aria-label", "Feedback zu dieser Frage geben");
-      knopf.addEventListener("click", () => oeffne(frageId));
+      // Der Antworttyp steht an der Zeile (data-bezug), gesetzt vom
+      // jeweiligen Antwortmodul. Ohne Angabe gibt es die Grundauswahl.
+      knopf.addEventListener("click", () => oeffne(frageId, (zeile && zeile.dataset.bezug) || ""));
       return knopf;
     }
 
@@ -468,7 +488,7 @@
       zeile.dataset.frageId = frageId;
       zeile.dataset.istHistorie = String(Boolean(istHistorie));
       zeile.appendChild(warumKnopf);
-      zeile.appendChild(baueMeldeKnopf(frageId));
+      zeile.appendChild(baueMeldeKnopf(frageId, zeile));
       setzeMarke(zeile);
       return zeile;
     }

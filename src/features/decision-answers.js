@@ -10,6 +10,13 @@
     "Mittelpunkt",
   ];
 
+  // Haengt an die Loesungszeile, welcher Antworttyp das war. Das
+  // Feedback-Fenster bietet danach die passenden Bezuege an.
+  function mitBezug(zeile, bezug) {
+    if (zeile && zeile.dataset) zeile.dataset.bezug = bezug;
+    return zeile;
+  }
+
   function erstelleEntscheidungsAntworten({
     getZugang, zeigeFehler, versteckeFehler, frageAnsicht,
     baueVideoEinbettungModal, baueVorlesenButton, baueWarumButton,
@@ -921,7 +928,7 @@
         hinweis.textContent = e.ort_feedback;
         container.appendChild(hinweis);
       }
-      container.appendChild(baueWarumButton(frage.id, false));
+      container.appendChild(mitBezug(baueWarumButton(frage.id, false), "entscheidung"));
       return container;
     }
 

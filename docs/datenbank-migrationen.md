@@ -36,6 +36,11 @@ ausführen. Neue Änderungen einzeln einspielen (Supabase-MCP
 | `20261217190328_gruppenkasse_events` | `20261217190328` | 17.12. live · `bestellung.gruppe_soll_jahr`, Kasse 2025 mit Soccer-Golf, `gruppenkasse_erwartet`, Grenze zählt Bestellungen mit |
 | `20261218190850_peter_trikot_verein_uebernimmt` | `20261218190850` | 18.12. live · Peter G.: 32,50 € Budget, 3,50 € Verein (vor der Budgetregel angefragt) |
 | `20261219003400_fehlbetrag_wahl` | `20261219003400` | 19.12. live · Fehlbetrag bei Freigabe: Verein übernimmt oder nächstes Budget |
+| `20261219133441_feedback_bezug` | `20261219133441` | 19.12. live · Feedback-Kategorien Spielfortsetzung, Strafe, Begründung, Musterantwort |
+| `20261219134103_schiri_stand` | `20261219134103` | 19.12. live · `obmann_schiri_stand`: offene Wochenquizfragen, Anfragen, Feedbacks je Person |
+| `20261219135020_persoenliches_buendel` | `20261219135020` | 19.12. live · Sammelanfrage je Schiri, freie Anwärtertrikots (`obmann_anwaerter_stand`) |
+| `20261219135526_fragen_gelaufen` | `20261219135526` | 19.12. live · `obmann_fragen_gelaufen`: Einsätze, zuletzt, richtig/falsch je Frage |
+| `20261219233931_anmeldezeiten_entfernen` | `20261219233931` | 20.12. live · Anmeldezeiten gelöscht (Spalten `zuletzt_angemeldet_am`, `letzte_anmeldungen` entfernt), `schiri_anmelden` speichert nichts mehr |
 
 Vor dem 26.09. weichen die Nummern ebenfalls häufig ab (Juli–September,
 v1–v161). Diese Altlast ist vollständig live und wird nicht mehr angefasst.
