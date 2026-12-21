@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="app.webmanifest" />
+  <link rel="apple-touch-icon" href="bilder/apple-touch-icon.png" />
+  <meta name="theme-color" content="#1f2937" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Kickers SR" />
+  <title>Testphase – FV Löbtauer Kickers</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="bilder/logo.png" />
+  <link rel="stylesheet" href="stil/basis.css" /><link rel="stylesheet" href="stil/kopf-fuss.css" /><link rel="stylesheet" href="stil/bausteine.css" />
+  <link rel="stylesheet" href="stil/einheit.css" /><link rel="stylesheet" href="stil/anmeldung.css" /><link rel="stylesheet" href="stil/profil.css" />
+  <link rel="stylesheet" href="stil/testphase.css" />
+</head>
+<body data-seitenname="Testphase">
+  <a class="sprungmarke" href="#inhalt">Zum Inhalt springen</a>
+  <header class="seiten-kopf"><div class="kopf-innen"><a class="marken-knopf" href="index.html" aria-label="Zur Startseite"><img class="wappen" src="bilder/logo.png" alt="" width="40" height="40" /><span class="marken-titel" data-verein="name">FV Löbtauer Kickers</span></a><button class="nav-knopf" id="nav-knopf" type="button" aria-expanded="false" aria-controls="haupt-nav" aria-label="Menü öffnen">☰</button><nav class="haupt-nav" id="haupt-nav" aria-label="Hauptnavigation"><a href="index.html">Start</a><a href="termine.html">Termine</a><span class="nav-deaktiviert" aria-disabled="true">Spesen<small>In Prüfung</small></span><span class="nav-deaktiviert" aria-disabled="true">Regeln<small>In Prüfung</small></span><a href="informationen.html">Unterlagen</a><a href="modus.html" class="nav-anmelden">Zum Quiz</a></nav></div></header>
+  <main class="inhalt testphase" id="inhalt" tabindex="-1">
+    <section id="tp-zugang" class="b-titel" hidden>
+      <h1>Testphase</h1>
+      <p>Melde dich an, um die neuen Trainingsideen auszuprobieren. Deine Rückmeldung wird mit deinem Namen gespeichert, damit der Obmann nachfragen kann.</p>
+      <div class="b-knopfreihe"><button id="tp-anmelden" type="button" class="b-knopf">Als Vereinsmitglied anmelden</button></div>
+    </section>
+
+    <div id="tp-inhalt" hidden>
+      <header class="b-titel">
+        <h1>Testphase</h1>
+        <p>Zwei Trainingsideen zum Ausprobieren. Deine Rückmeldung entscheidet, ob und wie sie in die App kommen.</p>
+      </header>
+
+      <div class="tp-umschalter" role="group" aria-label="Trainingsidee wählen">
+        <button type="button" class="b-knopf-leise" data-bereich="stellung" aria-pressed="true">Stellungsspiel</button>
+        <button type="button" class="b-knopf-leise" data-bereich="blickfeld" aria-pressed="false">Blickfeld</button>
+      </div>
+
+      <!-- ---------- Stellungsspiel ---------- -->
+      <section id="st-bereich" aria-labelledby="st-titel">
+        <div class="tp-kopf">
+          <div>
+            <h2 id="st-titel" class="b-unter">Wo stehst du?</h2>
+            <p id="st-untertitel" class="tp-leise">Szene 1 von 5</p>
+            <div id="st-chips" class="tp-chips"></div>
+          </div>
+          <dl class="tp-stand">
+            <div><dt>Punkte</dt><dd id="st-punkte">0</dd></div>
+            <div><dt>Szenen</dt><dd id="st-fortschritt">0/5</dd></div>
+          </dl>
+        </div>
+
+        <div class="tp-feld">
+          <svg id="st-platz" viewBox="-4 -7 113 82" role="img" aria-label="Spielfeld von oben. Gelb greift an, Anthrazit verteidigt.">
+            <defs>
+              <marker id="st-spitze" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="tp-spitze" d="M0 0L10 5L0 10z" /></marker>
+              <pattern id="st-streifen" width="21" height="68" patternUnits="userSpaceOnUse"><rect class="tp-rasen" width="10.5" height="68" /><rect class="tp-rasen-streifen" x="10.5" width="10.5" height="68" /></pattern>
+            </defs>
+            <rect class="tp-rasen-rand" x="-4" y="-7" width="113" height="82" />
+            <rect x="0" y="0" width="105" height="68" fill="url(#st-streifen)" />
+            <g id="st-karte"></g>
+            <g class="tp-linien">
+              <rect x="0" y="0" width="105" height="68" />
+              <line x1="52.5" y1="0" x2="52.5" y2="68" />
+              <circle cx="52.5" cy="34" r="9.15" />
+              <rect x="0" y="13.84" width="16.5" height="40.32" /><rect x="88.5" y="13.84" width="16.5" height="40.32" />
+              <rect x="0" y="24.84" width="5.5" height="18.32" /><rect x="99.5" y="24.84" width="5.5" height="18.32" />
+              <path d="M16.5 26.7a9.15 9.15 0 0 1 0 14.6M88.5 26.7a9.15 9.15 0 0 0 0 14.6" />
+              <rect x="-1.6" y="30.34" width="1.6" height="7.32" /><rect x="105" y="30.34" width="1.6" height="7.32" />
+            </g>
+            <g class="tp-punkte"><circle cx="11" cy="34" r=".4" /><circle cx="94" cy="34" r=".4" /><circle cx="52.5" cy="34" r=".4" /></g>
+            <g id="st-loesung"></g>
+            <g id="st-pfeile"></g>
+            <g id="st-spieler"></g>
+            <g id="st-schiri"></g>
+            <g id="st-assistenten"></g>
+          </svg>
+        </div>
+
+        <div class="b-knopfreihe">
+          <button id="st-abspielen" type="button" class="b-knopf">Szene abspielen</button>
+          <button id="st-pruefen" type="button" class="b-knopf" hidden>Stellung prüfen</button>
+          <button id="st-weiter" type="button" class="b-knopf-neben" hidden>Nächste Szene</button>
+        </div>
+        <p id="st-hinweis" class="tp-hinweis" aria-live="polite"></p>
+
+        <section id="st-ergebnis" class="tp-ergebnis" aria-labelledby="st-summe" hidden>
+          <h3 id="st-summe" class="b-unter">0 von 100 Punkten</h3>
+          <div id="st-teile" class="tp-teile"></div>
+          <ul class="tp-legende">
+            <li><i class="tp-legende-gut"></i>alle Regeln erfüllt</li>
+            <li><i class="tp-legende-knapp"></i>knapp daneben</li>
+            <li id="st-diag-legende"><i class="tp-legende-diag"></i>Diagonale</li>
+            <li id="st-ar-legende"><i class="tp-legende-ar"></i>richtige Höhe der Assistenten</li>
+          </ul>
+          <p id="st-widerspruch" class="b-hinweis" hidden>In dieser Szene gibt es keine Stelle, die alle Regeln erfüllt: Zwei Grundsätze widersprechen sich hier. Ein guter Fall für deine Rückmeldung.</p>
+
+          <ul id="st-regeln" class="tp-regeln"></ul>
+
+          <div class="b-karte tp-rueckmeldung">
+            <fieldset id="st-urteil-gruppe" class="tp-urteil">
+              <legend class="b-unter">Passt die gelbe Fläche zu dem, wo du stehen würdest?</legend>
+              <label><input type="radio" name="st-urteil" value="passt" /> Passt</label>
+              <label><input type="radio" name="st-urteil" value="passt_nicht" /> Passt nicht</label>
+            </fieldset>
+            <label class="b-feld">
+              <span>Was würdest du anders machen? (freiwillig)</span>
+              <textarea id="st-kommentar" rows="3" maxlength="500"></textarea>
+            </label>
+            <div class="b-knopfreihe">
+              <button id="st-speichern" type="button" class="b-knopf">Rückmeldung speichern</button>
+            </div>
+            <p id="st-meldung" class="tp-hinweis" aria-live="polite"></p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ---------- Blickfeld ---------- -->
+      <section id="bf-bereich" aria-labelledby="bf-titel" hidden>
+        <div class="tp-kopf">
+          <div>
+            <h2 id="bf-titel" class="b-unter">Blickfeld</h2>
+            <p class="tp-leise">Wie kurz reicht ein Blick?</p>
+          </div>
+          <dl class="tp-stand">
+            <div><dt>Anzeigezeit</dt><dd id="bf-zeit">–</dd></div>
+            <div><dt>Durchgang</dt><dd id="bf-durchgang">0/24</dd></div>
+            <div><dt>Stufe</dt><dd id="bf-liga">–</dd></div>
+          </dl>
+        </div>
+
+        <div class="tp-umschalter" role="group" aria-label="Teil des Tests">
+          <button type="button" class="b-knopf-leise" data-bf-teil="1" aria-pressed="true">Teil 1: Mitte</button>
+          <button type="button" class="b-knopf-leise" data-bf-teil="2" aria-pressed="false">Teil 2: Mitte und Rand</button>
+          <button type="button" class="b-knopf-leise" data-bf-teil="3" aria-pressed="false">Teil 3: Mit Störern</button>
+        </div>
+        <p id="bf-beschreibung" class="tp-leise"></p>
+
+        <div class="tp-buehne"><canvas id="bf-flaeche" aria-label="Anzeigefläche des Blickfeld-Tests"></canvas></div>
+
+        <div id="bf-start-reihe" class="b-knopfreihe">
+          <button id="bf-start" type="button" class="b-knopf">Teil 1 starten</button>
+          <button id="bf-beispiel" type="button" class="b-knopf-neben">Beispiel in Zeitlupe</button>
+        </div>
+        <div id="bf-karte-reihe" class="tp-karten" hidden>
+          <button id="bf-gelb" type="button" class="tp-kartenknopf tp-gelb">Gelb</button>
+          <button id="bf-gelbrot" type="button" class="tp-kartenknopf tp-gelbrot">Gelb-Rot</button>
+        </div>
+        <p id="bf-ort-hinweis" class="tp-hinweis" hidden>In welcher Richtung war der Ball? Tippe auf eine der acht Stellen.</p>
+
+        <section id="bf-ergebnis" class="b-karte tp-bf-ergebnis" aria-live="polite" hidden>
+          <h3 id="bf-ergebnis-titel" class="b-unter"></h3>
+          <p id="bf-ergebnis-text"></p>
+          <p id="bf-gespeichert" class="tp-leise"></p>
+        </section>
+
+        <section class="tp-verlauf" aria-labelledby="bf-verlauf-titel">
+          <h3 id="bf-verlauf-titel" class="b-unter">Dein Verlauf</h3>
+          <div id="bf-verlauf"><p class="tp-leise">Wird geladen …</p></div>
+        </section>
+
+        <div class="b-karte tp-erklaerung">
+          <details class="b-aufklapper">
+            <summary>Wozu das Ganze?</summary>
+            <p>Im Spiel schaust du auf den Zweikampf. Was daneben passiert, siehst du nur aus dem Augenwinkel: der Schlag hinter dem Ball, der Assistent mit der Fahne, der Spieler, der zu früh losläuft. Der Test misst, wie kurz ein Blick sein darf, damit du Mitte und Rand gleichzeitig mitbekommst.</p>
+            <p>Belegt ist: Bei älteren Erwachsenen wird dieser Wert durch Training deutlich besser. Nicht belegt ist, ob das bei jungen Sportlern und Schiris etwas bringt. Genau das probieren wir in der Testphase aus.</p>
+          </details>
+          <details class="b-aufklapper">
+            <summary>So läuft die Testphase</summary>
+            <p>An drei Tagen alle drei Teile als Ausgangswert. Dann vier Wochen lang dreimal pro Woche Teil 3 (etwa 3 Minuten). Danach wieder an drei Tagen alle drei Teile. Zum Schluss eine kurze Umfrage, ob es sich im Spiel anders angefühlt hat.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="seiten-fuss"><div class="fuss-innen"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="nutzungsbedingungen.html">Nutzungsbedingungen</a><a href="installieren.html">App installieren</a><a href="obmann.html" class="fuss-obmann">Obmann-Zugang</a><div class="fuss-zeile"><span data-verein="name">FV Löbtauer Kickers</span> · <span data-verein="abteilung">Schiedsrichter-Abteilung</span></div></div></footer>
+  <script src="src/core/anmeldung.js"></script><script src="src/core/rpc.js"></script><script src="src/core/quiz-utils.js"></script><script src="src/ui/masked-input.js"></script><script src="src/ui/login-dialog.js"></script><script src="src/ui/profil-fenster.js"></script><script src="src/features/profile-requests.js"></script><script type="module" src="seite.js"></script><script type="module" src="src/website/testphase-seite.js"></script>
+</body>
+</html>

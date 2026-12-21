@@ -360,6 +360,15 @@ es in die Datenschutzerklärung, mit Einwilligung und Löschknopf.
 
 ## Offen: Stand 20.12.2026 abends (hier weitermachen)
 
+### Testseite gebaut (21.12.2026)
+
+`testphase.html` (nicht im Menü, `noindex`, nur mit Schiri-Anmeldung) enthält Stellungsspiel und Blickfeld.
+
+- **Stellungsspiel:** Unter jeder geprüften Szene stehen „Passt / Passt nicht“ und ein freiwilliger Satz. Gespeichert werden Szenennummer, Art, Regelstand (`REGELSTAND` in `src/website/stellungsspiel-logik.js`), die angeklickte Position und die Punkte. Ändert sich eine Regel, wird `REGELSTAND` hochgezählt.
+- **Blickfeld:** Jeder fertige Durchlauf (Teil, Wert in ms, Treffer) wird pro Person gespeichert. Die Seite zeigt den eigenen Verlauf, ab sechs Durchläufen pro Teil auch „erste drei gegen letzte drei“.
+- **Datenbank:** Migration `20261221151332_testphase_trainingsspiele` (live). Die Tabellen liegen in `private`, Zugriff gibt es nur über Funktionen mit PIN. Die Auswertung läuft über `obmann_stellung_rueckmeldungen(passwort)` und `obmann_blickfeld_ergebnisse(passwort)`; eine Oberfläche im Obmann-Bereich gibt es dafür noch nicht.
+- **Noch offen:** Datenschutzerklärung um die Trainingsdaten ergänzen, bevor der Link an die Schiris geht. Danach den Link verteilen, Rückmeldungen auswerten und die Regeln nachschärfen.
+
 Max' letzte Rückmeldung: Stand so lassen, später weiterbauen und eine
 Testphase mit Schiris (und Familie) machen.
 
@@ -369,8 +378,61 @@ Testphase mit Schiris (und Familie) machen.
 - **Ursache:** Die Regeln sagen nur, was man vermeiden soll (nicht dahinter,
   nicht in Passwegen, nicht vor dem Tor). Was übrig bleibt, ist oft ein Viertel
   des Feldes. Es fehlt eine positive Vorgabe, wo man *sein* soll.
+- **Umgebaut am 20.12. abends** (Artefakt aktualisiert):
+  - Neue Regeln im laufenden Spiel: „Nahe der Diagonale“ (flexibel: 9 m plus
+    die Hälfte des Abstands vom Ball zur Diagonale, gilt bei Ball zwischen
+    x = 20 und 85 m), „Nicht hinter der Abwehr“ (höchstens 2 m tiefer als der
+    vorletzte Verteidiger), Ballabstand enger (10–18 m), „seitlich hinter dem
+    Ball“ enger (30–105°; ohne Assistenten im letzten Drittel bis 135°, weil
+    dort die Abseitslinie vorgeht).
+  - Bewertung: gewichteter Schnitt mal (0,5 + 0,5 × schwächste Regel). Eine
+    klar verfehlte Regel lässt sich nicht mehr ausgleichen.
+  - „Ball auf meiner Seite“ richtet sich jetzt nach der Diagonale.
+  - Diagonale wird nach dem Prüfen gestrichelt eingezeichnet; jede Zahl steht
+    ausdrücklich unter der Regel („Die Zahl (…) haben wir festgelegt“).
+  - Test mit 6000 Szenen: keine Fehler, jede Szene hat eine Stelle mit
+    mindestens 85 Punkten. Gute Fläche im laufenden Spiel jetzt im Median
+    1–3 % des Feldes (vorher 12–15 %). In Torwartnähe gibt es im Median nur
+    noch etwa 30 Punkte (Ausnahme: Flügel, da ist der Ball selbst am Tor).
+- **Dritte Rückmeldung (20.12. spät), umgesetzt am 21.12.** (Artefakt
+  aktualisiert). Szenen von Max: 400699 (Flügel: Zone lag im Strafraum an der
+  Grundlinie, mitten in der Flanke), 400712 und 400738 (zu weit hinter dem
+  Ball, zu nah an der Seitenlinie), 400725 (Ecke: vom Strafraumeck verdeckt,
+  weiter einrücken). Grundsätze von Max: alle Blickwinkel ohne Verdeckung
+  abdecken; der Assistent steht fest, der Schiri ergänzt einen anderen
+  Blickwinkel; nah dran, aber nicht mitten drin; in Spielrichtung
+  orientieren, Laufwege realistisch; DFB-Hilfe mit drei Längszonen (Zone 2
+  meistens, Zone 1 an der Seitenlinie nur kritisch, Zone 3 Mitte eher meiden;
+  Fundstelle noch suchen, im frei zugänglichen DFB-Material nicht gefunden).
+  Neue oder geänderte Regeln im laufenden Spiel:
+  - „Freie Sicht auf Ball und Zweikampf“: kein Spieler auf der Sichtlinie zu
+    Ball und den zwei Spielern am Ball (wer selbst im Pulk steht, zählt nicht).
+  - „Anderer Blickwinkel als der Assistent“ (mindestens 60 Grad Unterschied
+    zum Blick des aktiven Assistenten auf den Ball); ersetzt „Spiel zwischen
+    dir und Assistent“.
+  - „Mit dem Spiel“: höchstens 6 m hinter dem Ball in Spielrichtung, bei
+    schnellem Spiel mehr (6 + halbe Meter über 8 m Ballweg).
+  - „Seitlich zum Ball“ und „Mit dem Spiel“ gelten nicht mehr, wenn der Ball
+    an der Grundlinie ist (x > 90): Dann kommt die Flanke, und es zählt die
+    Position am Strafraum.
+  - „Nicht in den Strafraum“ im laufenden Spiel.
+  - Längszonen: Zone 1 (äußere 9 m) kostet viel, außer der Ball ist nah an
+    derselben Seitenlinie (kritisch); Zone 3 (7 m um die Mittelachse) kostet
+    Punkte, kippt die Wertung aber nicht.
+  - Ohne Assistenten: Ist der Ball an der Grundlinie, entfällt „Abseits
+    selbst sehen“.
+  - Ecke: Ziel ist ein Punkt etwa 7 m vom Strafraumeck zur Mitte hin.
+  Test mit 6000 Szenen: Max' vier Szenen passen. In etwa 1,7 % der Szenen
+  erreicht keine Stelle 85 Punkte, weil sich zwei Grundsätze widersprechen
+  (Bestwert dort im Median etwa 80). Die Seite sagt das in genau diesen
+  Szenen offen und fragt, wo man selbst stehen würde: gute Fälle für die
+  Testphase.
+- **Blickfeld (Rückmeldung 20.12. spät):** gefällt, könnte wirklich gebaut
+  werden. Offen: wie oft es genutzt wird und ob es hilft. Idee: Studie mit
+  Umfrage unter den Schiris (lief es besser?) und Verlauf über die Zeit; bei
+  Bedarf schwerer machen.
 - **Ideen für später:**
-  1. Grundlinie der Diagonale als Pflicht: Abstand zur flexiblen Diagonale
+  1. Grundlinie der Diagonale als Pflicht (erledigt, siehe oben): Abstand zur flexiblen Diagonale
      (Strafraumeck zu Strafraumeck) mit kleiner Toleranz, dazu der Ball-Abstand
      enger (etwa 10–18 m) und „schräg hinter dem Ball, Seite weg vom Assistenten“.
   2. Erfahrungsschatz: erfahrene Schiris oder Lehrwarte setzen in 20–30
@@ -383,10 +445,16 @@ Testphase mit Schiris (und Familie) machen.
 ### Blickfeld
 - **Rückmeldung:** Unklar, was „ohne“ und „mit Ablenkern“ bedeutet; fühlt sich
   zu einfach an; Nutzen unklar.
-- **Ideen:** Erklärung vor dem Start mit Beispielbild je Stufe; schneller
-  starten (nicht bei 400 ms); Ball weiter außen und kleiner; mehrere Bälle
-  oder Gegenspieler-Farbe als Störer; Nutzen ehrlich schreiben (Belege nur bei
-  Älteren).
+- **Umgebaut am 20.12. abends** (Artefakt aktualisiert), nach dem Aufbau des
+  echten UFOV-Tests in drei Teilen: Teil 1 nur Mitte (Gelb oder Gelb-Rot),
+  Teil 2 Mitte und Rand (Ball in 8 Richtungen, nah oder weit außen), Teil 3
+  mit vielen weißen Störscheiben, die dem Ball ähneln. Je Teil ein Satz
+  Erklärung und „Beispiel in Zeitlupe“. Start bei 250 ms, 24 Durchgänge.
+  Kasten „Wozu?“ mit dem, was belegt ist und was nicht. Verlauf je Teil,
+  Vergleich erste drei gegen letzte drei Durchläufe, Studienablauf mit
+  Vergleichsgruppe.
+- Noch offen: Ob es sich jetzt schwer genug anfühlt, und ob ein Wert über
+  mehrere Tage stabil genug ist (Simulation: etwa ±15 % Streuung).
 
 ### Weitere offene Ideen
 - **Rundumblick:** gefällt, Trainingseffekt fraglich; Kandidat für Aktivierung

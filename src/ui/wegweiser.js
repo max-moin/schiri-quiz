@@ -69,6 +69,8 @@ export const BAUM = Object.freeze({
   "mitteilungen.html": { titel: "Mitteilungen", eltern: "einstellungen.html" },
   "meine-statistik.html": { titel: "Meine Statistik", eltern: "modus.html" },
   "sammlung.html": { titel: "Meine Sammlung", eltern: "modus.html" },
+  // Versteckte Seite für die Testphase (nicht im Menü verlinkt).
+  "testphase.html": { titel: "Testphase", eltern: "modus.html" },
   "meine-anliegen.html": { titel: "Meine Anliegen", eltern: "index.html", zwischen: "Mein Konto" },
   "ausruestung.html": { titel: "Meine Ausrüstung", eltern: "index.html", zwischen: "Mein Konto" },
 

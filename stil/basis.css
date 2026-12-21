@@ -92,6 +92,9 @@
   --linie: var(--border);
   --text-leise: var(--muted);
   --text-auf-dunkel: #cbd5e1; /* Fließtext auf --marke-dunkel, 11:1 */
+  --rasen: #2f8f4e;          /* Spielfeld im Stellungsspiel (testphase.html) */
+  --rasen-streifen: #2a8547; /* zweiter Mähstreifen */
+  --rasen-rand: #1d5c36;     /* Fläche um das Spielfeld */
 }
 
 * { box-sizing: border-box; }

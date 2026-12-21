@@ -41,6 +41,7 @@ ausführen. Neue Änderungen einzeln einspielen (Supabase-MCP
 | `20261219135020_persoenliches_buendel` | `20261219135020` | 19.12. live · Sammelanfrage je Schiri, freie Anwärtertrikots (`obmann_anwaerter_stand`) |
 | `20261219135526_fragen_gelaufen` | `20261219135526` | 19.12. live · `obmann_fragen_gelaufen`: Einsätze, zuletzt, richtig/falsch je Frage |
 | `20261219233931_anmeldezeiten_entfernen` | `20261219233931` | 20.12. live · Anmeldezeiten gelöscht (Spalten `zuletzt_angemeldet_am`, `letzte_anmeldungen` entfernt), `schiri_anmelden` speichert nichts mehr |
+| `20261221151332_testphase_trainingsspiele` | `20261221151332` | 21.12. live · Testphase Stellungsspiel/Blickfeld: `private.stellung_rueckmeldung`, `private.blickfeld_ergebnis`, Schiri-Funktionen mit PIN, Obmann-Auswertung |
 
 Vor dem 26.09. weichen die Nummern ebenfalls häufig ab (Juli–September,
 v1–v161). Diese Altlast ist vollständig live und wird nicht mehr angefasst.
