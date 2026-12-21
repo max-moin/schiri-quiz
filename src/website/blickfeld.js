@@ -71,14 +71,67 @@ export function neueAufgabe(teil, zufall = Math.random) {
 }
 
 // ---------- Anzeige ----------
-export function erstelleBlickfeld({ $, beiFertig }) {
-  const c = $("bf-flaeche"), ctx = c.getContext("2d");
+// Eigenständiger Baustein: zeichnet sich in ein leeres Element und meldet
+// fertige Durchläufe über beiFertig. Speichern und Anmeldung macht die Seite.
+const GERUEST = `
+<div class="tp-teilwahl" role="group" aria-label="Teil des Tests">
+  ${[1, 2, 3].map((t) => `<button type="button" class="tp-teilknopf" data-bf-teil="${t}" aria-pressed="${t === 1}"><strong>Teil ${t}</strong><span>${["Mitte", "Mitte und Rand", "Mit Störern"][t - 1]}</span></button>`).join("")}
+</div>
+<section class="tp-spiel" aria-label="Blickfeld-Test">
+  <div class="tp-hud">
+    <div class="tp-hud-text">
+      <p class="tp-hud-titel" data-bf="titel">Teil 1: Mitte</p>
+      <p class="tp-hud-unter" data-bf="beschreibung"></p>
+    </div>
+    <div class="tp-hud-zahl"><strong data-bf="zeit">–</strong><span>Anzeigezeit</span></div>
+  </div>
+  <progress class="tp-balken" data-bf="balken" max="${DURCHGAENGE}" value="0" aria-label="Durchgang"></progress>
+  <div class="tp-buehne"><canvas data-bf="flaeche" aria-label="Anzeigefläche des Blickfeld-Tests"></canvas></div>
+  <p class="tp-anweisung" data-bf="anweisung" aria-live="polite"></p>
+  <div class="tp-aktionen" data-bf="start-reihe">
+    <button type="button" class="tp-knopf" data-bf="start">Teil 1 starten</button>
+    <button type="button" class="tp-knopf-neben" data-bf="beispiel">Beispiel in Zeitlupe</button>
+  </div>
+  <div class="tp-kartenwahl" data-bf="karten" hidden>
+    <button type="button" class="tp-kartenknopf tp-gelb" data-bf="gelb"><i></i>Gelb</button>
+    <button type="button" class="tp-kartenknopf tp-gelbrot" data-bf="gelbrot"><i></i>Gelb-Rot</button>
+  </div>
+</section>
+<section class="tp-karte tp-bf-ergebnis" data-bf="ergebnis" aria-live="polite" hidden>
+  <div class="tp-wertung" data-bf="wertung"><strong data-bf="ergebnis-ms"></strong><span>ms</span></div>
+  <div class="tp-ergebnis-text">
+    <h3 data-bf="ergebnis-titel"></h3>
+    <p data-bf="ergebnis-text"></p>
+    <p class="tp-leise" data-bf="gespeichert"></p>
+  </div>
+</section>`;
+
+const ANWEISUNG = {
+  start: "Blick auf den Punkt in der Mitte. Starte, wenn du bereit bist.",
+  zeigen: "Blick auf die Mitte …",
+  karte: "Welche Karte war es?",
+  ort: "Wo war der Ball? Tippe auf eine der acht Stellen.",
+  pause: "",
+  ende: "Fertig. Noch einmal, oder ein anderer Teil?",
+};
+
+/**
+ * @param {object} o
+ * @param {HTMLElement} o.wurzel  leeres Element
+ * @param {(wert: {teil, wertMs, treffer, durchgaenge}) => (Promise<boolean>|void)} [o.beiFertig]
+ */
+export function erstelleBlickfeld({ wurzel, beiFertig }) {
+  wurzel.innerHTML = GERUEST;
+  wurzel.classList.add("tp-baustein");
+  const $ = (n) => wurzel.querySelector(`[data-bf="${n}"]`);
+  const c = $("flaeche"), ctx = c.getContext("2d");
   const z = {teil: 1, phase: "start", messung: neueMessung(), aufgabe: null, karte: null, demo: false};
   const farbe = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   let F = {};
 
   function groesse() {
     const r = c.getBoundingClientRect(), d = devicePixelRatio || 1;
+    if (!r.width) return;
     c.width = Math.round(r.width * d); c.height = Math.round(r.height * d);
     ctx.setTransform(c.width / 100, 0, 0, c.height / 100, 0, 0);
     F = {grund: farbe("--marke-dunkel"), weiss: farbe("--flaeche"), gelb: farbe("--karte-gelb"), rot: farbe("--red"),
@@ -88,6 +141,8 @@ export function erstelleBlickfeld({ $, beiFertig }) {
 
   function leer() {
     ctx.fillStyle = F.grund; ctx.fillRect(0, 0, 100, 100);
+    ctx.strokeStyle = F.feld; ctx.lineWidth = .3;
+    for (const r of [24, 41]) { ctx.beginPath(); ctx.arc(50, 50, r, 0, 7); ctx.stroke(); }
     ctx.fillStyle = F.weiss; ctx.beginPath(); ctx.arc(50, 50, .8, 0, 7); ctx.fill();
   }
 
@@ -100,7 +155,7 @@ export function erstelleBlickfeld({ $, beiFertig }) {
   }
 
   function reiz(a) {
-    leer();
+    ctx.fillStyle = F.grund; ctx.fillRect(0, 0, 100, 100);
     for (const [x, y] of a.stoerer || []) scheibe(x, y, false);
     ctx.save(); ctx.beginPath(); ctx.roundRect(47.8, 46.6, 4.4, 6.4, .6); ctx.clip();
     ctx.fillStyle = F.gelb; ctx.fillRect(47.8, 46.6, 4.4, 6.4);
@@ -119,16 +174,16 @@ export function erstelleBlickfeld({ $, beiFertig }) {
     }
   }
 
-  function orteZeigen(markiert) {
+  function orteZeigen(markiert, richtig) {
     leer();
-    ctx.font = "600 3.2px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "600 3.4px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     for (let i = 0; i < 8; i++) {
       const [x, y] = punkt(i, 33);
       ctx.strokeStyle = F.feld; ctx.lineWidth = .4;
       ctx.beginPath(); ctx.moveTo(...punkt(i, 8)); ctx.lineTo(...punkt(i, 46)); ctx.stroke();
-      ctx.fillStyle = markiert === i ? F.gelb : F.feld;
-      ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill();
-      ctx.fillStyle = markiert === i ? F.grund : F.leise; ctx.fillText(String(i + 1), x, y);
+      ctx.fillStyle = i === richtig ? F.gruen : markiert === i ? F.gelb : F.linie;
+      ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill();
+      ctx.fillStyle = markiert === i || i === richtig ? F.grund : F.weiss; ctx.fillText(String(i + 1), x, y);
     }
   }
 
@@ -150,7 +205,7 @@ export function erstelleBlickfeld({ $, beiFertig }) {
     z.aufgabe = neueAufgabe(z.teil);
     await zeige(z.aufgabe, z.demo ? 1500 : z.messung.ms);
     z.phase = "karte"; oberflaeche();
-    $("bf-gelb").focus();
+    $("gelb").focus({preventScroll: true});
   }
 
   function karteGewaehlt(k) {
@@ -162,55 +217,63 @@ export function erstelleBlickfeld({ $, beiFertig }) {
 
   function auswerten(ort) {
     if (z.teil >= 2 && z.phase !== "ort") return;
-    if (z.teil >= 2) orteZeigen(ort); else leer();
     const a = z.aufgabe;
     const karteOk = z.karte === a.karte, ortOk = z.teil === 1 || ort === a.ort, richtig = karteOk && ortOk;
-    ctx.font = "700 6px Inter, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = richtig ? F.gruen : F.rot;
-    ctx.fillText(richtig ? "Richtig" : !karteOk ? "Karte falsch" : "Richtung falsch", 50, 60);
+    if (z.teil >= 2) orteZeigen(ort, a.ort); else leer();
+    ctx.font = "700 6px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = richtig ? F.gruen : F.rot;
+    ctx.fillText(richtig ? "Richtig" : !karteOk ? "Karte falsch" : "Richtung falsch", 50, 50);
     z.phase = "pause"; oberflaeche();
-    if (z.demo) { setTimeout(() => { z.demo = false; z.phase = "start"; leer(); oberflaeche(); }, 900); return; }
+    if (z.demo) { setTimeout(() => { z.demo = false; z.phase = "start"; leer(); oberflaeche(); }, 1100); return; }
     z.messung = nachAntwort(z.messung, richtig);
-    if (z.messung.nr >= DURCHGAENGE) setTimeout(ende, 600); else setTimeout(durchgang, 650);
+    if (z.messung.nr >= DURCHGAENGE) setTimeout(ende, 700); else setTimeout(durchgang, 700);
   }
 
-  function ende() {
+  async function ende() {
     z.phase = "ende";
     const ms = messwert(z.messung);
-    $("bf-ergebnis-titel").textContent = `Teil ${z.teil}: ${ms} Millisekunden · ${ligaFuer(ms, z.teil)}`;
-    $("bf-ergebnis-text").textContent = `So kurz durfte das Bild sein, damit du noch meistens richtig lagst (${z.messung.treffer} von ${DURCHGAENGE} richtig). Kleiner ist besser. Ein Augenzwinkern dauert etwa 100 bis 150 Millisekunden.`;
-    $("bf-ergebnis").hidden = false;
+    $("ergebnis-ms").textContent = ms;
+    $("ergebnis-titel").textContent = `Teil ${z.teil}: ${ligaFuer(ms, z.teil)}`;
+    $("ergebnis-text").textContent = `So kurz durfte das Bild sein, damit du noch meistens richtig lagst (${z.messung.treffer} von ${DURCHGAENGE} richtig). Kleiner ist besser. Ein Augenzwinkern dauert etwa 100 bis 150 Millisekunden.`;
+    $("gespeichert").textContent = beiFertig ? "Speichert …" : "";
+    $("ergebnis").hidden = false;
     oberflaeche(); leer();
-    beiFertig?.({teil: z.teil, wertMs: ms, treffer: z.messung.treffer, durchgaenge: DURCHGAENGE});
+    if (!beiFertig) return;
+    const ok = await beiFertig({teil: z.teil, wertMs: ms, treffer: z.messung.treffer, durchgaenge: DURCHGAENGE});
+    $("gespeichert").textContent = ok === false ? "Der Wert konnte nicht gespeichert werden." : "In deinem Verlauf gespeichert.";
   }
 
   function starte(demo) {
     Object.assign(z, {messung: neueMessung(), demo: !!demo});
-    if (!demo) $("bf-ergebnis").hidden = true;
+    $("ergebnis").hidden = true;
+    wurzel.querySelector(".tp-spiel").scrollIntoView({block: "start", behavior: "smooth"});
     durchgang();
   }
 
   function oberflaeche() {
     const laeuft = ["zeigen", "karte", "ort", "pause"].includes(z.phase);
-    $("bf-start-reihe").hidden = laeuft;
-    $("bf-karte-reihe").hidden = z.phase !== "karte";
-    $("bf-ort-hinweis").hidden = z.phase !== "ort";
-    $("bf-start").textContent = z.phase === "ende" ? `Teil ${z.teil} nochmal` : `Teil ${z.teil} starten`;
-    $("bf-beschreibung").textContent = TEILE[z.teil];
+    wurzel.classList.toggle("tp-laeuft", laeuft);
+    $("start-reihe").hidden = laeuft;
+    $("karten").hidden = z.phase !== "karte";
+    $("titel").textContent = `Teil ${z.teil}: ${["Mitte", "Mitte und Rand", "Mit Störern"][z.teil - 1]}`;
+    $("beschreibung").textContent = TEILE[z.teil];
+    $("start").textContent = z.phase === "ende" ? `Teil ${z.teil} nochmal` : `Teil ${z.teil} starten`;
+    $("anweisung").textContent = z.demo && z.phase === "zeigen" ? "Beispiel in Zeitlupe: Blick auf die Mitte …" : ANWEISUNG[z.phase];
     const zeigeWerte = !z.demo && z.phase !== "start";
     const ms = z.phase === "ende" ? messwert(z.messung) : z.messung.ms;
-    $("bf-zeit").textContent = zeigeWerte ? `${ms} ms` : (z.demo ? "Zeitlupe" : "–");
-    $("bf-durchgang").textContent = `${z.demo ? 0 : Math.min(z.messung.nr + (laeuft ? 1 : 0), DURCHGAENGE)}/${DURCHGAENGE}`;
-    $("bf-liga").textContent = zeigeWerte ? ligaFuer(ms, z.teil) : "–";
-    for (const b of document.querySelectorAll("[data-bf-teil]")) {
+    $("zeit").textContent = zeigeWerte ? `${ms} ms` : z.demo ? "Zeitlupe" : "–";
+    $("balken").value = z.demo ? 0 : Math.min(z.messung.nr, DURCHGAENGE);
+    $("balken").setAttribute("aria-valuetext", `Durchgang ${Math.min(z.messung.nr + 1, DURCHGAENGE)} von ${DURCHGAENGE}`);
+    for (const b of wurzel.querySelectorAll("[data-bf-teil]")) {
       b.disabled = laeuft;
       b.setAttribute("aria-pressed", String(Number(b.dataset.bfTeil) === z.teil));
     }
   }
 
-  $("bf-start").addEventListener("click", () => starte(false));
-  $("bf-beispiel").addEventListener("click", () => starte(true));
-  $("bf-gelb").addEventListener("click", () => karteGewaehlt("gelb"));
-  $("bf-gelbrot").addEventListener("click", () => karteGewaehlt("gelbrot"));
+  $("start").addEventListener("click", () => starte(false));
+  $("beispiel").addEventListener("click", () => starte(true));
+  $("gelb").addEventListener("click", () => karteGewaehlt("gelb"));
+  $("gelbrot").addEventListener("click", () => karteGewaehlt("gelbrot"));
   c.addEventListener("pointerdown", (ev) => {
     if (z.phase !== "ort") return;
     const r = c.getBoundingClientRect();
@@ -218,19 +281,26 @@ export function erstelleBlickfeld({ $, beiFertig }) {
     if (i !== null) auswerten(i);
   });
   document.addEventListener("keydown", (ev) => {
-    if ($("bf-bereich").hidden) return;
+    if (!wurzel.offsetParent) return;
     if (z.phase === "karte" && /^[gG]$/.test(ev.key)) karteGewaehlt("gelb");
     if (z.phase === "karte" && /^[rR]$/.test(ev.key)) karteGewaehlt("gelbrot");
     if (z.phase === "ort" && /^[1-8]$/.test(ev.key)) auswerten(Number(ev.key) - 1);
   });
-  for (const b of document.querySelectorAll("[data-bf-teil]")) b.addEventListener("click", () => {
-    z.teil = Number(b.dataset.bfTeil); z.phase = "start"; $("bf-ergebnis").hidden = true; oberflaeche(); leer();
+  for (const b of wurzel.querySelectorAll("[data-bf-teil]")) b.addEventListener("click", () => {
+    z.teil = Number(b.dataset.bfTeil); z.phase = "start"; z.messung = neueMessung(); $("ergebnis").hidden = true; oberflaeche(); leer();
   });
   addEventListener("resize", groesse);
 
+  oberflaeche();
   return Object.freeze({
     zustand: z,
+    /** Nach dem Sichtbarwerden aufrufen, damit die Fläche ihre Größe kennt. */
     zeigen() { groesse(); oberflaeche(); },
+    /** Teil vorwählen, etwa nach dem Studienplan. Nur, wenn gerade nichts läuft. */
+    waehleTeil(teil) {
+      if (["zeigen", "karte", "ort", "pause"].includes(z.phase)) return;
+      z.teil = teil; z.phase = "start"; $("ergebnis").hidden = true; oberflaeche(); leer();
+    },
     karteGewaehlt, auswerten,
   });
 }

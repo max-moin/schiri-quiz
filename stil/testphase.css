@@ -1,50 +1,127 @@
 /* ============================================================
-   Testphase: Stellungsspiel und Blickfeld (testphase.html)
+   Trainingsspiele: Stellungsspiel und Blickfeld (testphase.html)
    ============================================================
-   Nur Tokens aus stil/basis.css. Bausteine (b-*) bleiben unangetastet,
-   hier stehen nur Spielfeld, Testfläche und ihre Anordnung.
+   Eigenes Gesicht wie Entscheiden oder Quiz: die Spielfläche ist dunkel
+   (Flutlicht-Stimmung), alles Lesen und Bewerten passiert auf hellen
+   Karten darunter. Nur Tokens aus stil/basis.css.
+
+   Handy zuerst: Auf schmalen Bildschirmen reicht die Spielfläche bis an
+   den Rand, das Feld steht hochkant und die Knöpfe sind mindestens 52px
+   hoch. Die Bausteine (.tp-baustein) brauchen nur diese Datei und
+   basis.css, damit man sie herauslösen kann.
    ============================================================ */
 
-.testphase { max-width: 860px; }
+.testphase { max-width: 880px; }
+.tp-titel { margin-bottom: var(--abstand-5); }
 .tp-leise { margin: var(--abstand-1) 0 0; color: var(--text-leise); line-height: 1.5; }
-.tp-hinweis { min-height: 1.5em; margin: var(--abstand-3) 0 0; color: var(--text-leise); line-height: 1.5; }
+.tp-baustein { scroll-margin-top: var(--abstand-16); }
 
-.tp-umschalter { display: flex; flex-wrap: wrap; gap: var(--abstand-2); margin: 0 0 var(--abstand-5); }
-.tp-umschalter > button { border: 1px solid var(--linie); }
+/* ---------- Zugang ohne Anmeldung ---------- */
+.tp-zugang-karte {
+  display: grid; gap: var(--abstand-5); max-width: 560px;
+  padding: var(--abstand-6); border: 1px solid var(--linie); border-radius: var(--radius-flaeche);
+  background: var(--flaeche); box-shadow: var(--shadow);
+}
+.tp-vorschau { display: grid; gap: var(--abstand-4); margin: 0; padding: 0; list-style: none; }
+.tp-vorschau li { display: grid; gap: var(--abstand-1); padding: var(--abstand-3) var(--abstand-4); border-radius: var(--radius-steuer); background: var(--flaeche-ruhig); }
+.tp-vorschau span { color: var(--text-leise); line-height: 1.5; }
 
-/* ---------- Kopf mit Stand ---------- */
-.tp-kopf { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--abstand-4); margin-bottom: var(--abstand-3); }
-.tp-chips { display: flex; flex-wrap: wrap; gap: var(--abstand-1); margin-top: var(--abstand-2); }
-.tp-stand { display: flex; gap: var(--abstand-5); margin: 0; }
-.tp-stand div { text-align: right; }
-.tp-stand dt { color: var(--text-leise); font-size: .8rem; }
-.tp-stand dd { margin: 0; font-size: 1.25rem; font-weight: var(--gewicht-stark); font-variant-numeric: tabular-nums; }
+/* ---------- Wahl der Trainingsidee ---------- */
+.tp-modus { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-3); margin-bottom: var(--abstand-5); }
+.tp-modusknopf {
+  display: flex; align-items: center; gap: var(--abstand-3);
+  min-height: 72px; padding: var(--abstand-3) var(--abstand-4);
+  border: 1.5px solid var(--linie); border-radius: var(--radius-karte);
+  background: var(--flaeche); color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  transition: border-color var(--dauer-kurz) var(--bewegung), background-color var(--dauer-kurz) var(--bewegung);
+}
+.tp-modusknopf:hover { border-color: var(--marke-hell); }
+.tp-modusknopf svg { flex: none; width: 40px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.tp-modusknopf span { display: grid; gap: 2px; min-width: 0; }
+.tp-modusknopf strong { font-family: var(--font-titel); font-size: 1.05rem; font-weight: var(--gewicht-titel); line-height: 1.2; }
+.tp-modusknopf small { color: var(--text-leise); font-size: .86rem; }
+.tp-modusknopf[aria-pressed="true"] { border-color: var(--marke-dunkel); background: var(--marke-dunkel); color: var(--flaeche); }
+.tp-modusknopf[aria-pressed="true"] small { color: var(--text-auf-dunkel); }
+.tp-modusknopf[aria-pressed="true"] svg { stroke: var(--karte-gelb); }
+
+/* ---------- Dunkle Spielfläche ---------- */
+.tp-spiel {
+  display: grid; gap: var(--abstand-3);
+  padding: var(--abstand-4);
+  border-radius: var(--radius-flaeche);
+  background: var(--marke-dunkel); color: var(--text-auf-dunkel);
+  box-shadow: var(--shadow);
+  scroll-margin-top: var(--abstand-16);
+}
+.tp-hud { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--abstand-3); }
+.tp-hud-text { min-width: 0; }
+.tp-hud-titel { margin: 0; color: var(--flaeche); font-family: var(--font-titel); font-size: 1.15rem; font-weight: var(--gewicht-titel); line-height: 1.25; }
+.tp-hud-unter { margin: var(--abstand-1) 0 0; font-size: .9rem; line-height: 1.45; }
+.tp-hud-zahl { display: grid; justify-items: end; flex: none; }
+.tp-hud-zahl strong { color: var(--karte-gelb); font-family: var(--font-titel); font-size: 1.6rem; font-weight: var(--gewicht-titel); line-height: 1; font-variant-numeric: tabular-nums; }
+.tp-hud-zahl span { margin-top: 2px; font-size: .78rem; }
+.tp-pillen { display: flex; flex-wrap: wrap; gap: var(--abstand-1); margin-top: var(--abstand-2); }
+.tp-pille { padding: 2px var(--abstand-2); border: 1px solid var(--marke-hell); border-radius: var(--radius-pille); font-size: .78rem; font-weight: var(--gewicht-betont); white-space: nowrap; }
+
+.tp-schritte { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--abstand-1); margin: 0; padding: 0; list-style: none; }
+.tp-schritte li { height: 6px; border-radius: var(--radius-pille); background: var(--marke-hell); transition: background-color var(--dauer-mittel) var(--bewegung); }
+.tp-schritte li[data-zustand="jetzt"] { background: var(--text-auf-dunkel); }
+.tp-schritte li[data-zustand="fertig"] { background: var(--karte-gelb); }
+
+.tp-balken { width: 100%; height: 6px; border: 0; border-radius: var(--radius-pille); background: var(--marke-hell); overflow: hidden; appearance: none; }
+.tp-balken::-webkit-progress-bar { background: var(--marke-hell); }
+.tp-balken::-webkit-progress-value { background: var(--karte-gelb); transition: width var(--dauer-mittel) var(--bewegung); }
+.tp-balken::-moz-progress-bar { background: var(--karte-gelb); }
+
+.tp-anweisung { min-height: 2.9em; margin: 0; color: var(--flaeche); font-size: 1rem; font-weight: var(--gewicht-betont); line-height: 1.45; text-align: center; }
+
+/* Knöpfe auf dunkler Fläche: Weiß ist die Hauptaktion. */
+.tp-aktionen { display: grid; grid-template-columns: 1fr; gap: var(--abstand-2); }
+.tp-knopf, .tp-knopf-neben, .tp-knopf-dunkel {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 52px; padding: var(--abstand-2) var(--abstand-5);
+  border: 1.5px solid transparent; border-radius: var(--radius-steuer);
+  font: inherit; font-size: 1.02rem; font-weight: var(--gewicht-stark); cursor: pointer;
+  transition: background-color var(--dauer-kurz) var(--bewegung), border-color var(--dauer-kurz) var(--bewegung), opacity var(--dauer-kurz) var(--bewegung);
+}
+.tp-knopf { background: var(--flaeche); color: var(--marke-dunkel); }
+.tp-knopf:hover { background: var(--karte-gelb-hell); }
+.tp-knopf:disabled { opacity: .55; cursor: default; }
+.tp-knopf-neben { border-color: var(--marke-hell); background: transparent; color: var(--flaeche); }
+.tp-knopf-neben:hover { border-color: var(--text-auf-dunkel); }
+.tp-knopf-dunkel { width: 100%; background: var(--marke); color: var(--flaeche); }
+.tp-knopf-dunkel:hover { background: var(--marke-dunkel); }
+.tp-knopf-dunkel:disabled { opacity: .6; cursor: default; }
+.tp-knopf-leise { min-height: 44px; padding: var(--abstand-2) var(--abstand-3); border: 0; border-radius: var(--radius-steuer); background: transparent; color: var(--text-leise); font: inherit; font-size: .95rem; font-weight: var(--gewicht-betont); cursor: pointer; }
+.tp-knopf-leise:hover { background: var(--flaeche-ruhig); color: var(--text); }
+.tp-knopf-leise[hidden], .tp-knopf-dunkel[hidden] { display: none; }
+.tp-weiterreihe { display: grid; gap: var(--abstand-1); }
+.tp-spiel :focus-visible { outline: 3px solid var(--karte-gelb); outline-offset: 2px; }
 
 /* ---------- Spielfeld ---------- */
-.tp-feld { overflow: hidden; border-radius: var(--radius-karte); box-shadow: var(--shadow); }
-.tp-feld svg { display: block; width: 100%; height: auto; touch-action: manipulation; cursor: crosshair; }
+.tp-feld { overflow: hidden; border-radius: var(--radius-karte); }
+.tp-feld svg { display: block; width: 100%; height: auto; touch-action: manipulation; cursor: crosshair; user-select: none; }
 .tp-rasen { fill: var(--rasen); }
 .tp-rasen-streifen { fill: var(--rasen-streifen); }
 .tp-rasen-rand { fill: var(--rasen-rand); }
 .tp-linien { fill: none; stroke: var(--flaeche); stroke-width: .3; opacity: .85; }
 .tp-punkte { fill: var(--flaeche); opacity: .85; }
-
 .tp-spieler { stroke-width: .3; }
 .tp-ang { fill: var(--karte-gelb); stroke: var(--marke-dunkel); }
 .tp-abw { fill: var(--marke-dunkel); stroke: var(--flaeche); }
-.tp-nummer { font-size: 1.6px; font-weight: var(--gewicht-stark); pointer-events: none; }
+.tp-nummer { font-size: 1.8px; font-weight: var(--gewicht-titel); pointer-events: none; }
 .tp-nummer.tp-ang { fill: var(--marke-dunkel); stroke: none; }
 .tp-nummer.tp-abw { fill: var(--flaeche); stroke: none; }
 .tp-ball { fill: var(--flaeche); stroke: var(--marke-dunkel); stroke-width: .25; }
 .tp-pfeil { stroke: var(--flaeche); stroke-width: .3; opacity: .7; }
 .tp-spitze { fill: var(--flaeche); }
-
-.tp-schiri { fill: var(--red); stroke: var(--flaeche); stroke-width: .4; }
-.tp-schiri-text, .tp-ar-text { fill: var(--flaeche); font-size: 2px; font-weight: var(--gewicht-stark); pointer-events: none; }
-
-.tp-ar { cursor: ew-resize; }
+.tp-schiri-hof { fill: var(--red); opacity: .25; }
+.tp-schiri { fill: var(--red); stroke: var(--flaeche); stroke-width: .45; }
+.tp-schiri-text { fill: var(--flaeche); font-size: 2.2px; font-weight: var(--gewicht-titel); pointer-events: none; }
+.tp-ar { cursor: grab; }
+.tp-ar:active { cursor: grabbing; }
 .tp-ar:focus-visible { outline: none; }
-.tp-ar:focus-visible .tp-ar-flaeche { stroke: var(--flaeche); stroke-width: .3; }
+.tp-ar:focus-visible .tp-ar-flaeche { stroke: var(--karte-gelb); stroke-width: .35; }
 .tp-ar-flaeche { fill: transparent; }
 .tp-ar-stab { stroke: var(--flaeche); stroke-width: .3; }
 .tp-ar-person { fill: var(--marke-dunkel); stroke: var(--flaeche); stroke-width: .3; }
@@ -52,72 +129,171 @@
 .tp-fahne-rot { fill: var(--red); }
 .tp-fahne-gelb { fill: var(--karte-gelb); }
 .tp-fahne-grau { fill: var(--text-auf-dunkel); }
-
-.tp-gut { fill: var(--karte-gelb); opacity: .6; }
+.tp-gut { fill: var(--karte-gelb); opacity: .62; }
 .tp-knapp { fill: var(--karte-gelb-hell); opacity: .3; }
 .tp-arlinie { stroke: var(--karte-gelb); stroke-width: .35; stroke-dasharray: 1 1; }
 .tp-diag { stroke: var(--flaeche); stroke-width: .35; stroke-dasharray: 2 1.2; opacity: .8; }
 
-/* ---------- Ergebnis ---------- */
-.tp-ergebnis { margin-top: var(--abstand-6); }
-.tp-teile { display: flex; flex-wrap: wrap; gap: var(--abstand-5); margin: var(--abstand-3) 0; }
-.tp-teile div { display: grid; }
-.tp-teile strong { font-size: 1.4rem; font-weight: var(--gewicht-stark); font-variant-numeric: tabular-nums; }
-.tp-teile span { color: var(--text-leise); font-size: .86rem; }
+/* ---------- Helle Karten unter der Spielfläche ---------- */
+.tp-auswertung { display: grid; gap: var(--abstand-3); margin-top: var(--abstand-3); }
+.tp-karte { padding: var(--abstand-5); border: 1px solid var(--linie); border-radius: var(--radius-karte); background: var(--flaeche); box-shadow: var(--shadow); }
+.tp-karte h3 { margin: 0; font-family: var(--font-titel); font-size: 1.15rem; font-weight: var(--gewicht-titel); line-height: 1.3; }
 
-.tp-legende { display: flex; flex-wrap: wrap; gap: var(--abstand-2) var(--abstand-4); margin: 0 0 var(--abstand-4); padding: 0; list-style: none; color: var(--text-leise); font-size: .86rem; }
-.tp-legende li { display: inline-flex; align-items: center; gap: var(--abstand-2); }
-.tp-legende li[hidden] { display: none; }
-.tp-legende i { display: inline-block; width: 18px; height: 12px; border-radius: var(--radius-marke); }
-.tp-legende-gut { background: var(--karte-gelb); }
-.tp-legende-knapp { background: var(--karte-gelb-hell); }
-.tp-legende-diag { height: 0; border-top: 2px dashed var(--marke-hell); }
-.tp-legende-ar { height: 0; border-top: 2px dashed var(--karte-gelb); }
-.tp-legende .tp-legende-diag, .tp-legende .tp-legende-ar { height: 0; border-radius: 0; }
-
-.tp-regeln { display: grid; gap: var(--abstand-2); margin: var(--abstand-4) 0; padding: 0; list-style: none; }
-.tp-regel { padding: var(--abstand-3) var(--abstand-4); border: 1px solid var(--linie); border-radius: var(--radius-steuer); background: var(--flaeche); }
-.tp-regel-kopf { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-3); }
-.tp-regel p { margin: var(--abstand-1) 0 0; line-height: 1.5; }
-.tp-regel small { display: block; margin-top: var(--abstand-1); color: var(--text-leise); font-size: .82rem; line-height: 1.4; }
-
-/* ---------- Rückmeldung ---------- */
-.tp-rueckmeldung { display: grid; gap: var(--abstand-4); }
-.tp-rueckmeldung .tp-hinweis { margin-top: 0; }
-.tp-urteil { display: flex; flex-wrap: wrap; gap: var(--abstand-2); margin: 0; padding: 0; border: 0; }
-.tp-urteil legend { width: 100%; margin-bottom: var(--abstand-3); padding: 0; }
-.tp-urteil label {
-  display: inline-flex; align-items: center; gap: var(--abstand-2);
-  min-height: 44px; padding: var(--abstand-2) var(--abstand-4);
-  border: 1px solid var(--marke-hell); border-radius: var(--radius-steuer);
-  font-weight: var(--gewicht-stark); cursor: pointer;
+.tp-ergebnis { display: grid; grid-template-columns: auto 1fr; gap: var(--abstand-3) var(--abstand-4); align-items: center; }
+.tp-wertung {
+  display: grid; place-items: center; align-content: center; width: 76px; height: 76px;
+  border-radius: var(--radius-karte); background: var(--marke-lighter); color: var(--text);
 }
-.tp-urteil label:has(input:checked) { border-color: var(--marke); background: var(--marke-lighter); }
-.tp-urteil[aria-invalid="true"] label { border-color: var(--red); }
-.tp-urteil input { width: 18px; height: 18px; margin: 0; accent-color: var(--marke); }
-.tp-rueckmeldung textarea { resize: vertical; }
+.tp-wertung strong { font-family: var(--font-titel); font-size: 1.7rem; font-weight: var(--gewicht-titel); line-height: 1; font-variant-numeric: tabular-nums; }
+.tp-wertung span { color: var(--text-leise); font-size: .74rem; }
+.tp-wertung[data-stufe="gut"] { background: var(--green-light); color: var(--green-dark); }
+.tp-wertung[data-stufe="mittel"] { background: var(--karte-gelb-hell); }
+.tp-wertung[data-stufe="schwach"] { background: var(--red-hell); color: var(--red); }
+.tp-ergebnis-text { min-width: 0; }
+.tp-ergebnis-text p { margin: var(--abstand-1) 0 0; line-height: 1.5; }
+.tp-teilwerte { display: flex; flex-wrap: wrap; gap: var(--abstand-1) var(--abstand-2); margin: var(--abstand-2) 0 0; padding: 0; list-style: none; }
+.tp-teilwerte li { display: inline-flex; gap: var(--abstand-1); padding: 2px var(--abstand-2); border-radius: var(--radius-marke); background: var(--flaeche-ruhig); font-size: .86rem; }
+.tp-teilwerte strong { font-variant-numeric: tabular-nums; }
+.tp-teilwerte li[data-stufe="gut"] { background: var(--green-light); color: var(--green-dark); }
+.tp-teilwerte li[data-stufe="schwach"] { background: var(--red-hell); color: var(--red); }
+
+.tp-legende { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--abstand-1) var(--abstand-4); margin: 0; padding: var(--abstand-3) 0 0; border-top: 1px solid var(--linie); list-style: none; color: var(--text-leise); font-size: .84rem; }
+.tp-legende li { display: inline-flex; align-items: center; gap: var(--abstand-2); }
+.tp-legende i { display: inline-block; width: 16px; height: 11px; border-radius: var(--radius-marke); }
+.tp-legende-gut { background: var(--karte-gelb); }
+.tp-legende-knapp { background: var(--karte-gelb-hell); outline: 1px solid var(--karte-gelb); }
+.tp-legende .tp-legende-diag, .tp-legende .tp-legende-ar { height: 0; border-radius: 0; }
+.tp-legende-diag { border-top: 2px dashed var(--marke-hell); }
+.tp-legende-ar { border-top: 2px dashed var(--karte-gelb); }
+.tp-widerspruch { grid-column: 1 / -1; margin: 0; padding: var(--abstand-3); border-radius: var(--radius-steuer); background: var(--karte-gelb-hell); line-height: 1.5; }
+
+/* ---------- Rückmeldung: ein Tipp genügt ---------- */
+.tp-rueckmeldung { display: grid; gap: var(--abstand-3); }
+.tp-rueckmeldung .tp-leise { margin: 0; }
+.tp-urteil { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-2); }
+.tp-wahl {
+  min-height: 56px; padding: var(--abstand-2) var(--abstand-3);
+  border: 2px solid var(--linie); border-radius: var(--radius-steuer);
+  background: var(--flaeche); color: var(--text); font: inherit; font-size: 1.05rem; font-weight: var(--gewicht-stark); cursor: pointer;
+  transition: border-color var(--dauer-kurz) var(--bewegung), background-color var(--dauer-kurz) var(--bewegung);
+}
+.tp-wahl:hover { border-color: var(--marke-hell); }
+.tp-wahl[data-urteil="passt"][aria-pressed="true"] { border-color: var(--green-dark); background: var(--green-light); color: var(--green-dark); }
+.tp-wahl[data-urteil="passt_nicht"][aria-pressed="true"] { border-color: var(--red); background: var(--red-hell); color: var(--red); }
+.tp-wahl:disabled { cursor: default; }
+.tp-wahl:disabled[aria-pressed="false"] { opacity: .45; }
+.tp-gruende { display: grid; gap: var(--abstand-3); padding-top: var(--abstand-1); }
+.tp-gruende-titel { margin: 0; font-weight: var(--gewicht-stark); }
+.tp-chips { display: flex; flex-wrap: wrap; gap: var(--abstand-2); }
+.tp-chip {
+  min-height: 44px; padding: var(--abstand-2) var(--abstand-4);
+  border: 1.5px solid var(--linie); border-radius: var(--radius-pille);
+  background: var(--flaeche); color: var(--text); font: inherit; font-size: .95rem; font-weight: var(--gewicht-betont); cursor: pointer;
+  transition: border-color var(--dauer-kurz) var(--bewegung), background-color var(--dauer-kurz) var(--bewegung);
+}
+.tp-chip:hover { border-color: var(--marke-hell); }
+.tp-chip[aria-pressed="true"] { border-color: var(--marke-dunkel); background: var(--marke-dunkel); color: var(--flaeche); }
+.tp-chip:disabled { cursor: default; }
+.tp-textfeld { display: grid; gap: var(--abstand-1); }
+.tp-textfeld span { font-size: .92rem; font-weight: var(--gewicht-stark); }
+.tp-textfeld textarea {
+  min-height: 64px; padding: var(--abstand-2) var(--abstand-3);
+  border: 1px solid var(--text-leise); border-radius: var(--radius-steuer);
+  background: var(--flaeche); color: var(--text); font: inherit; font-size: 1rem; resize: vertical;
+}
+.tp-meldung { margin: 0; color: var(--text-leise); line-height: 1.5; }
+.tp-meldung:empty { display: none; }
+.tp-rueckmeldung[data-zustand="gespeichert"] .tp-meldung { color: var(--green-dark); font-weight: var(--gewicht-stark); }
+
+/* ---------- Regeln ---------- */
+.tp-warum { padding-top: var(--abstand-3); padding-bottom: var(--abstand-3); }
+.tp-regeln { display: grid; gap: var(--abstand-2); margin: var(--abstand-3) 0 var(--abstand-1); padding: 0; list-style: none; }
+.tp-regel { padding: var(--abstand-3) var(--abstand-4); border-radius: var(--radius-steuer); background: var(--flaeche-ruhig); }
+.tp-regel-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: var(--abstand-3); }
+.tp-stufe { flex: none; padding: 1px var(--abstand-2); border-radius: var(--radius-marke); font-size: .78rem; font-weight: var(--gewicht-stark); }
+.tp-regel[data-stufe="gut"] .tp-stufe { background: var(--green-light); color: var(--green-dark); }
+.tp-regel[data-stufe="mittel"] .tp-stufe { background: var(--karte-gelb-hell); color: var(--text); }
+.tp-regel[data-stufe="schwach"] .tp-stufe { background: var(--red-hell); color: var(--red); }
+.tp-regel p { margin: var(--abstand-1) 0 0; line-height: 1.5; }
+.tp-regel small { display: block; margin-top: var(--abstand-1); color: var(--text-leise); font-size: .8rem; line-height: 1.4; }
 
 /* ---------- Blickfeld ---------- */
-.tp-buehne { width: min(100%, 520px); margin: var(--abstand-4) auto 0; }
-.tp-buehne canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: var(--radius-karte); background: var(--marke-dunkel); touch-action: manipulation; }
-#bf-start-reihe, .tp-karten, #bf-ort-hinweis { justify-content: center; text-align: center; }
-.tp-karten { display: flex; gap: var(--abstand-3); margin-top: var(--abstand-4); }
-.tp-karten[hidden], #bf-start-reihe[hidden] { display: none; }
-.tp-kartenknopf {
-  min-width: 140px; min-height: 56px; padding: var(--abstand-2) var(--abstand-4);
-  border: 2px solid var(--marke-dunkel); border-radius: var(--radius-steuer);
-  color: var(--marke-dunkel); font: inherit; font-size: 1.05rem; font-weight: var(--gewicht-stark); cursor: pointer;
+.tp-teilwahl { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--abstand-2); margin-bottom: var(--abstand-3); }
+.tp-teilknopf {
+  display: grid; gap: 2px; min-height: 56px; padding: var(--abstand-2);
+  border: 1.5px solid var(--linie); border-radius: var(--radius-steuer);
+  background: var(--flaeche); color: var(--text); font: inherit; text-align: center; cursor: pointer;
+  transition: border-color var(--dauer-kurz) var(--bewegung), background-color var(--dauer-kurz) var(--bewegung);
 }
-.tp-gelb { background: var(--karte-gelb); }
-.tp-gelbrot { background: var(--karte-gelb); box-shadow: inset -18px 0 0 var(--red); }
-.tp-bf-ergebnis { margin-top: var(--abstand-5); }
-.tp-bf-ergebnis p { margin: var(--abstand-2) 0 0; line-height: 1.5; }
+.tp-teilknopf strong { font-size: .98rem; font-weight: var(--gewicht-stark); }
+.tp-teilknopf span { color: var(--text-leise); font-size: .8rem; line-height: 1.25; }
+.tp-teilknopf:hover { border-color: var(--marke-hell); }
+.tp-teilknopf[aria-pressed="true"] { border-color: var(--marke-dunkel); background: var(--marke-lighter); }
+.tp-teilknopf:disabled { opacity: .5; cursor: default; }
+.tp-buehne { width: min(100%, 520px); justify-self: center; }
+.tp-buehne canvas { display: block; width: 100%; aspect-ratio: 1; border: 1px solid var(--marke); border-radius: var(--radius-karte); touch-action: manipulation; }
+.tp-kartenwahl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-3); }
+.tp-kartenwahl[hidden] { display: none; }
+.tp-kartenknopf {
+  display: grid; justify-items: center; gap: var(--abstand-2);
+  min-height: 112px; padding: var(--abstand-3);
+  border: 1.5px solid var(--marke-hell); border-radius: var(--radius-karte);
+  background: var(--marke); color: var(--flaeche); font: inherit; font-size: 1.05rem; font-weight: var(--gewicht-stark); cursor: pointer;
+  transition: border-color var(--dauer-kurz) var(--bewegung), background-color var(--dauer-kurz) var(--bewegung);
+}
+.tp-kartenknopf:hover { border-color: var(--karte-gelb); }
+.tp-kartenknopf i { display: block; width: 40px; height: 56px; border-radius: var(--radius-marke); background: var(--karte-gelb); }
+.tp-gelbrot i { background: linear-gradient(135deg, var(--karte-gelb) 50%, var(--red) 50%); }
+.tp-laeuft .tp-teilwahl { opacity: .5; }
+.tp-bf-ergebnis { display: grid; grid-template-columns: auto 1fr; gap: var(--abstand-4); align-items: center; margin-top: var(--abstand-3); }
+.tp-bf-ergebnis p { margin: var(--abstand-1) 0 0; line-height: 1.5; }
+
+/* Studienplan: drei Stufen */
+.tp-studie { margin-bottom: var(--abstand-4); }
+.tp-studie-schritte { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--abstand-2); margin: 0 0 var(--abstand-4); padding: 0; list-style: none; counter-reset: schritt; }
+.tp-studie-schritte li { display: grid; gap: var(--abstand-2); color: var(--text-leise); font-size: .84rem; font-weight: var(--gewicht-stark); }
+.tp-studie-schritte li::before { content: ""; height: 6px; border-radius: var(--radius-pille); background: var(--linie); }
+.tp-studie-schritte li[data-zustand="fertig"]::before { background: var(--rasen); }
+.tp-studie-schritte li[data-zustand="jetzt"] { color: var(--text); }
+.tp-studie-schritte li[data-zustand="jetzt"]::before { background: var(--marke-dunkel); }
+.tp-studie p { margin: var(--abstand-1) 0 0; color: var(--text-leise); line-height: 1.5; }
+
+/* Verlauf mit kleiner Kurve (oben = langsamer, unten = schneller) */
 .tp-verlauf { margin-top: var(--abstand-6); }
+
 #bf-verlauf { margin-top: var(--abstand-3); }
+.tp-verlaufliste { margin: 0; padding: 0; list-style: none; border: 1px solid var(--linie); border-radius: var(--radius-karte); background: var(--flaeche); box-shadow: var(--shadow); overflow: hidden; }
+.tp-verlaufliste li { display: grid; grid-template-columns: 1fr 96px auto; align-items: center; gap: var(--abstand-3); padding: var(--abstand-3) var(--abstand-4); }
+.tp-verlaufliste li + li { border-top: 1px solid var(--linie); }
+.tp-verlaufliste div { display: grid; gap: 2px; min-width: 0; }
+.tp-verlaufliste small { color: var(--text-leise); font-size: .84rem; }
+.tp-kurve { width: 96px; height: 32px; fill: none; stroke: var(--rasen); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.tp-kurve circle { fill: var(--rasen); stroke: none; }
+.tp-verlauf-zahl { margin: 0; color: var(--text-leise); white-space: nowrap; }
+.tp-verlauf-zahl strong { color: var(--text); font-size: 1.2rem; font-weight: var(--gewicht-titel); font-variant-numeric: tabular-nums; }
 .tp-erklaerung { margin-top: var(--abstand-5); }
 
-@media (max-width: 560px) {
-  .tp-stand { gap: var(--abstand-4); }
-  .tp-stand div { text-align: left; }
-  .tp-kartenknopf { min-width: 0; flex: 1; }
+/* ---------- Größere Bildschirme ---------- */
+@media (min-width: 641px) {
+  .tp-spiel { padding: var(--abstand-5); }
+  .tp-aktionen { grid-template-columns: auto auto; justify-content: center; }
+  .tp-knopf, .tp-knopf-neben { min-width: 220px; }
+  .tp-knopf-dunkel { width: auto; justify-self: start; }
+}
+@media (min-width: 960px) {
+  .tp-auswertung { grid-template-columns: 1fr 1fr; align-items: start; }
+  .tp-ergebnis { grid-column: 1 / -1; }
+  .tp-warum { grid-row: span 1; }
+}
+
+/* ---------- Handy: Spielfläche bis an den Rand ---------- */
+@media (max-width: 640px) {
+  .tp-spiel { margin-inline: calc(-1 * var(--abstand-5)); padding: var(--abstand-4) var(--abstand-3); border-radius: 0; }
+  .tp-hochkant .tp-feld { margin-inline: calc(-1 * var(--abstand-1)); }
+  .tp-modusknopf { min-height: 64px; padding: var(--abstand-3); }
+  .tp-modusknopf svg { width: 30px; height: 24px; }
+  .tp-karte { padding: var(--abstand-4); }
+  .tp-wertung { width: 64px; height: 64px; }
+  .tp-verlaufliste li { grid-template-columns: 1fr auto; }
+  .tp-kurve { grid-row: 2; grid-column: 1 / -1; width: 100%; }
 }

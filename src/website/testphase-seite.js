@@ -3,14 +3,17 @@
 // ------------------------------------------------------------
 //  Versteckte Seite für die Testphase mit den Schiris. Nur mit
 //  Anmeldung, weil jede Rückmeldung und jeder Blickfeld-Wert mit der
-//  Person gespeichert wird (Supabase-Migration testphase_trainingsspiele).
-//  Auswerten kann der Obmann über obmann_stellung_rueckmeldungen und
-//  obmann_blickfeld_ergebnisse.
+//  Person gespeichert wird (Migration testphase_trainingsspiele).
+//
+//  Diese Datei ist nur der Kleber zur Vereinsseite: Anmeldung, Datenbank,
+//  Studienstand. Die beiden Spiele sind eigenständige Bausteine
+//  (stellungsspiel-ansicht.js, blickfeld.js) und kennen davon nichts.
 // ============================================================
 import { DATENBANK } from "../../verein.config.js";
 import { REGELSTAND } from "./stellungsspiel-logik.js";
 import { erstelleStellungsspiel } from "./stellungsspiel-ansicht.js";
 import { erstelleBlickfeld } from "./blickfeld.js";
+import { studienstand, studienText } from "./blickfeld-studie.js";
 
 const anmeldung = globalThis.SchiriSeitenAnmeldung?.anmeldung
   || globalThis.SchiriAnmeldung.erstelleAnmeldung({
@@ -23,60 +26,78 @@ const rpc = globalThis.SchiriRpc.erstelleRpc({
   oeffentlicherSchluessel: DATENBANK.oeffentlicherSchluessel,
 });
 const $ = (id) => document.getElementById(id);
-const datum = new Intl.DateTimeFormat("de-DE", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+const NS = "http://www.w3.org/2000/svg";
+const TEILNAMEN = {1: "Mitte", 2: "Mitte und Rand", 3: "Mit Störern"};
 
-let stellung = null, blickfeld = null, letzteSzene = null;
+let stellung = null, blickfeld = null, teilVorgewaehlt = false;
 
-// ---------- Rückmeldung zum Stellungsspiel ----------
-function rueckmeldungZuruecksetzen(ergebnis) {
-  letzteSzene = ergebnis;
-  for (const feld of document.querySelectorAll('input[name="st-urteil"]')) feld.checked = false;
-  $("st-urteil-gruppe").removeAttribute("aria-invalid");
-  $("st-kommentar").value = "";
-  $("st-speichern").disabled = false;
-  $("st-speichern").textContent = "Rückmeldung speichern";
-  $("st-meldung").textContent = "";
-}
-
-async function rueckmeldungSpeichern() {
+// ---------- Speichern ----------
+async function rueckmeldungSpeichern(d) {
   const person = anmeldung.lesen();
-  const gewaehlt = document.querySelector('input[name="st-urteil"]:checked');
-  if (!gewaehlt) {
-    $("st-urteil-gruppe").setAttribute("aria-invalid", "true");
-    $("st-meldung").textContent = "Bitte wähle zuerst „Passt“ oder „Passt nicht“.";
-    document.querySelector('input[name="st-urteil"]').focus();
-    return;
-  }
-  if (!person || !letzteSzene) return;
-  $("st-speichern").disabled = true;
-  $("st-speichern").textContent = "Speichert …";
+  if (!person) return false;
   const { error } = await rpc.rpc("schiri_stellung_rueckmelden", {
     p_schiedsrichter_id: person.id, p_pin: person.pin,
-    p_szene: letzteSzene.szene, p_art: letzteSzene.art, p_regelstand: REGELSTAND,
-    p_x: Math.round(letzteSzene.x * 10) / 10, p_y: Math.round(letzteSzene.y * 10) / 10,
-    p_punkte: letzteSzene.punkte, p_urteil: gewaehlt.value, p_kommentar: $("st-kommentar").value.trim(),
+    p_szene: d.szene, p_art: d.art, p_regelstand: REGELSTAND,
+    p_x: Math.round(d.x * 10) / 10, p_y: Math.round(d.y * 10) / 10,
+    p_punkte: d.punkte, p_urteil: d.urteil, p_kommentar: d.kommentar,
   });
-  if (error) {
-    $("st-speichern").disabled = false;
-    $("st-speichern").textContent = "Rückmeldung speichern";
-    $("st-meldung").textContent = "Konnte nicht gespeichert werden. Deine Eingabe bleibt stehen, versuch es gleich noch einmal.";
-    return;
-  }
-  $("st-speichern").textContent = "Gespeichert";
-  $("st-meldung").textContent = "Danke. Weiter mit der nächsten Szene.";
+  return !error;
 }
 
-// ---------- Blickfeld: speichern und Verlauf ----------
 async function blickfeldSpeichern(wert) {
   const person = anmeldung.lesen();
-  if (!person) return;
-  $("bf-gespeichert").textContent = "Speichert …";
+  if (!person) return false;
   const { error } = await rpc.rpc("schiri_blickfeld_speichern", {
     p_schiedsrichter_id: person.id, p_pin: person.pin,
     p_teil: wert.teil, p_wert_ms: wert.wertMs, p_treffer: wert.treffer, p_durchgaenge: wert.durchgaenge,
   });
-  $("bf-gespeichert").textContent = error ? "Der Wert konnte nicht gespeichert werden." : "In deinem Verlauf gespeichert.";
   if (!error) await verlaufLaden();
+  return !error;
+}
+
+// ---------- Studienstand und Verlauf ----------
+function zeigeStudie(zeilen) {
+  const stand = studienstand(zeilen), text = studienText(stand);
+  const reihenfolge = ["ausgang", "training", "abschluss", "fertig"];
+  const jetzt = reihenfolge.indexOf(stand.phase);
+  for (const li of document.querySelectorAll("[data-studie]")) {
+    const i = reihenfolge.indexOf(li.dataset.studie);
+    li.dataset.zustand = i < jetzt ? "fertig" : i === jetzt ? "jetzt" : "offen";
+    if (i === jetzt) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+  }
+  $("bf-studie-titel").textContent = text.titel;
+  $("bf-studie-text").textContent = text.text;
+  $("bf-studie").hidden = false;
+  // Einmal pro Besuch den Teil vorwählen, der laut Plan dran ist.
+  if (!teilVorgewaehlt && blickfeld) {
+    teilVorgewaehlt = true;
+    const teil = stand.phase === "training" ? 3 : stand.heuteOffen?.[0];
+    if (teil) blickfeld.waehleTeil(teil);
+  }
+}
+
+function kurve(werte) {
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 100 32");
+  svg.setAttribute("class", "tp-kurve");
+  svg.setAttribute("aria-hidden", "true");
+  const l = werte.slice(-12), max = Math.max(...l), min = Math.min(...l), spanne = Math.max(1, max - min);
+  const punkte = l.map((w, i) => [l.length === 1 ? 50 : 4 + i * 92 / (l.length - 1), 4 + (w - min) / spanne * 24]);
+  const linie = document.createElementNS(NS, "polyline");
+  linie.setAttribute("points", punkte.map((p) => p.join(",")).join(" "));
+  svg.append(linie);
+  const [x, y] = punkte.at(-1);
+  const punkt = document.createElementNS(NS, "circle");
+  punkt.setAttribute("cx", x); punkt.setAttribute("cy", y); punkt.setAttribute("r", "2.6");
+  svg.append(punkt);
+  return svg;
+}
+
+function leiseZeile(text) {
+  const p = document.createElement("p");
+  p.className = "tp-leise";
+  p.textContent = text;
+  return p;
 }
 
 async function verlaufLaden() {
@@ -84,30 +105,31 @@ async function verlaufLaden() {
   if (!person) return;
   const { data, error } = await rpc.rpc("schiri_blickfeld_verlauf", { p_schiedsrichter_id: person.id, p_pin: person.pin });
   const ziel = $("bf-verlauf");
-  if (error) { ziel.textContent = "Dein Verlauf konnte gerade nicht geladen werden."; return; }
+  if (error) { ziel.replaceChildren(leiseZeile("Dein Verlauf konnte gerade nicht geladen werden.")); return; }
   const zeilen = Array.isArray(data) ? data : [];
-  if (!zeilen.length) { ziel.textContent = "Noch kein Durchlauf gespeichert."; return; }
-  const schnitt = (l) => Math.round(l.reduce((a, e) => a + Number(e.wert_ms), 0) / l.length);
+  zeigeStudie(zeilen);
+  if (!zeilen.length) { ziel.replaceChildren(leiseZeile("Noch kein Durchlauf gespeichert. Nach dem ersten Teil siehst du hier deine Werte.")); return; }
+  const schnitt = (l) => Math.round(l.reduce((a, b) => a + b, 0) / l.length);
   const liste = document.createElement("ul");
-  liste.className = "b-zeilen";
+  liste.className = "tp-verlaufliste";
   for (const teil of [1, 2, 3]) {
-    const l = zeilen.filter((e) => Number(e.teil) === teil);
-    if (!l.length) continue;
+    const werte = zeilen.filter((e) => Number(e.teil) === teil).map((e) => Number(e.wert_ms));
+    if (!werte.length) continue;
     const li = document.createElement("li");
-    li.className = "b-zeile";
-    const text = document.createElement("div");
-    text.className = "b-zeile-text";
-    const titel = document.createElement("strong");
+    const kopf = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = `Teil ${teil}: ${TEILNAMEN[teil]}`;
     const unter = document.createElement("small");
-    if (l.length >= 6) {
-      titel.textContent = `Teil ${teil}: ${schnitt(l.slice(0, 3))} → ${schnitt(l.slice(-3))} ms`;
-      unter.textContent = `Erste drei gegen letzte drei von ${l.length} Durchläufen, zuletzt ${datum.format(new Date(l.at(-1).erstellt_am))}`;
-    } else {
-      titel.textContent = `Teil ${teil}: ${schnitt(l)} ms im Schnitt`;
-      unter.textContent = `${l.length} ${l.length === 1 ? "Durchlauf" : "Durchläufe"}, ab sechs siehst du den Vergleich Anfang gegen jetzt`;
-    }
-    text.append(titel, unter);
-    li.append(text);
+    unter.textContent = werte.length >= 6
+      ? `Anfang ${schnitt(werte.slice(0, 3))} ms, jetzt ${schnitt(werte.slice(-3))} ms`
+      : `${werte.length} ${werte.length === 1 ? "Durchlauf" : "Durchläufe"}`;
+    kopf.append(name, unter);
+    const zahl = document.createElement("p");
+    zahl.className = "tp-verlauf-zahl";
+    const z = document.createElement("strong");
+    z.textContent = werte.at(-1);
+    zahl.append(z, " ms");
+    li.append(kopf, kurve(werte), zahl);
     liste.append(li);
   }
   ziel.replaceChildren(liste);
@@ -126,17 +148,12 @@ function starte() {
   $("tp-zugang").hidden = !!person;
   $("tp-inhalt").hidden = !person;
   if (!person) return;
-  if (!stellung) stellung = erstelleStellungsspiel({ $, beiGeprueft: rueckmeldungZuruecksetzen });
-  if (!blickfeld) blickfeld = erstelleBlickfeld({ $, beiFertig: blickfeldSpeichern });
+  if (!stellung) stellung = erstelleStellungsspiel({ wurzel: $("st-wurzel"), beiRueckmeldung: rueckmeldungSpeichern });
+  if (!blickfeld) blickfeld = erstelleBlickfeld({ wurzel: $("bf-wurzel"), beiFertig: blickfeldSpeichern });
   zeigeBereich($("bf-bereich").hidden ? "stellung" : "blickfeld");
 }
 
 for (const b of document.querySelectorAll("[data-bereich]")) b.addEventListener("click", () => zeigeBereich(b.dataset.bereich));
-$("st-speichern").addEventListener("click", rueckmeldungSpeichern);
-for (const feld of document.querySelectorAll('input[name="st-urteil"]')) feld.addEventListener("change", () => {
-  $("st-urteil-gruppe").removeAttribute("aria-invalid");
-  $("st-meldung").textContent = "";
-});
 $("tp-anmelden")?.addEventListener("click", async () => {
   if (!loginDialog) return;
   const ergebnis = await loginDialog.oeffne({ grund: "Melde dich an, um an der Testphase teilzunehmen." });

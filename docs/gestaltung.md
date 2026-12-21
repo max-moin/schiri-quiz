@@ -23,6 +23,7 @@ die kurze, codenahe Fassung.
 - **Blau** ist die Farbe des Wochenquiz, der wichtigsten Aktion der Seite. **Anthrazit** ist überall sonst die Hauptaktion.
 - **Quiz, Hausregeltest und Entscheiden** bekommen bewusst je ein eigenes Gesicht, damit man sofort sieht, in welchem Modus man ist.
 - **Umfrage, Freigabe-Seite (Vorstandslink) und Obmann-Webzugang** bekommen ebenfalls je ein eigenes Gesicht (Entscheidung 16.12.2026). Auch eigene Gesichter nutzen die Tokens aus `stil/basis.css`, und Blau bleibt dem Wochenquiz vorbehalten.
+- **Trainingsspiele (testphase.html: Stellungsspiel, Blickfeld)** bekommen ein eigenes Gesicht (21.12.2026): dunkle Spielfläche, helle Karten zum Lesen und Bewerten, Handy zuerst. Die Spiele sind eigenständige Bausteine (`src/website/stellungsspiel-ansicht.js`, `src/website/blickfeld.js`, `stil/testphase.css`), die nur Tokens und Rückrufe brauchen, damit sie später auch außerhalb der Vereinsseite laufen können.
 - **Alle anderen Seiten** (Start, Termine, Absagen, Hilfe, Unterlagen, Regeln, Spesen, persönlicher Bereich, Formulare, Rechtstexte) sehen gleich aus: gleiche Kopfzeile, gleiche Knöpfe, Felder, Listenzeilen, Abstände.
 - Vereinheitlicht wird die **ganze** Seite, jedes Untermenü und jede Zeile, nicht nur die Startseite.
 

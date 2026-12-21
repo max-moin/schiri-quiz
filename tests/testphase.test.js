@@ -138,3 +138,61 @@ test("die Auswertung hängt im Obmann-Bereich und fragt das Passwort ab", () => 
   assert.match(js, /erstellePasswortSchloss/);
   assert.match(js, /esc\(z\.kommentar\)/, "Kommentare der Schiris werden nicht maskiert");
 });
+
+// ---------- Studienstand Blickfeld ----------
+
+const lauf = (tag, teil, stunde = 18) => ({ teil, wert_ms: 150, erstellt_am: new Date(`${tag}T${String(stunde).padStart(2, "0")}:00:00`).toISOString() });
+const volleTag = (tag) => [1, 2, 3].map((t) => lauf(tag, t));
+
+test("Studie: Ausgangswert zählt nur Tage mit allen drei Teilen", async () => {
+  const { studienstand, studienText } = await import("../src/website/blickfeld-studie.js");
+  const heute = new Date("2027-01-05T19:00:00");
+  const s = studienstand([...volleTag("2027-01-03"), lauf("2027-01-04", 1), lauf("2027-01-05", 2)], heute);
+  assert.equal(s.phase, "ausgang");
+  assert.equal(s.erledigt, 1);
+  assert.deepEqual(s.heuteOffen, [1, 3]);
+  assert.match(studienText(s).text, /Heute fehlt noch Teil 1 und Teil 3\./);
+  assert.equal(studienstand([], heute).phase, "ausgang");
+});
+
+test("Studie: nach drei vollen Tagen vier Wochen Training, dann Abschluss", async () => {
+  const { studienstand, studienText } = await import("../src/website/blickfeld-studie.js");
+  const basis = [...volleTag("2027-01-04"), ...volleTag("2027-01-05"), ...volleTag("2027-01-07")];
+  // Training beginnt am 08.01. (Freitag). Montag 11.01. beginnt eine neue Woche.
+  const training = [lauf("2027-01-11", 3), lauf("2027-01-12", 3)];
+  const s = studienstand([...basis, ...training], new Date("2027-01-13T10:00:00"));
+  assert.equal(s.phase, "training");
+  assert.equal(s.tag, 6);
+  assert.equal(s.dieseWoche, 2);
+  assert.equal(s.abschlussAb, "2027-02-05");
+  assert.match(studienText(s).text, /Diese Woche 2 von 3\./);
+  // Teil-3-Läufe der Ausgangsmessung zählen in der ersten Trainingswoche nicht mit.
+  assert.equal(studienstand(basis, new Date("2027-01-08T10:00:00")).dieseWoche, 0);
+
+  const abschluss = studienstand([...basis, ...volleTag("2027-02-05")], new Date("2027-02-06T10:00:00"));
+  assert.equal(abschluss.phase, "abschluss");
+  assert.equal(abschluss.erledigt, 1);
+  const fertig = studienstand([...basis, ...volleTag("2027-02-05"), ...volleTag("2027-02-06"), ...volleTag("2027-02-08")], new Date("2027-02-09T10:00:00"));
+  assert.equal(fertig.phase, "fertig");
+});
+
+// ---------- Herauslösbar ----------
+
+test("die Spiele sind eigenständige Bausteine ohne Bindung an die Vereinsseite", () => {
+  for (const datei of ["src/website/stellungsspiel-ansicht.js", "src/website/blickfeld.js", "src/website/stellungsspiel-logik.js"]) {
+    const js = lies(datei);
+    assert.doesNotMatch(js, /SchiriAnmeldung|SchiriRpc|verein\.config|getElementById|sessionStorage|localStorage/,
+      `${datei} hängt an der Vereinsseite`);
+  }
+  assert.match(lies("src/website/stellungsspiel-ansicht.js"), /export function erstelleStellungsspiel\(\{ wurzel, beiRueckmeldung \}\)/);
+  assert.match(lies("src/website/blickfeld.js"), /export function erstelleBlickfeld\(\{ wurzel, beiFertig \}\)/);
+});
+
+test("Rückmeldung geht mit großen Knöpfen, Schreiben bleibt freiwillig", async () => {
+  const { GRUENDE } = await import("../src/website/stellungsspiel-ansicht.js");
+  assert.ok(GRUENDE.length >= 5 && GRUENDE.length <= 8, "Gründe-Knöpfe: wenige, gut treffbare");
+  const css = lies("stil/testphase.css");
+  assert.match(css, /\.tp-wahl \{[^}]*min-height: 56px/);
+  assert.match(css, /\.tp-chip \{[^}]*min-height: 44px/);
+  assert.match(lies("src/website/stellungsspiel-ansicht.js"), /Noch ein Satz dazu \(freiwillig\)/);
+});

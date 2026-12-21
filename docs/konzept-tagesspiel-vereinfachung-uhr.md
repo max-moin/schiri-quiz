@@ -368,6 +368,21 @@ es in die Datenschutzerklärung, mit Einwilligung und Löschknopf.
 - **Blickfeld:** Jeder fertige Durchlauf (Teil, Wert in ms, Treffer) wird pro Person gespeichert. Die Seite zeigt den eigenen Verlauf, ab sechs Durchläufen pro Teil auch „erste drei gegen letzte drei“.
 - **Datenbank:** Migration `20261221151332_testphase_trainingsspiele` (live). Die Tabellen liegen in `private`, Zugriff gibt es nur über Funktionen mit PIN. Die Auswertung läuft über `obmann_stellung_rueckmeldungen(passwort)` und `obmann_blickfeld_ergebnisse(passwort)`. Im Obmann-Bereich (obmann.html, Reiter „Testphase“) zeigt `src/admin/testphase-auswertung.js` beides an, mit CSV-Download.
 - **Datenschutz:** Abschnitt 12c ergänzt (21.12.).
+- **Studienstand auf der Seite:** `src/website/blickfeld-studie.js` rechnet aus den gespeicherten Durchläufen, wo jemand steht (Ausgangswert 3 Tage, Training 28 Tage mit 3× Teil 3 pro Woche, Abschluss 3 Tage), und zeigt es über dem Test an.
+- **Probelauf Datenbank (21.12.):** Speichern, Verlauf und Ablehnung ungültiger Urteile in einer zurückgerollten Transaktion geprüft; die Tabellen sind leer.
+
+#### Entwurf Abschlussumfrage Blickfeld (noch nicht gebaut)
+
+Die vorhandene Umfrage (`kickers_umfrage`) ist ein festes, einmaliges Stimmungsbild und taugt dafür nicht direkt. Gebraucht wird sie erst etwa fünf Wochen nach dem Start.
+
+1. Wie oft hast du im Training mitgemacht? (fast immer / meistens / selten)
+2. Hast du in Spielen das Gefühl gehabt, mehr am Rand mitzubekommen? (deutlich mehr / etwas mehr / kein Unterschied / weniger)
+3. Gab es eine konkrete Szene, in der dir das aufgefallen ist? (freiwilliger Satz)
+4. Wie anstrengend war der Test? (angenehm / geht / nervig)
+5. Würdest du das als Aufwärmen vor Spielen nutzen? (ja / vielleicht / nein)
+6. Was sollte anders sein? (freiwilliger Satz)
+
+Offene Entscheidung: Wird die Umfrage mit dem Namen gespeichert, lässt sich das Gefühl neben die gemessenen Werte legen (aussagekräftiger). Anonym antworten die Leute ehrlicher. Bei rund zehn Teilnehmenden ist anonym kaum wirklich anonym.
 - **Noch offen:** Den Link verteilen, Rückmeldungen auswerten und die Regeln nachschärfen.
 
 Max' letzte Rückmeldung: Stand so lassen, später weiterbauen und eine
