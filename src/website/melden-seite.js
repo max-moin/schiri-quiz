@@ -1,5 +1,5 @@
 // ============================================================
-//  melden.html - der Meldebogen
+//  mitreden.html - der Meldebogen
 // ============================================================
 //  Rückmeldungen und Ideen, die bisher alle im selben Kanal gelandet waeren
 //  ("schreib dem Obmann eine WhatsApp"): Treff-Themen, Regelfaelle,
@@ -63,6 +63,12 @@ const server = globalThis.SchiriRpc
 const person = () => anmeldung?.lesen() || null;
 
 let gewaehlteArt = null;
+
+// Zwei Ansichten derselben Seite (21.12.2026): Mitreden (beitragen) und
+// Anliegen an den Obmann (Regelfall, Vorfall, Gespräch). Ein Vorfall ist
+// keine Idee; er wird aus der Hilfe heraus geöffnet.
+const anliegenAnsicht = () => globalThis.location?.hash === "#anliegen";
+const TITEL = () => anliegenAnsicht() ? "Anliegen an den Obmann" : "Mitreden";
 
 // ---------- kleine Bausteine ----------
 
@@ -175,18 +181,18 @@ async function ladeUmfrageStatus() {
 function zeichneAnmeldeAufforderung() {
   bereich.replaceChildren();
   bereich.append(
-    el("h1", "seiten-titel", "Ideen & Feedback"),
-    absatz("seiten-unter",
-      "Treff-Idee, Regelfall, Vorfall, Gesprächswunsch oder Website-Feedback – "
-      + "hier kommt es beim Schiedsrichter-Obmann an.")
+    el("h1", "seiten-titel", TITEL()),
+    absatz("seiten-unter", anliegenAnsicht()
+      ? "Regelfall, Vorfall oder Gesprächswunsch: Es kommt nur beim Schiedsrichter-Obmann an."
+      : "Umfragen, Themen für den Treff, Quizfragen und Feedback zur Website.")
   );
 
   const karte = el("div", "melden-karte");
   karte.append(
     el("h2", null, "Dafür brauchst du deine Anmeldung"),
-    absatz(null,
-      "Für Regelfälle, Vorfälle und Gesprächswünsche brauchst du deine Anmeldung. "
-      + "Website-Feedback kannst du auch ohne Anmeldung senden."),
+    absatz(null, anliegenAnsicht()
+      ? "Für Regelfälle, Vorfälle und Gesprächswünsche brauchst du deine Anmeldung."
+      : "Für Treff-Themen und Quizfragen brauchst du deine Anmeldung. Website-Feedback kannst du auch ohne Anmeldung senden."),
     absatz("melden-hinweis-leise",
       "Auch eine anonyme Meldung braucht sie. Gespeichert wird deine Kennung "
       + "dabei trotzdem nicht: Bei einer anonymen Meldung verwirft der Server sie, "
@@ -203,7 +209,8 @@ function zeichneAnmeldeAufforderung() {
     if (ergebnis?.status === "angemeldet") starte();
   });
   karte.appendChild(knopf);
-  bereich.append(karte, baueUmfragenKachel());
+  if (anliegenAnsicht()) bereich.append(karte);
+  else bereich.append(baueUmfragenKachel(), karte);
 }
 
 // ---------- Angemeldet: erst die Art ----------
@@ -211,8 +218,10 @@ function zeichneAnmeldeAufforderung() {
 function zeichneGeruest() {
   bereich.replaceChildren();
   bereich.append(
-    el("h1", "seiten-titel", "Ideen & Feedback"),
-    absatz("seiten-unter", "Möchtest du etwas mitgestalten oder eine Rückmeldung geben? Wähle zuerst den passenden Weg.")
+    el("h1", "seiten-titel", TITEL()),
+    absatz("seiten-unter", anliegenAnsicht()
+      ? "Es kommt nur beim Schiedsrichter-Obmann an."
+      : "Umfragen, Themen für den Treff, Quizfragen und Feedback zur Website.")
   );
 
   function baueAuswahlgruppe(titel, beschreibung, gruppe, mitFragenvorschlag = false) {
@@ -251,11 +260,20 @@ function zeichneGeruest() {
     return abschnitt;
   }
 
-  bereich.append(
-    baueAuswahlgruppe("Treff mitgestalten", "Für eine kurze Idee reicht ein Satz. Eine fertige Quizfrage kannst du ausführlich ausarbeiten.", "mitgestalten", true),
-    baueUmfragenKachel(),
-    baueAuswahlgruppe("Rückmeldung oder Anliegen", "Regelfall, Vorfall, Gespräch oder Feedback zur Website.", "rueckmeldung")
-  );
+  if (anliegenAnsicht()) {
+    bereich.append(baueAuswahlgruppe("Worum geht es?", "Regelfall, Vorfall oder Gespräch. Auch anonym möglich, wo es passt.", "anliegen"));
+  } else {
+    const verweis = absatz("melden-hinweis-leise", "Ein persönliches Anliegen, ein Vorfall oder eine Regelfrage an den Obmann? ");
+    const link = el("a", null, "Anliegen an den Obmann");
+    link.href = "#anliegen";
+    verweis.appendChild(link);
+    bereich.append(
+      baueUmfragenKachel(),
+      baueAuswahlgruppe("Treff mitgestalten", "Für eine kurze Idee reicht ein Satz. Eine fertige Quizfrage kannst du ausführlich ausarbeiten.", "mitgestalten", true),
+      baueAuswahlgruppe("Feedback zur Website", "Fehler gefunden oder eine Idee für diese Seite? Geht auch ohne Anmeldung.", "website"),
+      verweis
+    );
+  }
   bereich.appendChild(el("div", "melden-formular-halter"));
 }
 
@@ -526,6 +544,16 @@ function starte() {
 // starte(), sonst zeichnet die Seite beim Laden zweimal.
 if (anmeldung) anmeldung.abonniere(() => starte());
 else starte();
+
+// Wechsel zwischen Mitreden und Anliegen ohne Neuladen (Link "#anliegen").
+window.addEventListener("hashchange", () => {
+  if (!["", "#anliegen", "#umfragen"].includes(location.hash)) return;
+  gewaehlteArt = null;
+  document.title = `${TITEL()} – Schiedsrichter FV Löbtauer Kickers`;
+  starte();
+  globalThis.scrollTo?.(0, 0);
+});
+if (anliegenAnsicht()) document.title = `${TITEL()} – Schiedsrichter FV Löbtauer Kickers`;
 
 window.addEventListener("pageshow", e => { if (e.persisted) void ladeUmfrageStatus(); });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") void ladeUmfrageStatus(); });

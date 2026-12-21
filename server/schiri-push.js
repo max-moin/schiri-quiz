@@ -40,7 +40,7 @@ export function nachrichtFuer(typ, meldungId, gruppe) {
       text: typ === "quiz.neu"
         ? "Deine Fragen für diese Woche sind bereit."
         : "Deine Fragen dieser Woche sind noch offen.",
-      ziel: "/modus.html",
+      ziel: "/training.html",
       gruppe: String(gruppe || `quiz_${meldungId}`).slice(0, 100),
     });
   }

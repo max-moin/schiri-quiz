@@ -1,0 +1,272 @@
+/* ============================================================
+   Beobachten (beobachten.html, src/beobachten/)
+   ============================================================
+   Eigenes Gesicht: ein Feldwerkzeug. Live füllt es den ganzen Bildschirm,
+   ohne Website-Kopf. Hell mit hohem Kontrast als Standard (Sonne), dunkel
+   als Wahl für Flutlicht. Feste Plätze, große Flächen, keine Animationen,
+   die Trefferflächen verschieben. Nur Tokens aus stil/basis.css; die
+   Bausteine brauchen nur diese Datei und basis.css.
+   ============================================================ */
+
+.bo-live {
+  --bo-grund: var(--flaeche-ruhig);
+  --bo-flaeche: var(--flaeche);
+  --bo-text: var(--text);
+  --bo-leise: var(--text-leise);
+  --bo-linie: var(--marke-lighter);
+  --bo-rand: var(--linie);
+  --bo-gedrueckt: var(--marke-lighter);
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; flex-direction: column; gap: var(--abstand-2);
+  padding: var(--abstand-2) var(--abstand-3) max(var(--abstand-2), env(safe-area-inset-bottom));
+  background: var(--bo-grund); color: var(--bo-text);
+  font-family: var(--font-text);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.bo-live[data-thema="dunkel"] {
+  --bo-grund: var(--marke-dunkel);
+  --bo-flaeche: var(--marke);
+  --bo-text: var(--card);
+  --bo-leise: var(--text-auf-dunkel);
+  --bo-rand: var(--marke-hell);
+  --bo-gedrueckt: var(--marke-hell);
+}
+:where(.bo-live) button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.bo-live :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+body.bo-vollbild { overflow: hidden; }
+
+/* ---------- Kopf: Uhr, Status, Menü ---------- */
+.bo-kopf {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: var(--abstand-2) var(--abstand-3);
+  padding: var(--abstand-2) var(--abstand-3);
+  border-radius: var(--radius-karte); background: var(--marke-dunkel); color: var(--card);
+}
+.bo-zeitblock { display: grid; min-width: 0; }
+.bo-uhr {
+  font-family: var(--font-titel); font-size: 2.25rem; font-weight: var(--gewicht-titel);
+  line-height: 1.05; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bo-live[data-laeuft="nein"] .bo-uhr { font-size: 1.05rem; line-height: 1.3; }
+.bo-phase { color: var(--text-auf-dunkel); font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bo-status { max-width: 9rem; color: var(--text-auf-dunkel); font-size: .8rem; text-align: right; line-height: 1.3; }
+.bo-status[data-art="fehler"] { color: var(--card); font-weight: var(--gewicht-stark); }
+.bo-kopfknopf {
+  min-height: 44px; padding: 0 var(--abstand-4);
+  border: 1.5px solid var(--marke-hell); border-radius: var(--radius-steuer);
+  background: transparent; color: var(--card); font-weight: var(--gewicht-stark);
+}
+
+/* ---------- Personen-Umschalter ---------- */
+.bo-rollen { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--abstand-1); padding: var(--abstand-1); border-radius: var(--radius-steuer); background: var(--bo-flaeche); border: 1px solid var(--bo-rand); }
+.bo-rolle { min-height: 44px; border: 0; border-radius: var(--radius-marke); background: transparent; font-weight: var(--gewicht-stark); }
+.bo-rolle[aria-pressed="true"] { background: var(--marke); color: var(--card); }
+
+/* ---------- Mitte ---------- */
+.bo-mitte { display: flex; flex-direction: column; gap: var(--abstand-2); flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+.bo-aktiv {
+  display: grid; gap: var(--abstand-2); padding: var(--abstand-2);
+  border: 1px solid var(--bo-rand); border-radius: var(--radius-karte); background: var(--bo-flaeche);
+}
+.bo-zeile { display: flex; gap: var(--abstand-2); align-items: stretch; }
+.bo-zeilenknopf {
+  flex: 1; min-width: 0; min-height: 44px; display: grid; justify-items: start; align-content: center;
+  padding: var(--abstand-1) var(--abstand-2); border: 0; border-radius: var(--radius-steuer); background: transparent; text-align: left;
+}
+.bo-zeilentext { font-weight: var(--gewicht-stark); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.bo-alter { color: var(--bo-leise); font-size: .85rem; }
+.bo-klein {
+  min-height: 44px; padding: 0 var(--abstand-3); border: 1.5px solid var(--bo-rand); border-radius: var(--radius-steuer);
+  background: var(--bo-flaeche); font-size: .9rem; font-weight: var(--gewicht-betont); white-space: nowrap;
+}
+.bo-klein[aria-pressed="true"] { border-color: var(--marke); background: var(--marke); color: var(--card); }
+
+.bo-urteile { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--abstand-2); }
+.bo-urteil {
+  min-height: 56px; padding: 0 var(--abstand-1);
+  border: 2px solid var(--bo-rand); border-radius: var(--radius-steuer); background: var(--bo-flaeche);
+  font-size: .95rem; font-weight: var(--gewicht-stark); white-space: nowrap;
+  transition: background-color var(--dauer-kurz) var(--bewegung), border-color var(--dauer-kurz) var(--bewegung), opacity var(--dauer-kurz) var(--bewegung);
+}
+.bo-urteil-stark { border-color: var(--green); }
+.bo-urteil-lernpunkt { border-color: var(--marke-hell); }
+.bo-urteil-unklar { border-style: dashed; }
+.bo-urteil-stark[aria-pressed="true"] { background: var(--green-dark); border-color: var(--green-dark); color: var(--card); }
+.bo-urteil-lernpunkt[aria-pressed="true"] { background: var(--marke); border-color: var(--marke); color: var(--card); }
+.bo-urteil-unklar[aria-pressed="true"] { background: var(--bo-gedrueckt); border-style: solid; }
+.bo-aktiv[data-frisch="nein"] .bo-urteil { opacity: .45; }
+.bo-aktiv[data-frisch="nein"] .bo-zeilenknopf { background: var(--bo-gedrueckt); }
+.bo-meldung { margin: 0; padding: var(--abstand-2) var(--abstand-3); border-radius: var(--radius-steuer); background: var(--karte-gelb-hell); color: var(--text); font-size: .9rem; }
+
+.bo-raster { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(64px, 1fr); gap: var(--abstand-2); flex: 1 0 auto; }
+.bo-szene {
+  min-height: 64px; padding: var(--abstand-2);
+  border: 1.5px solid var(--bo-rand); border-radius: var(--radius-karte); background: var(--bo-flaeche);
+  font-size: 1.05rem; font-weight: var(--gewicht-stark); line-height: 1.2;
+  transition: background-color var(--dauer-kurz) var(--bewegung);
+}
+.bo-szene:active, .bo-urteil:active, .bo-leistenknopf:active, .bo-klein:active, .bo-chip:active { background: var(--bo-gedrueckt); }
+
+.bo-moment {
+  flex: none; min-height: 68px; border: 0; border-radius: var(--radius-karte);
+  background: var(--marke); color: var(--card); font-size: 1.2rem; font-weight: var(--gewicht-titel);
+}
+.bo-live[data-thema="dunkel"] .bo-moment { background: var(--card); color: var(--marke-dunkel); }
+.bo-moment:active { background: var(--marke-dunkel); }
+.bo-live[data-laeuft="nein"]:not([data-modus="details"]) .bo-moment { min-height: 52px; background: var(--bo-flaeche); color: var(--bo-text); border: 1.5px solid var(--bo-rand); font-size: 1rem; }
+
+.bo-leiste { flex: none; display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: var(--abstand-2); }
+.bo-leistenknopf {
+  min-height: 48px; padding: 0 var(--abstand-2); border: 1.5px solid var(--bo-rand); border-radius: var(--radius-steuer);
+  background: var(--bo-flaeche); font-size: .9rem; font-weight: var(--gewicht-betont); line-height: 1.2;
+}
+
+/* ---------- Vor dem Spiel, Pause, Ende ---------- */
+.bo-phasenbalken {
+  display: grid; gap: var(--abstand-3); padding: var(--abstand-4);
+  border: 1px solid var(--bo-rand); border-radius: var(--radius-karte); background: var(--bo-flaeche);
+}
+.bo-phasenbalken strong { font-family: var(--font-titel); font-size: 1.25rem; }
+.bo-start {
+  min-height: 64px; border: 0; border-radius: var(--radius-karte);
+  background: var(--marke); color: var(--card); font-size: 1.15rem; font-weight: var(--gewicht-titel);
+}
+.bo-live[data-thema="dunkel"] .bo-start { background: var(--card); color: var(--marke-dunkel); }
+
+/* ---------- Blätter: Details, Ereignisse, Menü, Liste ---------- */
+.bo-blatt {
+  display: grid; gap: var(--abstand-3); align-content: start; flex: 1 0 auto;
+  padding: var(--abstand-4); border: 1px solid var(--bo-rand); border-radius: var(--radius-karte); background: var(--bo-flaeche);
+}
+.bo-blattkopf { display: flex; gap: var(--abstand-3); align-items: center; justify-content: space-between; }
+.bo-blatt h2 { margin: 0; font-family: var(--font-titel); font-size: 1.1rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.bo-blatt h3 { margin: var(--abstand-1) 0 0; color: var(--bo-leise); font-size: .85rem; font-weight: var(--gewicht-stark); }
+.bo-fertig { flex: none; min-height: 44px; padding: 0 var(--abstand-4); border: 1.5px solid var(--bo-rand); border-radius: var(--radius-steuer); background: transparent; font-weight: var(--gewicht-stark); }
+.bo-chips { display: flex; flex-wrap: wrap; gap: var(--abstand-2); }
+.bo-chip {
+  min-height: 44px; padding: 0 var(--abstand-3); border: 1.5px solid var(--bo-rand); border-radius: var(--radius-pille);
+  background: var(--bo-flaeche); font-size: .95rem;
+}
+.bo-chip[aria-pressed="true"] { border-color: var(--marke); background: var(--marke); color: var(--card); }
+.bo-live[data-thema="dunkel"] .bo-chip[aria-pressed="true"] { border-color: var(--card); background: var(--card); color: var(--marke-dunkel); }
+.bo-ereignisse { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-2); }
+.bo-blattfuss { display: flex; flex-wrap: wrap; gap: var(--abstand-2); }
+.bo-blattfuss > * { flex: 1 1 10rem; }
+
+.bo-knopf, .bo-knopf-leise {
+  min-height: 48px; padding: 0 var(--abstand-4); border-radius: var(--radius-steuer); font-weight: var(--gewicht-stark);
+}
+.bo-knopf { border: 0; background: var(--marke); color: var(--card); }
+.bo-knopf-leise { border: 1.5px solid var(--bo-rand, var(--linie)); background: transparent; }
+.bo-live[data-thema="dunkel"] .bo-knopf { background: var(--card); color: var(--marke-dunkel); }
+
+.bo-feld { display: grid; gap: var(--abstand-1); font-size: .9rem; font-weight: var(--gewicht-betont); }
+.bo-feld input, .bo-feld select, .bo-feld textarea {
+  width: 100%; min-height: 48px; padding: var(--abstand-2) var(--abstand-3); box-sizing: border-box;
+  border: 1.5px solid var(--bo-rand, var(--linie)); border-radius: var(--radius-steuer);
+  background: var(--bo-flaeche, var(--flaeche)); color: inherit; font: inherit; font-size: 16px; font-weight: var(--gewicht-text);
+}
+.bo-feld textarea { resize: vertical; line-height: 1.5; }
+.bo-feld [aria-invalid="true"] { border-color: var(--red); }
+.bo-uhrform { display: grid; grid-template-columns: 1fr auto; gap: var(--abstand-2); align-items: end; }
+
+.bo-stand { margin: 0; color: var(--bo-leise); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.bo-liste { display: grid; gap: var(--abstand-1); margin: 0; padding: 0; list-style: none; }
+.bo-listeneintrag {
+  display: grid; gap: 2px; width: 100%; min-height: 48px; padding: var(--abstand-2) var(--abstand-3); box-sizing: border-box;
+  border: 1px solid var(--bo-rand); border-radius: var(--radius-steuer); background: var(--bo-flaeche);
+  text-align: left; font-variant-numeric: tabular-nums;
+}
+.bo-listeneintrag small { color: var(--bo-leise); font-size: .85rem; }
+.bo-listeneintrag.bo-offen { border-style: dashed; }
+.bo-spielereignis { align-content: center; background: var(--bo-grund); color: var(--bo-leise); }
+.bo-leer { margin: 0; color: var(--bo-leise); }
+
+/* ---------- Übersicht und Anlegen (normale Seite) ---------- */
+.beobachten { max-width: 720px; }
+.bo-formular { display: grid; gap: var(--abstand-4); }
+.bo-paar { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-3); }
+.bo-gruppe { display: grid; gap: var(--abstand-2); margin: 0; padding: var(--abstand-3) var(--abstand-4); border: 1px solid var(--linie); border-radius: var(--radius-steuer); }
+.bo-gruppe legend { padding: 0 var(--abstand-1); font-weight: var(--gewicht-stark); }
+.bo-haken { display: flex; gap: var(--abstand-2); align-items: center; min-height: 44px; }
+.bo-haken input { width: 22px; height: 22px; accent-color: var(--marke); }
+.bo-uebersicht { display: grid; gap: var(--abstand-2); margin: 0 0 var(--abstand-6); padding: 0; list-style: none; }
+.bo-uebersicht .bo-eintrag {
+  display: grid; gap: 2px; width: 100%; min-height: 56px; padding: var(--abstand-3) var(--abstand-4);
+  border: 1px solid var(--linie); border-radius: var(--radius-steuer); background: var(--flaeche);
+  font: inherit; color: var(--text); text-align: left; cursor: pointer;
+}
+.bo-uebersicht small { color: var(--text-leise); }
+.bo-uebersicht li { display: grid; gap: var(--abstand-1); }
+.bo-aktionen { display: flex; justify-content: flex-end; gap: var(--abstand-2); }
+.bo-loeschen {
+  min-height: 44px; padding: 0 var(--abstand-3); border: 1px solid var(--linie); border-radius: var(--radius-steuer);
+  background: var(--flaeche); color: var(--text-leise); font: inherit; font-size: .9rem; cursor: pointer;
+}
+.bo-hinweis {
+  display: grid; gap: var(--abstand-3); justify-items: start; margin-bottom: var(--abstand-6);
+  padding: var(--abstand-4); border-radius: var(--radius-karte); background: var(--flaeche-ruhig);
+}
+.bo-hinweis p { margin: 0; }
+.bo-sync { margin: 0 0 var(--abstand-4); color: var(--text-leise); font-size: .9rem; }
+.bo-fussnote { margin-top: var(--abstand-8); color: var(--text-leise); font-size: .9rem; }
+
+/* ---------- B7: Minikarte, Video, Anhalten ---------- */
+.bo-ort { border: 1px solid var(--bo-rand, var(--linie)); border-radius: var(--radius-steuer); padding: var(--abstand-2) var(--abstand-3); }
+.bo-ort summary { min-height: 44px; display: flex; align-items: center; font-weight: var(--gewicht-stark); cursor: pointer; }
+.bo-ort > div { display: grid; gap: var(--abstand-2); padding-bottom: var(--abstand-2); }
+.bo-minikarte { width: 100%; height: auto; border-radius: var(--radius-steuer); touch-action: manipulation; cursor: crosshair; }
+.bo-mk-rasen { fill: var(--rasen); }
+.bo-mk-linien { fill: none; stroke: var(--flaeche); stroke-width: .4; opacity: .85; }
+.bo-mk-szene { fill: none; stroke: var(--flaeche); stroke-width: .9; }
+.bo-mk-schiri { fill: var(--marke-dunkel); stroke: var(--flaeche); stroke-width: .5; }
+.bo-mk-verbindung { stroke: var(--flaeche); stroke-width: .4; stroke-dasharray: 1.2 1; }
+.bo-minikarte [hidden] { display: none; }
+.bo-live[data-angehalten="ja"] .bo-uhr { opacity: .55; }
+/* Am Video braucht der Kopf Platz für „Anhalten“: der Status rückt in eine eigene Zeile. */
+.bo-live[data-video="ja"] .bo-status { grid-column: 1 / -1; grid-row: 2; max-width: none; text-align: left; }
+.bo-video { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ---------- Nachbereitung und Nachbesprechung ---------- */
+.bo-nach { display: grid; gap: var(--abstand-5); }
+.bo-nach > div:first-child { justify-self: start; }
+.bo-nach-kopf h2 { margin: 0 0 var(--abstand-1); }
+.bo-nach-kopf p { margin: 0 0 var(--abstand-1); }
+.bo-nach-bereich h3 { margin: 0 0 var(--abstand-2); font-size: 1rem; }
+.bo-nach-liste { display: grid; gap: var(--abstand-1); margin: 0; padding: 0; list-style: none; }
+.bo-nach-notiz {
+  display: grid; grid-template-columns: auto 1fr; gap: var(--abstand-3); align-items: start; min-height: 48px;
+  padding: var(--abstand-2) var(--abstand-3); border: 1px solid var(--linie); border-radius: var(--radius-steuer);
+  background: var(--flaeche); font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.bo-nach-notiz.bo-offen { border-style: dashed; }
+.bo-nach-notiz input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--marke); }
+.bo-nach-notiz span { display: grid; gap: 2px; }
+.bo-nach-notiz small { color: var(--text-leise); font-size: .85rem; }
+.bo-teilen h3, .bo-nach form h3 { margin: 0; }
+.bo-teilen p { margin: var(--abstand-2) 0 0; }
+.bo-nach .bo-stand { color: var(--text-leise); }
+.bo-mehrzeilig { white-space: pre-line; }
+.bo-gespraech h3 { margin: var(--abstand-4) 0 var(--abstand-1); font-size: .95rem; }
+.bo-gespraech p { margin: 0; }
+.bo-nur-druck { display: none; }
+
+@media print {
+  body.bo-drucken > :not(main), body.bo-drucken main > :not(.bo-nach), body.bo-drucken .bo-nur-bildschirm { display: none; }
+  body.bo-drucken .bo-nur-druck { display: block; font-style: italic; }
+  body.bo-drucken .bo-nach-notiz { border: 0; border-bottom: 1px solid var(--linie); border-radius: 0; padding-inline: 0; grid-template-columns: 1fr; }
+  body.bo-drucken .bo-nach-notiz input { display: none; }
+  body.bo-drucken .bo-nach-bereich { break-inside: avoid-page; }
+}
+
+@media (max-width: 380px) {
+  .bo-uhr { font-size: 1.9rem; }
+  .bo-paar { grid-template-columns: 1fr; }
+}
+@media (min-width: 720px) {
+  .bo-live { padding-inline: max(var(--abstand-4), calc((100vw - 640px) / 2)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bo-live * { transition: none; }
+}

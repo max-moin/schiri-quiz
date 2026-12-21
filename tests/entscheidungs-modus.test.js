@@ -201,7 +201,7 @@ test("nur Weiterspielen und Schiedsrichter-Ball kommen ohne Richtung aus", async
 // ============================================================
 
 test("die beiden neuen Seiten laden ihre eigenen Bausteine", () => {
-  const modus = lies("modus.html");
+  const modus = lies("training.html");
   const entscheiden = lies("entscheiden.html");
 
   assert.match(modus, /src\/website\/modus-seite\.js/);

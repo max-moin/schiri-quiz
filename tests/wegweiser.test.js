@@ -100,8 +100,8 @@ test("ein tiefer Einstieg zeigt nur den eindeutigen Rückweg, ohne doppelten Pfa
   const leiste = baueWegweiser("frage-vorschlagen.html", testDokument);
   const punkte = leiste.alle().filter((k) => k.tag === "li");
   assert.equal(punkte.length, 0);
-  assert.equal(leiste.mitKlasse('wegweiser-zurueck')[0].href, 'melden.html');
-  assert.equal(leiste.mitKlasse('wegweiser-ziel')[0].textContent, 'Ideen & Feedback');
+  assert.equal(leiste.mitKlasse('wegweiser-zurueck')[0].href, 'mitreden.html');
+  assert.equal(leiste.mitKlasse('wegweiser-ziel')[0].textContent, 'Mitreden');
 });
 
 test("auf der Startseite steht kein Wegweiser", () => {
@@ -151,7 +151,7 @@ test("auf JEDER Seite unterhalb der Wurzel gibt es wirklich einen Weg nach oben"
     const hausknopf = /class="heim-knopf"/.test(html);
     // Eigenständiger HRT-Arbeitsraum: beschrifteter X-Link statt Vereinskopf.
     const testAusgang = seite === 'hausregeltest.html'
-      && /<a class="hrt-schliessen" href="modus\.html" aria-label="Hausregeltest verlassen und zur Quizübersicht"/.test(html);
+      && /<a class="hrt-schliessen" href="training\.html" aria-label="Hausregeltest verlassen und zum Training"/.test(html);
     assert.ok(ueberModul || festImHtml || hausknopf || testAusgang,
       `${seite} hat keinen Weg nach oben - ohne Browserleiste eine Sackgasse`);
   }

@@ -28,10 +28,12 @@ test('Fragenübersicht zeigt keine Antworten/Interna und behandelt Text als Text
  assert.equal(e.children[0].children[1].textContent,'Richtig');
  assert.doesNotMatch(JSON.stringify(e),/Geheim|Nicht zeigen|Max-Titel/);
 });
-test('Drei gemeinsame Textreiter statt zweier Statistik-/Sammlungskacheln',()=>{
+test('Statistik und Sammlung: Abschnitt „Mein Fortschritt“ im Training, Textreiter auf den Unterseiten',()=>{
  const js=read('src/website/modus-seite.js');
- assert.match(js,/quiz-untermenue/);assert.match(js,/Quiz-Statistik/);assert.doesNotMatch(js,/persoenlicheKacheln/);
- for(const p of ['modus.html','meine-statistik.html','sammlung.html'])assert.match(read(p),/stil\/quiz-bereiche.css/);
+ // 21.12.2026: Auf der Training-Seite ersetzt der Abschnitt „Mein Fortschritt“ die Reiter.
+ assert.match(js,/Mein Fortschritt/);assert.match(js,/href="meine-statistik.html"/);assert.match(js,/href="sammlung.html"/);assert.doesNotMatch(js,/persoenlicheKacheln/);
+ for(const p of ['meine-statistik.html','sammlung.html'])assert.match(read(p),/quiz-untermenue" aria-label="Training"><a href="training.html">Training</);
+ for(const p of ['training.html','meine-statistik.html','sammlung.html'])assert.match(read(p),/stil\/quiz-bereiche.css/);
 });
 test('Gästequiz heißt ausdrücklich so und bekommt eigene Kopf-Farbfläche',()=>{
  assert.match(read('src/features/access.js'),/gast \? "Gästequiz" : "Quiz"/);

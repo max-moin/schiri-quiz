@@ -98,7 +98,7 @@ async function laden(){
  if(!ich)return;
  try{
   const d=await api.laden(ich);if(n!==generation)return;
-  if(!d||!Array.isArray(d.test?.fragen)){root.innerHTML='<h1>Hausregeltest</h1><p>Dein Verein hat hier noch keinen Hausregeltest bereitgestellt.</p><a href="modus.html">Zur Quizübersicht</a>';return;}
+  if(!d||!Array.isArray(d.test?.fragen)){root.innerHTML='<h1>Hausregeltest</h1><p>Dein Verein hat hier noch keinen Hausregeltest bereitgestellt.</p><a href="training.html">Zum Training</a>';return;}
   stand=d;kopf={...d.kopf};antworten=d.test.fragen.map((_,i)=>d.antworten[i]||'');frage=Math.min(frage,antworten.length-1);zeichne();
   const person={...ich};
   speicher=erstelleHrtSpeicher({senden:async x=>{

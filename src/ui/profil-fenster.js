@@ -146,7 +146,7 @@
 
   // Idempotent: mehrfaches Aufrufen darf die Fenster nicht verdoppeln.
   // Aufgerufen wird aus zwei Welten (app.js im Quiz, seite.js auf den
-  // Vereinsseiten) - und auf modus.html laufen beide Skripte nebeneinander.
+  // Vereinsseiten) - und auf training.html laufen beide Skripte nebeneinander.
   function sorgeFuerFenster() {
     if (document.getElementById("anfrage-formular-overlay")) return;
     const halter = document.createElement("div");

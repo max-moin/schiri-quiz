@@ -31,6 +31,17 @@
 .admin-panel.admin-tp-block { padding: var(--abstand-5); }
 .admin-tp-block h4 { margin: var(--abstand-5) 0 var(--abstand-2); }
 .admin-tp-block .admin-tabelle { margin-top: var(--abstand-3); }
+.admin-bo-editor { display: grid; gap: var(--abstand-4); }
+.admin-bo-kopf { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--abstand-3); }
+.admin-bo-editor select, .admin-bo-editor textarea { box-sizing: border-box; width: 100%; min-height: 44px; border: 1px solid var(--border); border-radius: var(--radius-steuer); padding: 9px 11px; font: inherit; background: var(--flaeche); }
+.admin-bo-editor textarea { resize: vertical; line-height: 1.5; }
+.admin-bo-editor :is(input, select, textarea) { color: var(--text); font-size: .95rem; font-weight: var(--gewicht-text); }
+.admin-bo-wahl { display: flex; gap: var(--abstand-2); align-items: center; min-height: 44px; }
+.admin-bo-notizen ol { margin: var(--abstand-2) 0 0; padding-left: var(--abstand-5); }
+.admin-bo-mehrzeilig { white-space: pre-line; }
+.admin-bo-vergleich { overflow-x: auto; }
+.admin-bo-vergleich hr { border: 0; border-top: 1px solid var(--border); margin: var(--abstand-1) 0; }
+.admin-bo-spielzeile td { background: var(--flaeche-ruhig); color: var(--text-leise); }
 .admin-hrt-status[data-stand="begonnen"] { color: #a44f08; }
 .admin-hrt-status[data-stand="bestaetigt"] { color: #206840; }
 .admin-auth-karte h1,

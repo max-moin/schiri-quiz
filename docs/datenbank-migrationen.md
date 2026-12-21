@@ -42,6 +42,8 @@ ausführen. Neue Änderungen einzeln einspielen (Supabase-MCP
 | `20261219135526_fragen_gelaufen` | `20261219135526` | 19.12. live · `obmann_fragen_gelaufen`: Einsätze, zuletzt, richtig/falsch je Frage |
 | `20261219233931_anmeldezeiten_entfernen` | `20261219233931` | 20.12. live · Anmeldezeiten gelöscht (Spalten `zuletzt_angemeldet_am`, `letzte_anmeldungen` entfernt), `schiri_anmelden` speichert nichts mehr |
 | `20261221151332_testphase_trainingsspiele` | `20261221151332` | 21.12. live · Testphase Stellungsspiel/Blickfeld: `private.stellung_rueckmeldung`, `private.blickfeld_ergebnis`, Schiri-Funktionen mit PIN, Obmann-Auswertung |
+| `20261221170307_beobachten_notizen` | `20261221170307` | 21.12. live · Beobachten: `private.beobachtung`, `private.beobachtung_vorgang` (einmalig je opId), `schiri_beobachtung_abgleichen`, `schiri_beobachtungen`, `schiri_beobachtung_loeschen`; nur eigene Daten per PIN, keine Obmann-Sicht. Rollback-Test: Doppelsendung, älterer Stand, fremde Person, ungültige Phase, Löschen samt Vorgängen |
+| `20261221201449_beobachten_nachbesprechung` | `20261221201449` | 21.12. live · Beobachten B5/B6: `private.beobachtung_geteilt` (Momentaufnahme), `private.nachbesprechung`, Spalte `rueckmeldung`; `schiri_beobachtung_teilen`, `schiri_nachbesprechungen`, `schiri_beobachtungen` neu (mit Teilstand), `obmann_beobachtungen_geteilt`, `obmann_beobachten_nutzung` (nur Zählwerte), `obmann_beobachten_personen`, `obmann_nachbesprechung(en)_…`. Rollback-Test: fremdes Teilen, Freigabe ohne Ziel, ungeteilte Quelle, Sichtbarkeit nur für Ziel, falsches Passwort |
 
 Vor dem 26.09. weichen die Nummern ebenfalls häufig ab (Juli–September,
 v1–v161). Diese Altlast ist vollständig live und wird nicht mehr angefasst.

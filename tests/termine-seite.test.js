@@ -37,7 +37,7 @@ const ohneKommentare = (quelltext) =>
 
 const SEITEN = [
   "index.html", "termine.html", "regeluebersicht.html", "informationen.html",
-  "spesenrechner.html", "vorlagen.html", "schiri-werden.html", "melden.html",
+  "spesenrechner.html", "vorlagen.html", "schiri-werden.html", "mitreden.html",
 ];
 
 test("die Terminseite und ihre Bausteine existieren", () => {

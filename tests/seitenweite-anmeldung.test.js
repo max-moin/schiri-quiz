@@ -48,7 +48,7 @@ const VEREINSSEITEN = [
   "spesenrechner.html",
   "vorlagen.html",
   "schiri-werden.html",
-  "melden.html",
+  "mitreden.html",
   "einstellungen.html",
   "mitteilungen.html",
 ];
@@ -128,22 +128,22 @@ test("der Gast-Direkteinstieg bleibt ohne Anmeldefenster erreichbar", () => {
   // Geteilte "quiz.html#gast"-Links bleiben möglich, aber seit 18.10.
   // nicht mehr als verwechselbarer Quiz-Einstieg auf der Startseite.
   //
-  // Seit dem 29.08.2026 fuehrt "Zum Quiz" auf modus.html (die Auswahl
+  // Seit dem 29.08.2026 fuehrt "Zum Quiz" auf training.html (die Auswahl
   // zwischen Wochenfragen und Entscheidungs-Modus); abgefangen wird
   // seither dieser Verweis. Am Gastweg aendert das nichts, und genau
-  // das prueft dieser Test: er darf NICHT auf modus.html umgebogen
+  // das prueft dieser Test: er darf NICHT auf training.html umgebogen
   // werden, sonst faellt der Gasteinstieg still weg.
   const seiteJs = lies("seite.js");
-  assert.doesNotMatch(ohneKommentare(seiteJs), /querySelectorAll\('a\[href="modus\.html"\]'\)/);
+  assert.doesNotMatch(ohneKommentare(seiteJs), /querySelectorAll\('a\[href="training\.html"\]'\)/);
   assert.ok(
-    !seiteJs.includes('a[href^="quiz.html"]') && !seiteJs.includes('a[href^="modus.html"]'),
+    !seiteJs.includes('a[href^="quiz.html"]') && !seiteJs.includes('a[href^="training.html"]'),
     "seite.js faengt auch quiz.html#gast ab - der Gastweg waere damit zu"
   );
   assert.doesNotMatch(lies("index.html"), /href="quiz\.html#gast"/);
   // Vom allgemeinen "Zum Quiz"-Weg bekommt ein Gast die Wahl zwischen
   // Gastquiz und Duell. Der direkte Wochenquiz-Knopf auf der Startseite
   // dagegen führt zur Anmeldung, nicht in dieses Schnupperangebot.
-  assert.doesNotMatch(seiteJs, /location\.href = "modus\.html#ohne-anmeldung"/);
+  assert.doesNotMatch(seiteJs, /location\.href = "training\.html#ohne-anmeldung"/);
   const modus = lies("src/website/modus-seite.js");
   assert.match(modus, /Gästequiz ausprobieren/);
   assert.match(modus, /wochenKachel\(woche,angemeldet\)/);

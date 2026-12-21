@@ -131,7 +131,7 @@ test("die Freigabeseite gibt den Token nicht weiter", () => {
   // Ohne no-referrer steht der Token im Protokoll jeder verlinkten Seite.
   assert.match(seite, /<meta name="referrer" content="no-referrer"/);
   // Keine Navigation in den internen Bereich.
-  assert.doesNotMatch(seite, /haupt-nav|nav-anmelden|modus\.html|quiz\.html/);
+  assert.doesNotMatch(seite, /haupt-nav|nav-anmelden|training\.html|quiz\.html/);
   // Pflichtlinks nach Paragraf 5 DDG trotzdem vorhanden.
   for (const pflicht of ["impressum.html", "datenschutz.html", "nutzungsbedingungen.html"]) {
     assert.match(seite, new RegExp(`href="${pflicht}"`));

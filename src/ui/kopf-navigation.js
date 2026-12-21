@@ -32,15 +32,27 @@
 // ausserdem hinter dem Menueknopf - und dort hat dieselbe Person zuerst
 // gesucht, auch bei anderen Aufgaben. Erwartungskonformitaet (ISO
 // 9241-110) schlaegt hier die Sparsamkeit.
+// 21.12.2026, neue Gliederung mit Max: fünf Reiter nach Aufgaben statt
+// sieben nach Einzelseiten. "Absagen" stand neben "Termine" (dort sagt man
+// zum Treff zu oder ab) und war doppelt belegt; "Ideen" enthielt Umfragen
+// und Vorfälle; "Quiz" enthielt längst mehr als Quiz. Unterseiten gliedern
+// die Übersichtsseiten selbst, eine zweite Menüebene gibt es bewusst nicht.
+export const GRUPPEN = Object.freeze({
+  "termine.html": ["termine.html"],
+  "spieltag.html": ["spieltag.html", "vorlagen.html", "regeluebersicht.html", "spesenrechner.html", "informationen.html",
+    "dfbnet.html", "rote-karte.html", "spielbericht.html", "sperrtermine.html", "schiri-beobachtung.html", "spielersperren.html"],
+  "training.html": ["training.html", "entscheiden.html", "szenencheck.html", "hausregeltest.html", "duell.html",
+    "meine-statistik.html", "sammlung.html", "testphase.html", "beobachten.html"],
+  "mitreden.html": ["mitreden.html", "frage-vorschlagen.html", "umfragen.html"],
+  "hilfe.html": ["hilfe.html", "installieren.html", "schiri-werden.html"],
+});
 const NAVIGATION = [
-  { href: "termine.html", text: "Termine", seiten: ["termine.html"] },
-  { href: "vorlagen.html", text: "Absagen", seiten: ["vorlagen.html"] },
-  { href: "regeluebersicht.html", text: "Regeln", seiten: ["regeluebersicht.html"], funktion: "regeln" },
-  { href: "spesenrechner.html", text: "Spesen", seiten: ["spesenrechner.html"], funktion: "spesen" },
-  { href: "informationen.html", text: "Unterlagen", seiten: ["informationen.html"] },
-  { href: "melden.html", text: "Ideen", seiten: ["melden.html", "frage-vorschlagen.html"] },
-  { href: "hilfe.html", text: "Hilfe", seiten: ["hilfe.html", "installieren.html", "schiri-werden.html"] },
-];
+  { href: "termine.html", text: "Termine" },
+  { href: "spieltag.html", text: "Spieltag" },
+  { href: "training.html", text: "Training" },
+  { href: "mitreden.html", text: "Mitreden" },
+  { href: "hilfe.html", text: "Hilfe" },
+].map((eintrag) => ({ ...eintrag, seiten: GRUPPEN[eintrag.href] }));
 
 function dateiname() {
   const teil = String(globalThis.location?.pathname || "").split("/").filter(Boolean).pop();
@@ -123,7 +135,7 @@ export function vereinheitlicheHauptnavigation(kopfInnen) {
   }
 
   const quiz = document.createElement("a");
-  quiz.href = "modus.html";
+  quiz.href = "quiz.html";
   quiz.className = "nav-anmelden nav-quiz";
   quiz.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="m8 12 2 2 5-5M8 17h8"/></svg><span class="nav-quiz-lang">Zum Quiz</span><span class="nav-quiz-kurz">Quiz</span>';
   nav.appendChild(quiz);
@@ -180,7 +192,7 @@ export function zeigeQuizKnopfImmer(kopfInnen) {
 //     ein zweiter Name fuer dieselbe Seite.
 //
 //  2. data-seitenname am <body>. Fuer Seiten, die gar keinen eigenen
-//     Reiter haben und auch keinen bekommen sollen: modus.html und
+//     Reiter haben und auch keinen bekommen sollen: training.html und
 //     entscheiden.html liegen hinter "Zum Quiz", obmann.html hinter der
 //     Fusszeile. Ausgerechnet auf den beiden Quizseiten landen die
 //     Schiedsrichter - dort ist die Ortsangabe am noetigsten, und bis zum
@@ -194,9 +206,9 @@ export function leseSeitenname(kopfInnen) {
   if (!kopfInnen) return "";
 
   // "Zum Quiz" ist ein Aufruf und kein Seitenschild. Er traegt auf
-  // modus.html zwar aria-current="page", taugt aber nicht als
+  // training.html zwar aria-current="page", taugt aber nicht als
   // Ueberschrift - und er wandert ohnehin aus der Navigation in die
-  // Kopfzeile. Deshalb faellt er hier heraus, und modus.html bekommt
+  // Kopfzeile. Deshalb faellt er hier heraus, und training.html bekommt
   // seinen Namen aus der zweiten Quelle.
   const reiter = Array.from(kopfInnen.querySelectorAll('a[aria-current="page"]'))
     .find((eintrag) => !eintrag.classList.contains("nav-anmelden"));

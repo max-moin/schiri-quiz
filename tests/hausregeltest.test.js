@@ -86,7 +86,7 @@ test('HRT ist ein eigener Arbeitsbereich ohne Quiz-Reiter oder native Aufklappdr
  const html=readFileSync(new URL('../hausregeltest.html',import.meta.url),'utf8');
  const js=readFileSync(new URL('../src/website/hausregeltest-seite.js',import.meta.url),'utf8');
  assert.doesNotMatch(html,/quiz-untermenue|src="seite.js"|haupt-nav/);
- assert.match(html,/class="hrt-raum"/);assert.match(html,/href="modus.html"/);
+ assert.match(html,/class="hrt-raum"/);assert.match(html,/href="training.html"/);
  assert.doesNotMatch(js,/<details|<summary|data-kopf=/);
  assert.match(js,/<dl class="hrt-kuerzel"/);assert.match(js,/data-export-name/);
  assert.match(js,/SchiriAnmeldung\?\.erstelleAnmeldung/);

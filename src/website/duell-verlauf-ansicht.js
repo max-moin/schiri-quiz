@@ -223,7 +223,7 @@ export function baueUebersicht(verlauf, {
 
   const zurueck = document.createElement("a");
   zurueck.className = "duell-zurueck";
-  zurueck.href = "modus.html";
+  zurueck.href = "training.html";
   zurueck.textContent = "← Zurück zu den Modi";
   wrap.appendChild(zurueck);
 

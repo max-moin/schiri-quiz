@@ -51,8 +51,8 @@ const ohneCssKommentare = (css) => css.replace(/\/\*[\s\S]*?\*\//g, " ");
 // eine Ausnahme waere hier eine Luecke, kein Schutz.
 const SEITEN_MIT_LEISTE = [
   "index.html", "termine.html", "regeluebersicht.html", "spesenrechner.html",
-  "vorlagen.html", "informationen.html", "modus.html", "entscheiden.html",
-  "schiri-werden.html", "melden.html", "hilfe.html",
+  "vorlagen.html", "informationen.html", "training.html", "entscheiden.html",
+  "schiri-werden.html", "mitreden.html", "hilfe.html", "spieltag.html",
 ];
 
 // Die verbindliche Reihenfolge folgt dem typischen Spielauftrag: Termin
@@ -67,15 +67,17 @@ const SEITEN_MIT_LEISTE = [
 // 11.09.2026: "Start" steht wieder vorn - siehe die Begruendung in
 // src/ui/kopf-navigation.js. Der Test darunter, der "Start" frueher
 // verboten hat, ist deshalb umgedreht worden.
+// 21.12.2026, neue Gliederung mit Max: fünf Reiter nach Aufgaben.
+// Absagen, Regeln, Spesen und Unterlagen stehen jetzt auf "Spieltag",
+// Quiz, Spiele und Beobachten unter "Training", Umfragen und Ideen unter
+// "Mitreden". "Zum Quiz" führt direkt zu den Fragen dieser Woche.
 const REITER = [
   { ziel: "termine.html", text: "Termine" },
-  { ziel: "vorlagen.html", text: "Absagen" },
-  { ziel: null, text: "Regeln" },
-  { ziel: null, text: "Spesen" },
-  { ziel: "informationen.html", text: "Unterlagen" },
-  { ziel: "melden.html", text: "Ideen" },
+  { ziel: "spieltag.html", text: "Spieltag" },
+  { ziel: "training.html", text: "Training" },
+  { ziel: "mitreden.html", text: "Mitreden" },
   { ziel: "hilfe.html", text: "Hilfe" },
-  { ziel: "modus.html", text: "Zum Quiz" },
+  { ziel: "quiz.html", text: "Zum Quiz" },
 ];
 
 // Schneidet die Reiterleiste aus einer Seite heraus. Bewusst ueber die
@@ -150,19 +152,19 @@ test('"Start" wird nicht als dritter Weg in der Reiterleiste wiederholt', () => 
   }
 });
 
-test('Spesen und Regeln stehen in der Leiste, sind aber nirgends verlinkt', () => {
-  // 08.09.2026, vor dem Start am 14.09.: Beide Inhalte sind fachlich noch
-  // nicht gegengeprueft. Max will sie trotzdem sichtbar lassen ("dass der
-  // Name da steht"), nur eben nicht erreichbar. Der Reiter heisst weiterhin
-  // kurz "Spesen" bzw. "Regeln".
+test("Spesen und Regeln stehen auf der Spieltag-Seite und tragen ihren Prüfstand", () => {
+  // 21.12.2026: Die beiden Reiter sind in "Spieltag" aufgegangen. Die
+  // Kacheln sind verlinkt (die Zielseiten zeigen selbst "Noch in Prüfung",
+  // solange die Funktion nicht freigegeben ist) und bekommen per seite.js
+  // den Hinweis "In Prüfung", wenn die Freigabe fehlt.
+  const html = lies("spieltag.html");
+  assert.match(html, /href="regeluebersicht\.html" data-funktion-kachel="regeln"/);
+  assert.match(html, /href="spesenrechner\.html" data-funktion-kachel="spesen"/);
+  assert.match(ohneJsKommentare(lies("seite.js")), /\[data-funktion-kachel\]/);
   for (const seite of SEITEN_MIT_LEISTE) {
     const reiter = leiste(seite).map(reiterAus);
-    for (const name of ["Spesen", "Regeln"]) {
-      const eintrag = reiter.find((r) => r.text === name);
-      assert.ok(eintrag, `${seite}: "${name}" fehlt in der Leiste`);
-      assert.equal(eintrag.ziel, null,
-        `${seite}: "${name}" ist wieder verlinkt, obwohl der Inhalt noch geprueft wird`);
-    }
+    assert.ok(!reiter.some((r) => ["Spesen", "Regeln", "Absagen", "Ideen", "Unterlagen"].includes(r.text)),
+      seite + ": ein alter Reiter steht wieder in der Leiste");
   }
 });
 
@@ -206,26 +208,23 @@ test('"Schiri werden" bleibt aus der Leiste heraus, steht aber auf der Startseit
 
 test("jede Seite markiert genau den Reiter, auf dem sie steht", () => {
   const ERWARTET = {
-    // Seit "Start" wieder in der Leiste steht, markiert die Startseite
-    // ihren eigenen Reiter. Oben steht trotzdem kein Seitenname - dafuer
-    // sorgt leseSeitenname, siehe den Test weiter unten.
     "index.html": null,
     "termine.html": ["termine.html", "page"],
-    // Seit dem 08.09.2026 sind diese beiden Reiter gesperrt und haben
-    // deshalb kein Ziel mehr. Erkannt werden sie hier an der Beschriftung.
-    "regeluebersicht.html": ["Regeln", "page"],
-    "spesenrechner.html": ["Spesen", "page"],
-    "informationen.html": ["informationen.html", "page"],
-    "modus.html": ["modus.html", "page"],
-    // entscheiden.html ist NICHT modus.html. Bis zum 03.09.2026 stand hier
-    // "page" - eine Behauptung, die Vorleseprogramme als "aktuelle Seite"
-    // vorlesen. Wo man ist, sagt dort jetzt das data-seitenname.
-    "entscheiden.html": ["modus.html", "true"],
-    "vorlagen.html": ["vorlagen.html", "page"],
+    "spieltag.html": ["spieltag.html", "page"],
+    // Unterseiten von "Spieltag" (21.12.2026): "hier herum", nicht "hier".
+    "regeluebersicht.html": ["spieltag.html", "true"],
+    "spesenrechner.html": ["spieltag.html", "true"],
+    "informationen.html": ["spieltag.html", "true"],
+    "vorlagen.html": ["spieltag.html", "true"],
+    "training.html": ["training.html", "page"],
+    // entscheiden.html ist NICHT training.html. Wo man ist, sagt dort das
+    // data-seitenname.
+    "entscheiden.html": ["training.html", "true"],
     "schiri-werden.html": ["hilfe.html", "true"],
-    "melden.html": ["melden.html", "page"],
+    "mitreden.html": ["mitreden.html", "page"],
     "hilfe.html": ["hilfe.html", "page"],
   };
+
 
   for (const seite of SEITEN_MIT_LEISTE) {
     const markiert = leiste(seite).map(reiterAus).filter((r) => r.strom);
@@ -295,7 +294,7 @@ test("auf der Startseite steht kein Seitenname", () => {
 });
 
 test('"Zum Quiz" wird nicht als Seitenname missbraucht', () => {
-  // Er traegt auf modus.html aria-current="page", ist aber ein Aufruf und
+  // Er traegt auf training.html aria-current="page", ist aber ein Aufruf und
   // keine Ueberschrift - und er wandert ohnehin aus der Leiste heraus.
   //
   // Bewusst NUR im Teil ab zeigeSeitenname geprueft: "nav-anmelden" steht
@@ -371,9 +370,8 @@ test("die Unterlagen zeigen Verbandsquellen, ohne andere Hauptwege zu doppeln", 
     "die Absageseite wird unter Unterlagen erneut angeboten");
   assert.doesNotMatch(inhalt, /href="installieren\.html"/,
     "die Installationsanleitung wird unter Unterlagen erneut angeboten");
-  const navigation = lies("src/ui/kopf-navigation.js");
-  assert.match(navigation, /href: "vorlagen\.html", text: "Absagen"/,
-    "die entfernte Unterlagen-Dublette fehlt nun auch in der Hauptnavigation");
+  assert.match(lies("spieltag.html"), /href="vorlagen\.html"/,
+    "das Absagen fehlt auf der Spieltag-Seite");
 });
 
 /* ============================================================
@@ -459,7 +457,7 @@ test("das Fenster benutzt die Formsprache der Seite und nicht eine zweite", () =
    8. Die zweite Quelle: data-seitenname
    ============================================================
    Bis zum 03.09.2026 kam der Seitenname nur aus dem Reiter mit
-   aria-current="page". Ausgerechnet modus.html und entscheiden.html - die
+   aria-current="page". Ausgerechnet training.html und entscheiden.html - die
    beiden Seiten, auf denen die Schiedsrichter tatsaechlich landen - haben
    keinen eigenen Reiter und blieben deshalb leer. Genau dort ist die
    Ortsangabe am noetigsten.
@@ -562,27 +560,27 @@ test("der markierte Reiter gewinnt gegen data-seitenname", () => {
   // Seite - und dann stimmt spaetestens einer von beiden nicht mehr.
   const kopf = baueKopf([
     { ziel: "termine.html", text: "Termine", strom: "page" },
-    { ziel: "modus.html", text: "Zum Quiz", klassen: ["nav-anmelden"] },
+    { ziel: "training.html", text: "Zum Quiz", klassen: ["nav-anmelden"] },
   ], "Etwas ganz anderes");
   assert.equal(leseSeitenname(kopf), "Termine");
 });
 
 test("ohne markierten Reiter zaehlt data-seitenname", () => {
-  // Der Fall von modus.html und entscheiden.html.
+  // Der Fall von training.html und entscheiden.html.
   const kopf = baueKopf([
     { ziel: "termine.html", text: "Termine" },
-    { ziel: "modus.html", text: "Zum Quiz", klassen: ["nav-anmelden"] },
+    { ziel: "training.html", text: "Zum Quiz", klassen: ["nav-anmelden"] },
   ], "Modus wählen");
   assert.equal(leseSeitenname(kopf), "Modus wählen");
 });
 
 test('ein markiertes "Zum Quiz" laesst data-seitenname trotzdem zum Zug kommen', () => {
-  // Genau die Lage auf modus.html: der einzige markierte Eintrag ist der
+  // Genau die Lage auf training.html: der einzige markierte Eintrag ist der
   // Aufruf-zum-Quiz. Der ist ein Knopf und kein Ortsschild - er darf die
   // zweite Quelle nicht blockieren.
   const kopf = baueKopf([
     { ziel: "termine.html", text: "Termine" },
-    { ziel: "modus.html", text: "Zum Quiz", klassen: ["nav-anmelden"], strom: "page" },
+    { ziel: "training.html", text: "Zum Quiz", klassen: ["nav-anmelden"], strom: "page" },
   ], "Modus wählen");
   assert.equal(leseSeitenname(kopf), "Modus wählen");
 });
@@ -632,9 +630,12 @@ test("der Name landet als Text unter dem Wappen, nicht als zweiter Link", () => 
 
 test("die Seiten hinter der Leiste tragen ihren Namen am body", () => {
   const ERWARTET = {
-    // Hinter "Zum Quiz". Name nach dem <title> und Max' eigenem Wort.
-    "modus.html": "Modus wählen",
-    // Hinter der Kachel "Entscheiden" auf modus.html - der Name
+    // Unterseiten von "Spieltag": der Reiter sagt nur "hier herum".
+    "vorlagen.html": "Spiel absagen",
+    "regeluebersicht.html": "Regeln",
+    "spesenrechner.html": "Spesen",
+    "informationen.html": "Unterlagen",
+    // Hinter der Kachel "Entscheiden" auf training.html - der Name
     // bestaetigt den Klick davor.
     "entscheiden.html": "Entscheiden",
     // Hinter der Fusszeile. <title> und <h1> heissen beide so.
@@ -650,7 +651,8 @@ test("die Seiten mit eigenem Reiter tragen KEIN data-seitenname", () => {
   // Sonst gaebe es zwei Namen fuer dieselbe Seite, und der zweite faellt
   // beim Umbenennen des Reiters hinten runter.
   for (const seite of SEITEN_MIT_LEISTE) {
-    if (seite === "modus.html" || seite === "entscheiden.html") continue;
+    if (seite === "entscheiden.html") continue;
+    if (["vorlagen.html", "regeluebersicht.html", "spesenrechner.html", "informationen.html"].includes(seite)) continue;
     // Unterseiten eines Reiters (26.09.2026): Ihr Reiter ist nur mit
     // aria-current="true" markiert ("hier herum"), der eigene Name kommt
     // deshalb vom body - sonst stuende auf "Schiri werden" oben "Hilfe".

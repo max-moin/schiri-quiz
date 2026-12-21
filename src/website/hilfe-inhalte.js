@@ -40,7 +40,7 @@ export const SEITENHILFE = Object.freeze({
     schritt('szenario', 'main', 'Entscheidung und Begründung', 'Bearbeite die angezeigte Situation und beachte die Aufgabenstellung. Dieser eigene Modus ersetzt keine offenen Wochenquizfragen.'),
   ] },
   'meine-statistik.html': { titel: 'Meine Quizstatistik', schritte: [
-    schritt('sammlung', '.quiz-untermenue, #meine-zugang', 'Statistik und Sammlung', 'Hier siehst du deinen Wochenverlauf. Abzeichen, Wochenserie und Joker findest du getrennt unter Quiz → Sammlung.'),
+    schritt('sammlung', '.quiz-untermenue, #meine-zugang', 'Statistik und Sammlung', 'Hier siehst du deinen Wochenverlauf. Abzeichen, Wochenserie und Joker findest du getrennt unter Training → Sammlung.'),
     schritt('statistik', '#statistik-kennzahlen, #meine-zugang', 'Deine eigene Entwicklung', 'Die Übersicht gehört nur zu deinem Konto. Sie zeigt deine Ergebnisse, nicht den Leistungsstand anderer Vereinsmitglieder.'),
     schritt('verlauf', '#statistik-verlauf, #meine-zugang', 'Über die Wochen', 'Im Verlauf siehst du auch Wochen ohne Teilnahme. Nutze ihn, um deinen eigenen Lernfortschritt einzuschätzen; eine leere Woche ist nicht dasselbe wie eine falsch beantwortete Frage.'),
   ] },
@@ -66,7 +66,7 @@ export const SEITENHILFE = Object.freeze({
   'informationen.html': { titel: 'Unterlagen finden', schritte: [
     schritt('unterlagen', 'main h1', 'Die richtige Quelle', 'Hier findest du Unterlagen und Hinweise. Prüfe beim Öffnen den Verband und den Stand des Dokuments. Für einen konkreten Termin liegt ein freigegebenes Vereinsprotokoll direkt im Termin.'),
   ] },
-  'melden.html': { titel: 'Ideen und Feedback', schritte: [
+  'mitreden.html': { titel: 'Ideen und Feedback', schritte: [
     schritt('idee', 'main h1', 'Das passende Anliegen wählen', 'Wähle, ob du eine Idee, eine Regelfrage, einen Vorfall oder Website-Feedback einreichen möchtest. Persönliche Vorgänge und vorhandene Antworten findest du später unter „Meine Anliegen“.'),
   ] },
   'installieren.html': { titel: 'Auf den Home-Bildschirm', schritte: [
@@ -83,10 +83,10 @@ export const SEITENHILFE = Object.freeze({
     schritt('protokoll', '#termin-pdf, .termin-protokoll, #terminBereich', 'Kalender und Protokoll', 'Im Termin kannst du ihn in deinen Kalender übernehmen. Ein freigegebenes Protokoll deines Vereins kannst du dort lesen oder als PDF herunterladen. Nicht jeder Termin hat bereits ein Protokoll.'),
     schritt('vorschlag', '.termin-aktionen, #terminBereich', 'Einen Termin vorschlagen', 'Du kannst einen Tag oder einen Treff vorschlagen und bei einer veröffentlichten Terminfindung abstimmen. Ein Vorschlag wird zunächst geprüft, nicht sofort öffentlich eingetragen.'),
   ] },
-  'modus.html': { titel: 'Dein Quiz', schritte: [
+  'training.html': { titel: 'Training', schritte: [
     schritt('woche', 'a[href="quiz.html"], #modusBereich', 'Fragen dieser Woche', 'Die blaue Kachel öffnet dein Wochenquiz. Noch nicht angemeldet? Dann gib im Anmeldefenster deine Zugangsdaten ein. Das Gästequiz ist nur eine Alternative zum Ausprobieren ohne Wochenwertung. Die Tour gibt selbst keine Antwort ab.'),
     schritt('loesung', '#modusBereich', 'So beantwortest du Fragen', 'Je nach Frage wählst du eine oder mehrere Antworten, Entscheidungs-Icons oder schreibst einen eigenen Text. Achte auf die Aufgabenstellung und ergänze eine Begründung, wenn sie verlangt wird.'),
-    schritt('ueben', '[data-tour-ueben-duell]', 'Üben und Duell', 'Die weiteren Modi findest du auf dieser Übersicht, soweit sie verfügbar sind. Übungsfragen ersetzen keine offenen Wochenfragen. Ein Duell ist ein eigener Vergleich mit eingeladenen Personen.'),
+    schritt('ueben', '[data-tour-ueben-duell]', 'Üben und Duell', 'Weiter unten stehen die Spiele auf dem Platz und dein Fortschritt. Übungsfragen ersetzen keine offenen Wochenfragen. Ein Duell ist ein eigener Vergleich mit eingeladenen Personen.'),
   ] },
   'ausruestung.html': { titel: 'Bestand und Anfragen', schritte: [
     schritt('bestand', '#bestand-liste, #bestand-zugang', 'Was du schon hast', 'Im Bestand stehen deine eigenen Trikots, Hosen, Stutzen, Schuhe und dein Equipment. Nach Anmeldung kannst du über Plus einen Eintrag anlegen und vorhandene Einträge bearbeiten.'),
@@ -117,10 +117,10 @@ export const SEITENHILFE = Object.freeze({
     schritt('termine', '#mitteilungen-terminbereich, #einstellungen-zugang', 'Einzelne Termine ausschließen', 'Du kannst einzelne Termine ausschließen und später wieder zulassen. Das gilt auf allen deinen Geräten. Zulassen allein löst noch keine Erinnerung aus: Die Themenauswahl, Erinnerung am Termin und deine Zusage oder ein Pflichttermin deines Vereins müssen ebenfalls passen.'),
   ] },
 });
-export const EINSTIEG = Object.freeze(['index.html', 'termine.html', 'modus.html', 'ausruestung.html', 'meine-anliegen.html', 'einstellungen.html']);
+export const EINSTIEG = Object.freeze(['index.html', 'termine.html', 'training.html', 'ausruestung.html', 'meine-anliegen.html', 'einstellungen.html']);
 const WEGE = Object.freeze({
   'termine.html': ['Termine öffnen', 'Öffne im Menü „Termine“. Auf dem Handy zuerst auf die drei Menüstriche tippen.', 'a[href="termine.html"], .nav-knopf'],
-  'modus.html': ['Zum Wochenquiz', 'Oben führt „Zum Quiz“ zur Quizübersicht. Wenn du noch nicht angemeldet bist, kommt zuerst das Anmeldefenster.', '.nav-anmelden'],
+  'training.html': ['Zum Wochenquiz', 'Oben führt „Zum Quiz“ direkt zu den Fragen dieser Woche, „Training“ zu allen Übungen.', '.nav-anmelden'],
   'ausruestung.html': ['Deine Ausrüstung finden', 'Tippe oben auf deinen Namen und dann auf „Mein Ausrüstungsbestand“.', '[data-konto-knopf]'],
   'meine-anliegen.html': ['Antworten auf deine Anliegen', 'Öffne wieder deinen Namen und wähle „Meine Anliegen“. Hier bleiben deine eingereichten Vorschläge und Antworten erreichbar.', '[data-konto-knopf]'],
   'einstellungen.html': ['Zu den Einstellungen', 'Öffne deinen Namen und wähle „Einstellungen“. Dort kannst du deine Einrichtung und Mitteilungen prüfen.', '[data-konto-knopf]'],
@@ -143,7 +143,7 @@ export const EINRICHTUNG = Object.freeze([
   { id: 'tour', titel: 'Website kennenlernen', text: 'Den geführten Einstieg ansehen.', href: 'hilfe.html', tour: true },
   { id: 'daten', titel: 'Meine Daten prüfen', text: 'Stammdaten und Saisonübersicht ansehen.', href: 'meine-daten.html' },
   { id: 'bestand', titel: 'Ausrüstung erfassen', text: 'Deinen Bestand prüfen oder ergänzen; du bestätigst selbst, wann das passt.', href: 'ausruestung.html' },
-  { id: 'quiz', titel: 'Wochenquiz kennenlernen', text: 'Deine Wochenfragen und deinen Fortschritt finden.', href: 'modus.html' },
+  { id: 'quiz', titel: 'Wochenquiz kennenlernen', text: 'Deine Wochenfragen und deinen Fortschritt finden.', href: 'training.html' },
   { id: 'termine', titel: 'Termine kennenlernen', text: 'Rückmeldung und Protokolle finden.', href: 'termine.html' },
   { id: 'push', titel: 'Mitteilungen prüfen · optional', text: 'Auch ohne Push ist die Einrichtung vollständig nutzbar.', href: 'mitteilungen.html' },
 ]);

@@ -120,7 +120,7 @@ function zeichneFrage() {
 
   bereich.innerHTML = `
     <div class="ent-kopf">
-      <a class="ent-zurueck" href="modus.html">← Modus wechseln</a>
+      <a class="ent-zurueck" href="training.html">← Zum Training</a>
       ${bereitsGespielt ? '<span class="ent-hinweis-pille">Schon gespielt</span>' : ""}
     </div>
 
@@ -268,7 +268,7 @@ function zeichneErgebnis(e) {
 
       <div class="ent-weiter">
         <button class="ent-senden" type="button" data-weiter>Nächste Szene</button>
-        <a class="ent-zurueck" href="modus.html">Zurück zur Auswahl</a>
+        <a class="ent-zurueck" href="training.html">Zurück zur Auswahl</a>
       </div>
     </div>`;
 
@@ -292,7 +292,7 @@ function meldung(titel, text, mitAnmeldeKnopf = false) {
       <p class="seiten-unter">${sicher(text)}</p>
       ${mitAnmeldeKnopf
         ? '<button class="ent-senden" type="button" data-anmelden>Anmelden</button>'
-        : '<a class="ent-zurueck" href="modus.html">Zurück zur Auswahl</a>'}
+        : '<a class="ent-zurueck" href="training.html">Zurück zur Auswahl</a>'}
     </div>`;
 
   bereich.querySelector("[data-anmelden]")?.addEventListener("click", async () => {

@@ -1,6 +1,24 @@
 {
   "rewrites": [
-    { "source": "/api/protokoll-link", "destination": "/api/protokoll-hochladen" },
-    { "source": "/api/umfragen", "destination": "/api/website-feedback?funktion=umfragen" }
+    {
+      "source": "/api/protokoll-link",
+      "destination": "/api/protokoll-hochladen"
+    },
+    {
+      "source": "/api/umfragen",
+      "destination": "/api/website-feedback?funktion=umfragen"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/modus.html",
+      "destination": "/training.html",
+      "permanent": true
+    },
+    {
+      "source": "/melden.html",
+      "destination": "/mitreden.html",
+      "permanent": true
+    }
   ]
 }

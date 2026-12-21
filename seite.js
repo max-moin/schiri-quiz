@@ -241,6 +241,14 @@ export const websiteFunktionsfreigaben = ladeFunktionsfreigaben({
 });
 void websiteFunktionsfreigaben.then((freigaben) => {
   setzeFunktionsfreigaben(hauptnavigation, freigaben);
+  // Kacheln auf der Spieltag-Seite: Noch ungeprüfte Bereiche bleiben
+  // erreichbar (die Zielseite erklärt den Stand), tragen aber den Hinweis.
+  for (const kachel of document.querySelectorAll("[data-funktion-kachel]")) {
+    if (freigaben[kachel.dataset.funktionKachel] === true || kachel.querySelector("small")) continue;
+    const hinweis = document.createElement("small");
+    hinweis.textContent = "In Prüfung";
+    kachel.querySelector("strong")?.append(" ", hinweis);
+  }
   const inhalt = document.querySelector("[data-funktionsinhalt]");
   if (!inhalt) return;
   const funktion = inhalt.dataset.funktionsinhalt;
@@ -441,7 +449,7 @@ if (kopfInnen && globalThis.SchiriAnmeldung && globalThis.SchiriLoginDialog) {
     if (!link || event.defaultPrevented || event.button !== 0
         || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || anmeldung.lesen()) return;
     event.preventDefault();
-    const ziel = link.classList.contains('nav-anmelden') ? 'modus.html' : 'quiz.html';
+    const ziel = link.classList.contains('nav-anmelden') ? 'training.html' : 'quiz.html';
     const ergebnis = await loginDialog.oeffne({
       grund: "Melde dich für dein Wochenquiz mit Vereinskennung und persönlicher PIN an.",
       gastErlaubt: true,

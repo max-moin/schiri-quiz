@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="app.webmanifest" />
+  <link rel="apple-touch-icon" href="bilder/apple-touch-icon.png" />
+  <meta name="theme-color" content="#1f2937" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Kickers SR" />
+  <title>Beobachten – FV Löbtauer Kickers</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="bilder/logo.png" />
+  <link rel="stylesheet" href="stil/basis.css" /><link rel="stylesheet" href="stil/kopf-fuss.css" /><link rel="stylesheet" href="stil/bausteine.css" />
+  <link rel="stylesheet" href="stil/einheit.css" /><link rel="stylesheet" href="stil/anmeldung.css" /><link rel="stylesheet" href="stil/profil.css" />
+  <link rel="stylesheet" href="stil/beobachten.css" />
+</head>
+<body data-seitenname="Beobachten">
+  <a class="sprungmarke" href="#inhalt">Zum Inhalt springen</a>
+  <header class="seiten-kopf"><div class="kopf-innen"><a class="marken-knopf" href="index.html" aria-label="Zur Startseite"><img class="wappen" src="bilder/logo.png" alt="" width="40" height="40" /><span class="marken-titel" data-verein="name">FV Löbtauer Kickers</span></a><button class="nav-knopf" id="nav-knopf" type="button" aria-expanded="false" aria-controls="haupt-nav" aria-label="Menü öffnen">☰</button><nav class="haupt-nav" id="haupt-nav" aria-label="Hauptnavigation"><a href="termine.html">Termine</a><a href="spieltag.html">Spieltag</a><a href="training.html" aria-current="true">Training</a><a href="mitreden.html">Mitreden</a><a href="hilfe.html">Hilfe</a><a href="quiz.html" class="nav-anmelden">Zum Quiz</a></nav></div></header>
+    <main class="inhalt beobachten" id="inhalt" tabindex="-1">
+    <header class="b-titel">
+      <h1>Beobachten</h1>
+      <p>Notizen für die Spielbeobachtung: ein Tipp pro Szene, Einordnung später. Funktioniert auch ohne Netz.</p>
+    </header>
+
+    <div id="bo-start">
+    <div id="bo-zugang" class="bo-hinweis" hidden>
+      <p>Ohne Anmeldung bleiben deine Notizen nur auf diesem Gerät.</p>
+      <button id="bo-anmelden" type="button" class="b-knopf">Anmelden und online sichern</button>
+    </div>
+    <p id="bo-sync" class="bo-sync" role="status" hidden></p>
+
+    <section id="bo-bestand" aria-labelledby="bo-bestand-titel" hidden>
+      <h2 id="bo-bestand-titel" class="b-unter">Deine Beobachtungen</h2>
+      <ol id="bo-liste" class="bo-uebersicht"></ol>
+    </section>
+
+    <section id="bo-gespraeche" aria-labelledby="bo-gespraeche-titel" hidden>
+      <h2 id="bo-gespraeche-titel" class="b-unter">Nachbesprechungen vom Obmann</h2>
+      <div id="bo-gespraeche-liste"></div>
+    </section>
+
+    <section aria-labelledby="bo-neu-titel">
+      <h2 id="bo-neu-titel" class="b-unter">Neue Beobachtung</h2>
+      <div id="bo-anlegen"></div>
+    </section>
+
+    </div>
+    <section id="bo-nach" class="bo-nach" aria-label="Nachbereitung" hidden></section>
+
+    <p class="bo-fussnote">Was gespeichert wird, steht in der <a href="datenschutz.html#beobachten">Datenschutzerklärung unter 12d</a>.</p>
+  </main>
+  <div id="bo-live" hidden></div>
+  <footer class="seiten-fuss"><div class="fuss-innen"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="nutzungsbedingungen.html">Nutzungsbedingungen</a><a href="installieren.html">App installieren</a><a href="obmann.html" class="fuss-obmann">Obmann-Zugang</a><div class="fuss-zeile"><span data-verein="name">FV Löbtauer Kickers</span> · <span data-verein="abteilung">Schiedsrichter-Abteilung</span></div></div></footer>
+  <script src="src/core/anmeldung.js"></script><script src="src/core/rpc.js"></script><script src="src/core/quiz-utils.js"></script><script src="src/ui/masked-input.js"></script><script src="src/ui/login-dialog.js"></script><script src="src/ui/profil-fenster.js"></script><script src="src/features/profile-requests.js"></script><script type="module" src="seite.js"></script><script type="module" src="src/website/beobachten-seite.js"></script>
+</body>
+</html>

@@ -38,9 +38,10 @@
 export const GRENZE_SITUATION = 4000;
 
 /**
- * Die Arten in der Reihenfolge ihrer beiden Aufgabenbereiche: erst den
- * naechsten Treff mitgestalten, danach Rueckmeldungen und persoenliche
- * Anliegen. Innerhalb des zweiten Bereichs steht der Regelfall vorn, weil
+ * Die Arten in drei Gruppen (21.12.2026): "mitgestalten" und "website"
+ * stehen auf Mitreden, "anliegen" (Regelfall, Vorfall, Gespraech) auf
+ * mitreden.html#anliegen, verlinkt aus der Hilfe unter "Was ist passiert?".
+ * Vorher hiess alles "Ideen & Feedback". Innerhalb des zweiten Bereichs steht der Regelfall vorn, weil
  * er der haeufigste und harmloseste Fall ist. Der Vorfall bleibt direkt
  * dahinter, damit er nicht wie ein versteckter Sonderweg wirkt.
  */
@@ -60,7 +61,7 @@ export const MELDE_ARTEN = [
   },
   {
     art: "regelfall",
-    gruppe: "rueckmeldung",
+    gruppe: "anliegen",
     titel: "Regelfall",
     frage: "War das richtig so?",
     beschreibung: "Eine Spielsituation, bei der du dir nicht sicher bist.",
@@ -70,7 +71,7 @@ export const MELDE_ARTEN = [
   },
   {
     art: "vorfall",
-    gruppe: "rueckmeldung",
+    gruppe: "anliegen",
     titel: "Vorfall",
     frage: "Ich habe mich unwohl gefühlt",
     beschreibung: "Anfeindung, Bedrohung, Diskriminierung – alles, was nicht in Ordnung war.",
@@ -80,7 +81,7 @@ export const MELDE_ARTEN = [
   },
   {
     art: "gespraech",
-    gruppe: "rueckmeldung",
+    gruppe: "anliegen",
     titel: "Gespräch",
     frage: "Ich möchte einfach mal reden",
     beschreibung: "Kein Formular nötig – schreib in einem Satz, worum es geht.",
@@ -90,7 +91,7 @@ export const MELDE_ARTEN = [
   },
   {
     art: "website",
-    gruppe: "rueckmeldung",
+    gruppe: "website",
     titel: "Website",
     frage: "An der Seite passt etwas nicht",
     beschreibung: "Fehler, Wunsch oder Hinweis zu dieser Website.",

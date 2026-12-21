@@ -4,7 +4,7 @@
 //  Zwei Wege zurueck zum Obmann, die es vorher nicht gab:
 //
 //  1. "Feedback geben" an einer Frage - ein Knopf BEI DER LOESUNG.
-//  2. melden.html - Regelfall, Vorfall, Gespraech, Website.
+//  2. mitreden.html - Regelfall, Vorfall, Gespraech, Website.
 //
 //  Diese Tests pruefen nicht das Aussehen, sondern die Zusagen, an denen
 //  beides haengt und die man beim Weiterbauen leicht kippt: wo der Knopf
@@ -782,27 +782,27 @@ test("die Beschriftung des Situationsfeldes passt zur Art", () => {
 });
 
 /* ============================================================
-   4. Die Seite melden.html
+   4. Die Seite mitreden.html
    ============================================================ */
 
-const seite = lies("melden.html");
+const seite = lies("mitreden.html");
 const seitenModul = ohneKommentare(lies("src/website/melden-seite.js"));
 
 test("die Seite und ihre Bausteine existieren und sind verdrahtet", () => {
-  for (const datei of ["melden.html", "src/website/melden-seite.js",
+  for (const datei of ["mitreden.html", "src/website/melden-seite.js",
                        "src/website/melden-arten.js", "stil/melden.css"]) {
     assert.equal(existsSync(new URL("../" + datei, import.meta.url)), true, datei + " fehlt");
   }
-  assert.match(seite, /src="src\/website\/melden-seite\.js"/, "melden.html laedt sein Modul nicht");
-  assert.match(seite, /id="meldenBereich"/, "melden.html hat keinen Bereich zum Fuellen");
+  assert.match(seite, /src="src\/website\/melden-seite\.js"/, "mitreden.html laedt sein Modul nicht");
+  assert.match(seite, /id="meldenBereich"/, "mitreden.html hat keinen Bereich zum Fuellen");
   assert.match(seite, /src="src\/ui\/zeichen-zaehler\.js"/,
-    "melden.html laedt den Zeichenzaehler nicht - dann gibt es dort keine Warnung");
+    "mitreden.html laedt den Zeichenzaehler nicht - dann gibt es dort keine Warnung");
 });
 
 test("der Meldebogen ist von der Startseite und aus dem Quizbereich erreichbar", () => {
-  assert.match(lies("index.html"), /href="melden\.html"/,
+  assert.match(lies("index.html"), /href="mitreden\.html"/,
     "von der Startseite fuehrt kein Weg zum Meldebogen");
-  assert.match(ohneKommentare(lies("src/website/modus-seite.js")), /href="melden\.html"/,
+  assert.match(ohneKommentare(lies("src/website/modus-seite.js")), /href="mitreden\.html"/,
     "aus der Quiz-Auswahl fuehrt kein Weg zum Meldebogen");
 });
 
@@ -873,7 +873,7 @@ test("kein Browser-Dialog in den neuen Bausteinen", () => {
     "src/ui/zeichen-zaehler.js",
     "src/website/melden-seite.js",
     "src/website/melden-arten.js",
-    "melden.html",
+    "mitreden.html",
   ];
   for (const datei of dateien) {
     const text = datei.endsWith(".html") ? lies(datei) : ohneKommentare(lies(datei));

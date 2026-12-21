@@ -1,7 +1,7 @@
 /* ============================================================
-   Modus-Auswahl (modus.html)
+   Modus-Auswahl (training.html)
    ============================================================
-   Nur von modus.html geladen. Die Kacheln sind absichtlich groesser
+   Nur von training.html geladen. Die Kacheln sind absichtlich groesser
    und farbiger als der Rest der Vereinsseiten: Max wollte, "dass das
    auch mehr aussieht wie ein Game". Der Kontrast zur sachlichen
    Termin- und Regelseite ist der Punkt, nicht ein Ausrutscher.
@@ -244,3 +244,8 @@
 .modus-gastalternative p{margin:6px 0;font-size:.9rem}.modus-gastalternative a{color:var(--text);min-height:44px;box-sizing:border-box}
 .modus-kachel:focus-visible, .modus-gastalternative a:focus-visible { outline: 3px solid var(--blau-dunkel); outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .modus-kachel, .modus-balken > span { transition: none; } }
+
+/* Training (21.12.2026): drei Abschnitte statt einer langen Liste. */
+.modus-abschnitt { margin-top: var(--abstand-8); }
+.modus-abschnitt-titel { margin: 0 0 var(--abstand-3); font: var(--gewicht-titel) 1.15rem var(--font-titel); }
+.modus-abschnitt .modus-liste { margin-top: 0; }

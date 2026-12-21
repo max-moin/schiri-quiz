@@ -183,6 +183,6 @@ test("das Kontomenue bietet Einstellungen statt direktem Daten-Link", () => {
 
 test('"Zum Quiz" wird im Kontomenue nicht doppelt angeboten', () => {
   const konto = ohneJsKommentare(lies("src/ui/konto-bereich.js"));
-  assert.doesNotMatch(konto, /href="modus\.html"/,
+  assert.doesNotMatch(konto, /href="training\.html"/,
     "Der Quiz-Knopf steht bereits direkt neben dem Kontoknopf.");
 });

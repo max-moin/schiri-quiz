@@ -43,7 +43,7 @@ test("Einstellungen und Push-Inhalt sind sparsam und enthalten keine Quiz-Loesun
   assert.match(steuerung, /schiri_push_auswahl_v2_setzen/);
   for (const typ of ["quiz.neu", "quiz.erinnerung"]) {
     const nachricht = JSON.parse(nachrichtFuer(typ, runde, `quiz_${runde}`));
-    assert.equal(nachricht.ziel, "/modus.html");
+    assert.equal(nachricht.ziel, "/training.html");
     assert.doesNotMatch(JSON.stringify(nachricht), /Antwort|richtig|Max|Schiedsrichter/);
   }
   assert.equal(nachrichtFuer("quiz.neu", "../falsch"), null);

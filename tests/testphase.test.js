@@ -91,7 +91,7 @@ test("Testseite ist versteckt und nur mit Anmeldung nutzbar", () => {
   assert.match(html, /<meta name="robots" content="noindex"/);
   assert.match(html, /id="tp-zugang"[^>]*hidden/);
   assert.match(html, /id="tp-inhalt" hidden/);
-  for (const seite of ["index.html", "modus.html", "seite.js"]) {
+  for (const seite of ["index.html", "training.html", "seite.js"]) {
     assert.doesNotMatch(lies(seite), /testphase\.html/, `${seite} verlinkt die Testseite`);
   }
 });

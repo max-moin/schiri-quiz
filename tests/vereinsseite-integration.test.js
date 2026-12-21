@@ -6,10 +6,10 @@ const startseite = readFileSync(new URL("../index.html", import.meta.url), "utf8
 const quiz = readFileSync(new URL("../quiz.html", import.meta.url), "utf8");
 
 test("die Vereinsstartseite bleibt vom Quiz-Einstieg getrennt", () => {
-  // Seit dem 29.08.2026 zeigt der Hauptweg auf modus.html, die Auswahl
+  // Seit dem 29.08.2026 zeigt der Hauptweg auf training.html, die Auswahl
   // zwischen Wochenfragen und Entscheidungs-Modus. Seit 18.10. wird
   // auf der Startseite kein Gästequiz mehr als Wochenquiz missverstanden.
-  assert.match(startseite, /href="modus\.html"/);
+  assert.match(startseite, /href="training\.html"/);
   assert.doesNotMatch(startseite, /href="quiz\.html#gast"/);
   assert.match(startseite, /class="wochenquiz-einstieg"/);
   assert.match(startseite, /href="quiz\.html">Zum Wochenquiz/);
@@ -19,13 +19,13 @@ test("die Vereinsstartseite bleibt vom Quiz-Einstieg getrennt", () => {
 
 test("das Vereinsquiz behält Hausknopf und Gast-Direkteinstieg", () => {
   assert.match(quiz, /class="heim-knopf"/);
-  // 12.09.2026: Der Hausknopf fuehrt eine Ebene hoch nach modus.html,
+  // 12.09.2026: Der Hausknopf fuehrt eine Ebene hoch nach training.html,
   // nicht mehr zwei Ebenen bis zur Startseite. Das Wochenquiz haengt im
   // Baum unter "Quiz" (src/ui/wegweiser.js) - wer zurueck will, soll
   // dort landen und nicht ganz aussen. Und er traegt jetzt ein Wort:
   // ohne Browserleiste ist er der einzige Weg heraus.
-  assert.match(quiz, /class="heim-knopf" aria-label="Zurück zu Quiz"/);
-  assert.match(quiz, /href="modus\.html" class="heim-knopf"/);
+  assert.match(quiz, /class="heim-knopf" aria-label="Zurück zu Training"/);
+  assert.match(quiz, /href="training\.html" class="heim-knopf"/);
   assert.match(quiz, /heim-knopf-wort/);
   assert.match(quiz, /window\.location\.hash === "#gast"/);
   assert.match(quiz, /gast-wechsel-button/);

@@ -41,7 +41,7 @@ const ohneJsKommentare = (js) =>
 // jemand anderes, sie wurde in dieser Runde nicht angefasst.
 const EIGENE_SEITEN = [
   "index.html", "termine.html", "regeluebersicht.html", "informationen.html",
-  "vorlagen.html", "schiri-werden.html", "modus.html", "entscheiden.html",
+  "vorlagen.html", "schiri-werden.html", "training.html", "entscheiden.html",
   "meine-anliegen.html", "quiz.html",
 ];
 

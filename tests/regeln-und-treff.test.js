@@ -128,7 +128,7 @@ test("Treff-Idee und ausfuehrlicher Fragenvorschlag liegen in einem gemeinsamen 
 
 test("die einzelne Fragenvorschlag-Kachel ist aus dem Quizmenue entfernt", () => {
   assert.doesNotMatch(modus, /frage-vorschlagen\.html/);
-  assert.match(modus, /href="melden\.html">Ideen &amp; Feedback/);
+  assert.match(modus, /href="mitreden\.html">Frage vorschlagen oder mitreden/);
 });
 
 test("v132 erweitert Constraint, Abgabe und Eingang gemeinsam", () => {

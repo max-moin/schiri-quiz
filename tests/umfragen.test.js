@@ -213,7 +213,7 @@ test("Ideenbereich fragt nur anonymen Status ab und verlinkt zur echten Teilnahm
   assert.match(melden, /Umfragestatus gerade nicht verfügbar\./);
   assert.match(melden, /umfrageLink\.hidden = !offen/);
   assert.match(melden, /umfrageLink\.href = "umfragen.html";/);
-  assert.match(lies("../umfragen.html"), /melden\.html#umfragen/);
+  assert.match(lies("../umfragen.html"), /mitreden\.html#umfragen/);
 });
 
 test("öffentliche Übersicht gibt ausschließlich den Öffnungsstatus als Boolean aus", async t => {

@@ -60,7 +60,7 @@ const stildateien = readdirSync(STIL_ORDNER).filter((n) => n.endsWith(".css"));
 const OEFFENTLICHE_SEITEN = [
   "index.html", "termine.html", "regeluebersicht.html", "informationen.html",
   "spesenrechner.html", "vorlagen.html", "schiri-werden.html",
-  "modus.html", "entscheiden.html", "melden.html",
+  "training.html", "entscheiden.html", "mitreden.html",
 ];
 
 // Die verbindliche Einbindereihenfolge. An ihr haengt die Kaskade: wird

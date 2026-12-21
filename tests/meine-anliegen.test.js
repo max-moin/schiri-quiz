@@ -13,7 +13,7 @@ const migration = lies("supabase/migrations/20260909120000_v129_persoenlicher_be
 const konto = lies("src/ui/konto-bereich.js").replace(/\/\*[\s\S]*?\*\//g, "");
 
 test("der Kontobereich bleibt persoenlich und dupliziert den Quizknopf nicht", () => {
-  assert.doesNotMatch(konto, /href="modus\.html"/);
+  assert.doesNotMatch(konto, /href="training\.html"/);
   assert.match(lies("seite.js"), /text: "Mein Ausrüstungsbestand"/);
   assert.match(lies("seite.js"), /text: "Meine Anliegen"/);
   assert.match(lies("seite.js"), /text: "Einstellungen"/);
@@ -70,7 +70,7 @@ test("Vorgaenge bleiben kompakt und zeigen Details erst nach dem Oeffnen", () =>
   assert.match(css, /min-height: 44px/);
   assert.doesNotMatch(html, /Anonym gesendetes Website-Feedback erscheint hier nicht/);
   // Sichtbares Wort statt "Neu" mit abweichendem Vorlesetext (17.12.2026).
-  assert.match(html, /href="melden.html">Neues Anliegen</);
+  assert.match(html, /href="mitreden.html#anliegen">Neues Anliegen</);
 });
 
 test("Ausruestungsanfragen stehen mit unter den eigenen Vorgaengen", () => {
