@@ -18,6 +18,7 @@ import { erstelleTerminfindungEditor } from "./terminfindung-editor.js";
 import { erstelleTerminstatusEditor } from "./terminstatus-editor.js";
 import { erstelleSoccergolfEditor } from "./soccergolf-editor.js";
 import { erstelleHausregeltestEditor } from "./hausregeltest-editor.js";
+import { erstelleTestphaseAuswertung } from "./testphase-auswertung.js";
 import { erstelleFreigabenEditor } from "./freigaben-editor.js";
 
 const client = window.supabase.createClient(
@@ -69,6 +70,7 @@ async function oeffneEditor() {
   if (!editorenGestartet) {
     editorenGestartet = true;
     erstelleHausregeltestEditor({wurzel:document.querySelector('[data-admin-bereich="hausregeltest"]'),client});
+    erstelleTestphaseAuswertung({wurzel:document.querySelector('[data-admin-bereich="testphase"]'),client});
     erstelleTerminstatusEditor({wurzel:document.querySelector('[data-admin-unterbereich="feste-termine"]'),client,verein:VEREIN});
     erstelleSoccergolfEditor({wurzel:document.querySelector('[data-admin-unterbereich="soccergolf"]'),client});
     erstelleFreigabenEditor({

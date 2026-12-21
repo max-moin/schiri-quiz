@@ -28,6 +28,9 @@
 }
 .admin-auth-karte { max-width: 560px; margin: 6vh auto; padding: clamp(24px, 5vw, 42px); }
 .admin-hrt-status { color: var(--text-leise); font-weight: var(--gewicht-stark); }
+.admin-panel.admin-tp-block { padding: var(--abstand-5); }
+.admin-tp-block h4 { margin: var(--abstand-5) 0 var(--abstand-2); }
+.admin-tp-block .admin-tabelle { margin-top: var(--abstand-3); }
 .admin-hrt-status[data-stand="begonnen"] { color: #a44f08; }
 .admin-hrt-status[data-stand="bestaetigt"] { color: #206840; }
 .admin-auth-karte h1,

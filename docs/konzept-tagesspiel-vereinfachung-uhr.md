@@ -366,8 +366,9 @@ es in die Datenschutzerklärung, mit Einwilligung und Löschknopf.
 
 - **Stellungsspiel:** Unter jeder geprüften Szene stehen „Passt / Passt nicht“ und ein freiwilliger Satz. Gespeichert werden Szenennummer, Art, Regelstand (`REGELSTAND` in `src/website/stellungsspiel-logik.js`), die angeklickte Position und die Punkte. Ändert sich eine Regel, wird `REGELSTAND` hochgezählt.
 - **Blickfeld:** Jeder fertige Durchlauf (Teil, Wert in ms, Treffer) wird pro Person gespeichert. Die Seite zeigt den eigenen Verlauf, ab sechs Durchläufen pro Teil auch „erste drei gegen letzte drei“.
-- **Datenbank:** Migration `20261221151332_testphase_trainingsspiele` (live). Die Tabellen liegen in `private`, Zugriff gibt es nur über Funktionen mit PIN. Die Auswertung läuft über `obmann_stellung_rueckmeldungen(passwort)` und `obmann_blickfeld_ergebnisse(passwort)`; eine Oberfläche im Obmann-Bereich gibt es dafür noch nicht.
-- **Noch offen:** Datenschutzerklärung um die Trainingsdaten ergänzen, bevor der Link an die Schiris geht. Danach den Link verteilen, Rückmeldungen auswerten und die Regeln nachschärfen.
+- **Datenbank:** Migration `20261221151332_testphase_trainingsspiele` (live). Die Tabellen liegen in `private`, Zugriff gibt es nur über Funktionen mit PIN. Die Auswertung läuft über `obmann_stellung_rueckmeldungen(passwort)` und `obmann_blickfeld_ergebnisse(passwort)`. Im Obmann-Bereich (obmann.html, Reiter „Testphase“) zeigt `src/admin/testphase-auswertung.js` beides an, mit CSV-Download.
+- **Datenschutz:** Abschnitt 12c ergänzt (21.12.).
+- **Noch offen:** Den Link verteilen, Rückmeldungen auswerten und die Regeln nachschärfen.
 
 Max' letzte Rückmeldung: Stand so lassen, später weiterbauen und eine
 Testphase mit Schiris (und Familie) machen.

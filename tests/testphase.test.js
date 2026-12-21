@@ -105,3 +105,36 @@ test("die Datenbank speichert nur über Funktionen mit PIN-Prüfung", () => {
   assert.equal(sql.match(/obmann_verein\(p_passwort\)/g).length, 2);
   assert.equal(sql.match(/set search_path = ''/g).length, 5);
 });
+
+// ---------- Obmann-Auswertung ----------
+
+test("Obmann-Auswertung fasst Rückmeldungen und Blickfeld-Werte richtig zusammen", async () => {
+  const { fasseStellungZusammen, fasseBlickfeldZusammen, alsCsv } = await import("../src/admin/testphase-auswertung.js");
+  const s = fasseStellungZusammen([
+    { art: "Eckstoß", urteil: "passt", kommentar: "", person: "A" },
+    { art: "Eckstoß", urteil: "passt_nicht", kommentar: "zu weit drin", person: "B" },
+    { art: "Konter", urteil: "passt", kommentar: "gut", person: "A" },
+  ]);
+  assert.equal(s.gesamt, 3);
+  assert.equal(s.passtNicht, 1);
+  assert.equal(s.personen, 2);
+  assert.deepEqual(s.arten[0], { art: "Eckstoß", gesamt: 2, passtNicht: 1 });
+  assert.equal(s.widerspruch.length, 2, "Widerspruch und Kommentare werden gezeigt");
+
+  const werte = [300, 280, 260, 200, 180, 160].map((w) => ({ person: "A", teil: 3, wert_ms: w }));
+  const [g] = fasseBlickfeldZusammen([...werte, { person: "B", teil: 1, wert_ms: 90 }]);
+  assert.deepEqual(g, { person: "A", teil: 3, anzahl: 6, anfang: 280, jetzt: 180 });
+  assert.equal(fasseBlickfeldZusammen([{ person: "B", teil: 1, wert_ms: 90 }])[0].jetzt, null);
+
+  const csv = alsCsv([{ a: 'Satz; mit "Zitat"', b: 1 }], ["a", "b"]);
+  assert.equal(csv, '\ufeffa;b\n"Satz; mit ""Zitat""";1');
+});
+
+test("die Auswertung hängt im Obmann-Bereich und fragt das Passwort ab", () => {
+  const html = lies("obmann.html");
+  assert.match(html, /data-bereich-knopf="testphase"/);
+  assert.match(html, /data-admin-bereich="testphase"/);
+  const js = lies("src/admin/testphase-auswertung.js");
+  assert.match(js, /erstellePasswortSchloss/);
+  assert.match(js, /esc\(z\.kommentar\)/, "Kommentare der Schiris werden nicht maskiert");
+});
