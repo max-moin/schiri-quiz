@@ -339,8 +339,10 @@ select pg_temp.ersetze('public.obmann_dashboard_woche',
 select pg_temp.ersetze(fn,
   'join runden_fragen rf on rf.frage_id = a.frage_id and rf.verein_id = s.verein_id',
   'join runden_fragen rf on rf.frage_id = a.frage_id and rf.verein_id = s.verein_id and rf.runde_id = a.runde_id')
-from (values ('public.obmann_eingang'), ('public.obmann_eingang_zaehler'),
-             ('public.obmann_quiz_aktivitaet_runde')) as t(fn);
+from (values ('public.obmann_eingang'), ('public.obmann_eingang_zaehler')) as t(fn);
+select pg_temp.ersetze('public.obmann_quiz_aktivitaet_runde',
+  'join public.runden_fragen rf on rf.frage_id = a.frage_id and rf.verein_id = s.verein_id',
+  'join public.runden_fragen rf on rf.frage_id = a.frage_id and rf.verein_id = s.verein_id and rf.runde_id = a.runde_id');
 select pg_temp.ersetze(fn,
   'on a.frage_id = f.id
    and exists',
