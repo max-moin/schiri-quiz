@@ -7,6 +7,9 @@
 //  70 % Treffern). Der Wert ist der Schnitt der letzten sechs Wendepunkte.
 //  Simulation am 20.12.2026: Bei 24 Durchgängen streut der Wert um etwa
 //  ±15 % von Runde zu Runde.
+//  Ein Durchlauf läuft im Vollbild (wie das Stellungsspiel), damit Fläche
+//  und Antwortknöpfe zugleich auf jedes Handy passen und niemand zwischen
+//  zwei Bildern scrollen muss. Das X oder Escape bricht ab (Max, 22.12.).
 // ============================================================
 
 export const DURCHGAENGE = 24;
@@ -84,6 +87,7 @@ const GERUEST = `
       <p class="tp-hud-unter" data-bf="beschreibung"></p>
     </div>
     <div class="tp-hud-zahl"><strong data-bf="zeit">–</strong><span>Anzeigezeit</span></div>
+    <button type="button" class="x-knopf x-knopf--auf-dunkel" data-bf="zu" aria-label="Test abbrechen" hidden>×</button>
   </div>
   <progress class="tp-balken" data-bf="balken" max="${DURCHGAENGE}" value="0" aria-label="Durchgang"></progress>
   <div class="tp-buehne"><canvas data-bf="flaeche" aria-label="Anzeigefläche des Blickfeld-Tests"></canvas></div>
@@ -122,10 +126,13 @@ const ANWEISUNG = {
  */
 export function erstelleBlickfeld({ wurzel, beiFertig }) {
   wurzel.innerHTML = GERUEST;
-  wurzel.classList.add("tp-baustein");
+  wurzel.classList.add("tp-baustein", "tp-blickfeld");
   const $ = (n) => wurzel.querySelector(`[data-bf="${n}"]`);
   const c = $("flaeche"), ctx = c.getContext("2d");
-  const z = {teil: 1, phase: "start", messung: neueMessung(), aufgabe: null, karte: null, demo: false};
+  // lauf zählt hoch, sobald ein Durchlauf beginnt oder abgebrochen wird;
+  // noch wartende Schritte eines alten Durchlaufs erkennen sich daran.
+  const z = {teil: 1, phase: "start", messung: neueMessung(), aufgabe: null, karte: null, demo: false, lauf: 0};
+  const spaeter = (f, ms) => { const lauf = z.lauf; setTimeout(() => { if (lauf === z.lauf) f(); }, ms); };
   const farbe = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   let F = {};
 
@@ -200,10 +207,13 @@ export function erstelleBlickfeld({ wurzel, beiFertig }) {
   });
 
   async function durchgang() {
+    const lauf = z.lauf;
     z.phase = "zeigen"; oberflaeche(); leer();
     await new Promise((r) => setTimeout(r, 700 + Math.random() * 500));
+    if (lauf !== z.lauf) return;
     z.aufgabe = neueAufgabe(z.teil);
     await zeige(z.aufgabe, z.demo ? 1500 : z.messung.ms);
+    if (lauf !== z.lauf) return;
     z.phase = "karte"; oberflaeche();
     $("gelb").focus({preventScroll: true});
   }
@@ -224,9 +234,9 @@ export function erstelleBlickfeld({ wurzel, beiFertig }) {
     ctx.fillStyle = richtig ? F.gruen : F.rot;
     ctx.fillText(richtig ? "Richtig" : !karteOk ? "Karte falsch" : "Richtung falsch", 50, 50);
     z.phase = "pause"; oberflaeche();
-    if (z.demo) { setTimeout(() => { z.demo = false; z.phase = "start"; leer(); oberflaeche(); }, 1100); return; }
+    if (z.demo) { spaeter(() => { z.demo = false; z.phase = "start"; vollbild(false); leer(); oberflaeche(); }, 1100); return; }
     z.messung = nachAntwort(z.messung, richtig);
-    if (z.messung.nr >= DURCHGAENGE) setTimeout(ende, 700); else setTimeout(durchgang, 700);
+    if (z.messung.nr >= DURCHGAENGE) spaeter(ende, 700); else spaeter(durchgang, 700);
   }
 
   async function ende() {
@@ -237,24 +247,48 @@ export function erstelleBlickfeld({ wurzel, beiFertig }) {
     $("ergebnis-text").textContent = `So kurz durfte das Bild sein, damit du noch meistens richtig lagst (${z.messung.treffer} von ${DURCHGAENGE} richtig). Kleiner ist besser. Ein Augenzwinkern dauert etwa 100 bis 150 Millisekunden.`;
     $("gespeichert").textContent = beiFertig ? "Speichert …" : "";
     $("ergebnis").hidden = false;
-    oberflaeche(); leer();
+    vollbild(false); oberflaeche(); leer();
+    $("ergebnis").scrollIntoView({block: "nearest", behavior: "smooth"});
     if (!beiFertig) return;
     const ok = await beiFertig({teil: z.teil, wertMs: ms, treffer: z.messung.treffer, durchgaenge: DURCHGAENGE});
     $("gespeichert").textContent = ok === false ? "Der Wert konnte nicht gespeichert werden." : "In deinem Verlauf gespeichert.";
   }
 
+  function vollbild(an) {
+    wurzel.classList.toggle("tp-vollbild", an);
+    document.documentElement.classList.toggle("tp-vollbild-offen", an);
+    const spiel = wurzel.querySelector(".tp-spiel");
+    if (an) { spiel.setAttribute("role", "dialog"); spiel.setAttribute("aria-modal", "true"); }
+    else { spiel.removeAttribute("role"); spiel.removeAttribute("aria-modal"); }
+    $("zu").hidden = !an;
+    if (an) $("zu").focus({preventScroll: true});
+  }
+
   function starte(demo) {
-    Object.assign(z, {messung: neueMessung(), demo: !!demo});
+    Object.assign(z, {messung: neueMessung(), demo: !!demo, lauf: z.lauf + 1});
     $("ergebnis").hidden = true;
-    wurzel.querySelector(".tp-spiel").scrollIntoView({block: "start", behavior: "smooth"});
+    vollbild(true);
     durchgang();
+  }
+
+  // Abbrechen: nichts wird gewertet oder gespeichert.
+  function abbrechen() {
+    if (!wurzel.classList.contains("tp-vollbild")) return;
+    Object.assign(z, {lauf: z.lauf + 1, phase: "start", messung: neueMessung(), demo: false});
+    vollbild(false); oberflaeche(); leer();
+    $("start").focus({preventScroll: true});
   }
 
   function oberflaeche() {
     const laeuft = ["zeigen", "karte", "ort", "pause"].includes(z.phase);
     wurzel.classList.toggle("tp-laeuft", laeuft);
     $("start-reihe").hidden = laeuft;
-    $("karten").hidden = z.phase !== "karte";
+    // Im Vollbild behalten die Kartenknöpfe ihren Platz (nur unsichtbar),
+    // sonst wüchse und schrumpfte die Fläche zwischen den Schritten.
+    const voll = wurzel.classList.contains("tp-vollbild");
+    $("karten").hidden = z.phase !== "karte" && !voll;
+    $("karten").classList.toggle("tp-ruhend", voll && z.phase !== "karte");
+    for (const b of $("karten").querySelectorAll("button")) b.disabled = z.phase !== "karte";
     $("titel").textContent = `Teil ${z.teil}: ${["Mitte", "Mitte und Rand", "Mit Störern"][z.teil - 1]}`;
     $("beschreibung").textContent = TEILE[z.teil];
     $("start").textContent = z.phase === "ende" ? `Teil ${z.teil} nochmal` : `Teil ${z.teil} starten`;
@@ -271,6 +305,7 @@ export function erstelleBlickfeld({ wurzel, beiFertig }) {
   }
 
   $("start").addEventListener("click", () => starte(false));
+  $("zu").addEventListener("click", abbrechen);
   $("beispiel").addEventListener("click", () => starte(true));
   $("gelb").addEventListener("click", () => karteGewaehlt("gelb"));
   $("gelbrot").addEventListener("click", () => karteGewaehlt("gelbrot"));
@@ -281,6 +316,7 @@ export function erstelleBlickfeld({ wurzel, beiFertig }) {
     if (i !== null) auswerten(i);
   });
   document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") { abbrechen(); return; }
     if (!wurzel.offsetParent) return;
     if (z.phase === "karte" && /^[gG]$/.test(ev.key)) karteGewaehlt("gelb");
     if (z.phase === "karte" && /^[rR]$/.test(ev.key)) karteGewaehlt("gelbrot");
@@ -289,7 +325,8 @@ export function erstelleBlickfeld({ wurzel, beiFertig }) {
   for (const b of wurzel.querySelectorAll("[data-bf-teil]")) b.addEventListener("click", () => {
     z.teil = Number(b.dataset.bfTeil); z.phase = "start"; z.messung = neueMessung(); $("ergebnis").hidden = true; oberflaeche(); leer();
   });
-  addEventListener("resize", groesse);
+  // Die Fläche wechselt beim Vollbild ihre Größe: dann neu einmessen.
+  new ResizeObserver(() => groesse()).observe(c);
 
   oberflaeche();
   return Object.freeze({
