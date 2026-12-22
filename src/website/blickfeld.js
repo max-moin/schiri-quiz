@@ -23,7 +23,7 @@
 
 export const DURCHGAENGE = 24;
 export const STARTZEIT = 250;
-const RICHTUNGEN = 8, RINGE = [24, 41];
+const RICHTUNGEN = 8, RINGE = [24, 41], STOER_RINGE = [17, 24, 32.5, 41];
 const LIGEN = [[400, "Kreisklasse"], [250, "Kreisliga"], [160, "Bezirksliga"], [110, "Landesliga"], [75, "Oberliga"], [50, "Regionalliga"], [35, "3. Liga"], [25, "Bundesliga"], [0, "WM-Finale"]];
 // Grobe Schätzung, bis es Werte von mehreren Personen gibt.
 const FAKTOR = {1: .7, 2: 1.4, 3: 1.7};
@@ -31,7 +31,7 @@ export const KARTEN = ["gelb", "gelbrot", "rot"];
 export const TEILE = {
   1: "In der Mitte blitzt eine Karte auf. Gelb, Gelb-Rot oder Rot?",
   2: "Wie Teil 1, und gleichzeitig blitzt am Rand ein Ball auf. Danach: Karte, und wo der Ball war (Richtung und ob nah oder weit).",
-  3: "Karte in der Mitte und ein Ball am Rand, versteckt zwischen vielen weißen Scheiben. Nur der echte Ball mit Muster zählt, die Richtung reicht.",
+  3: "Karte in der Mitte und ein Ball, versteckt zwischen gleichen Scheiben auf denselben Linien. Gefragt ist nur die Richtung des Balls, nicht ob nah oder weit.",
 };
 // Was im Vollbild vor dem Countdown steht: ein Satz, was gleich passiert.
 const VORAB = {
@@ -85,14 +85,13 @@ export function neueAufgabe(teil, zufall = Math.random) {
   const a = {karte: KARTEN[Math.floor(zufall() * KARTEN.length)]};
   if (teil >= 2) { a.ort = Math.floor(zufall() * RICHTUNGEN); a.ring = RINGE[Math.floor(zufall() * RINGE.length)]; }
   if (teil === 3) {
+    // Störer stehen auf denselben 8 Linien wie die Antworten (wie im
+    // Original-Test), in vier Abständen; der Ball nimmt einen der Plätze ein.
+    // Vorher lagen sie zufällig auf Kreisen und wirkten chaotisch (Max, 23.12.).
     a.stoerer = [];
-    const ziel = punkt(a.ort, a.ring);
-    for (const ring of [16, 24, 32.5, 41]) {
-      const n = Math.round(ring * .55), versatz = zufall() * Math.PI;
-      for (let i = 0; i < n; i++) {
-        const w = versatz + i * 2 * Math.PI / n, p = [50 + Math.cos(w) * ring, 50 + Math.sin(w) * ring];
-        if (Math.hypot(p[0] - ziel[0], p[1] - ziel[1]) > 5.5) a.stoerer.push(p);
-      }
+    for (let i = 0; i < RICHTUNGEN; i++) for (const ring of STOER_RINGE) {
+      if (i === a.ort && ring === a.ring) continue;
+      a.stoerer.push(punkt(i, ring));
     }
   }
   return a;
@@ -177,6 +176,8 @@ export function erstelleBlickfeld({ wurzel, beiFertig }) {
     if (!r.width) return;
     c.width = Math.round(r.width * d); c.height = Math.round(r.height * d);
     ctx.setTransform(c.width / 100, 0, 0, c.height / 100, 0, 0);
+    // Scheiben folgen --flaeche: im Dunkelmodus dunkel und schwerer zu sehen,
+    // so gewollt (Max, 23.12.2026). Nicht auf --weiss umstellen.
     F = {grund: farbe("--marke-dunkel"), weiss: farbe("--flaeche"), gelb: farbe("--karte-gelb"), rot: farbe("--red"),
       gruen: farbe("--green"), leise: farbe("--text-auf-dunkel"), linie: farbe("--marke-hell"), feld: farbe("--marke")};
     if (z.phase === "ort") orteZeigen(); else leer();
@@ -194,7 +195,7 @@ export function erstelleBlickfeld({ wurzel, beiFertig }) {
   // Viele lesen den Text nicht; das Bild erklärt es ohne Lesen (Max, 22.12.).
   function beispielBild() {
     ctx.save(); ctx.globalAlpha = .45;
-    if (z.teil === 3) for (const [x, y] of neueAufgabe(3, () => .37).stoerer.filter((_, i) => i % 3 === 0)) scheibe(x, y, false);
+    if (z.teil === 3) { ctx.globalAlpha = .25; for (const [x, y] of neueAufgabe(3, ((w) => () => w.shift())([0, .2, .9])).stoerer) scheibe(x, y, false); ctx.globalAlpha = .45; }
     ctx.fillStyle = F.gelb; ctx.fillRect(47.8, 46.6, 4.4, 6.4);
     ctx.fillStyle = F.rot; ctx.beginPath(); ctx.moveTo(52.2, 46.6); ctx.lineTo(52.2, 53); ctx.lineTo(47.8, 53); ctx.closePath(); ctx.fill();
     if (z.teil >= 2) scheibe(...punkt(1, RINGE[1]), true);

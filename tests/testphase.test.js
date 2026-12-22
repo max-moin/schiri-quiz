@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { erzeugeSzene, bewerte, karte, REGELSTAND } from "../src/website/stellungsspiel-logik.js";
-import { nachAntwort, neueMessung, messwert, richtungAusTipp, ortAusTipp, ortNummer, neueAufgabe, ligaFuer, KARTEN, DURCHGAENGE } from "../src/website/blickfeld.js";
+import { nachAntwort, neueMessung, messwert, richtungAusTipp, ortAusTipp, ortNummer, neueAufgabe, ligaFuer, KARTEN, DURCHGAENGE, punkt } from "../src/website/blickfeld.js";
 
 const lies = (pfad) => readFileSync(new URL("../" + pfad, import.meta.url), "utf8");
 
@@ -82,6 +82,12 @@ test("Richtungstipp trifft die acht Stellen, die Mitte zählt nicht", () => {
 test("Teil 3 hat Störer, aber keiner liegt auf dem Ball", () => {
   const a = neueAufgabe(3);
   assert.ok(a.stoerer.length > 30);
+  // Seit 23.12.2026 auf den 8 Antwortlinien (Winkel ein Vielfaches von 45°).
+  for (const [x, y] of a.stoerer) {
+    const grad = (Math.atan2(y - 50, x - 50) * 180 / Math.PI + 360) % 45;
+    assert.ok(grad < 0.01 || grad > 44.99, "Störer neben den Linien");
+  }
+  assert.ok(!a.stoerer.some(([x, y]) => { const z = punkt(a.ort, a.ring); return Math.hypot(x - z[0], y - z[1]) < 1; }), "Störer auf dem Ball");
   assert.ok(neueAufgabe(1).ort === undefined);
   assert.equal(ligaFuer(20, 2), "WM-Finale");
   assert.equal(ligaFuer(900, 3), "Kreisklasse");
