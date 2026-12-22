@@ -3157,33 +3157,37 @@ body.melde-dialog-offen {
    (.erklaerung-schliessen-button). Der Knopf bekommt deshalb dieselbe
    Bauart - Kreisflaeche, gedaempftes Grau, rot beim Ueberfahren - und
    behaelt die 44 px (WCAG 2.5.5). */
+/* 22.12.2026, Max: "das X ist so klein". Jetzt eine Pille mit Wort,
+   44 px hoch (WCAG 2.5.5). */
 .melde-schliessen {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  margin: -4px -4px 0 0;
+  gap: var(--abstand-1);
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 var(--abstand-4) 0 var(--abstand-3);
   border: 0;
-  border-radius: 50%;
-  background: var(--bg-end);
-  color: var(--muted);
+  border-radius: 999px;
+  background: var(--marke-lighter);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: var(--gewicht-stark);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.15s;
 }
 
-.melde-schliessen:hover { background: var(--red-light); color: var(--red); }
+.melde-schliessen:hover { background: var(--border); }
 .melde-schliessen:focus-visible {
   outline: 3px solid var(--karte-gelb);
   outline-offset: 1px;
 }
 .melde-schliessen svg {
-  width: 25px;
-  height: 25px;
+  width: 20px;
+  height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 2.4;
   stroke-linecap: round;
 }
 
@@ -3201,35 +3205,54 @@ body.melde-dialog-offen {
 }
 
 .melde-kategorien {
-  display: grid;
-  gap: 6px;
-  margin: 0 0 14px;
+  margin: 0 0 var(--abstand-3);
   padding: 0;
   border: none;
+  min-width: 0;
 }
 
-.melde-kategorien legend {
-  padding: 0;
-  margin-bottom: 8px;
+.melde-gruppe-titel {
+  margin: var(--abstand-3) 0 var(--abstand-2);
   font-size: 0.85rem;
   font-weight: var(--gewicht-titel);
 }
 
-.melde-kategorie {
+/* 22.12.2026: Kacheln statt einer langen Liste mit Erklaersaetzen. */
+.melde-kacheln {
   display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: baseline;
-  gap: 4px 10px;
-  min-height: 44px;
-  align-content: center;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--abstand-2);
+}
+
+.melde-kategorie {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--abstand-1);
+  min-height: 76px;
   border: 1.5px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 8px 12px;
+  padding: var(--abstand-2);
+  text-align: center;
   cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+/* Ohne diese Zeile schlaegt "display: flex" das hidden-Attribut: Kacheln
+   fuer andere Antworttypen standen dann ausgegraut und unklickbar da. */
+.melde-kategorie[hidden] {
+  display: none;
 }
 
 .melde-kategorie:hover {
-  border-color: var(--marke);
+  border-color: var(--blau);
+}
+
+.melde-kategorie:has(.melde-kategorie-feld:checked) {
+  border-color: var(--blau);
+  background: var(--blau-hell);
 }
 
 .melde-kategorie:focus-within {
@@ -3237,16 +3260,50 @@ body.melde-dialog-offen {
   outline-offset: 2px;
 }
 
-.melde-kategorie-wort {
-  font-size: 0.88rem;
-  font-weight: var(--gewicht-stark);
+.melde-kategorie-feld {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
 }
 
-.melde-kategorie-hinweis {
-  grid-column: 2;
-  color: var(--muted);
-  font-size: 0.76rem;
-  line-height: 1.4;
+.melde-kategorie-symbol svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.melde-kategorie:has(.melde-kategorie-feld:checked) .melde-kategorie-symbol {
+  color: var(--blau-dunkel);
+}
+
+/* Die Strafe als echte gelbe und rote Karte - der einzige Farbtupfer. */
+.melde-kategorie-symbol .melde-karte-gelb { fill: var(--karte-gelb); stroke: none; }
+.melde-kategorie-symbol .melde-karte-rot { fill: var(--red); stroke: none; }
+
+/* Die Ueberschrift der Gruppe traegt der Bildschirm sichtbar, die
+   Legende bleibt fuer Vorleseprogramme. */
+.melde-legende {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.melde-kategorie-wort {
+  max-width: 100%;
+  hyphens: manual;
+  font-size: 0.8rem;
+  font-weight: var(--gewicht-stark);
+  line-height: 1.25;
 }
 
 .melde-text-label {

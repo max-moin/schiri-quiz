@@ -56,17 +56,38 @@
   // Deko. "nur" zeigt eine Kategorie bloss bei diesem Antworttyp, "ohne"
   // blendet sie dort aus: Bei Icon-Antworten ersetzen Spielfortsetzung,
   // Strafe und Begruendung das grobe "Antwort".
+  // Max am 22.12.2026: zu viel Text, zu lange Liste. Deshalb Kacheln mit
+  // Symbol statt Zeilen mit Erklaersatz, in zwei Gruppen: was an der Loesung
+  // nicht stimmt, und alles andere zur Frage. "Sonstiges" bleibt als Wert
+  // (Datenbank), steht aber neben "Feedback" nicht mehr doppelt im Fenster.
   const KATEGORIEN = [
-    { wert: "antwort", text: "Antwort", hinweis: "Die hinterlegte Lösung stimmt nicht.", ohne: "entscheidung" },
-    { wert: "fortsetzung", text: "Spielfortsetzung", hinweis: "Fortsetzung oder Ort stimmt nicht.", nur: "entscheidung" },
-    { wert: "strafe", text: "Persönliche Strafe", hinweis: "Karte oder Strafe stimmt nicht.", nur: "entscheidung" },
-    { wert: "begruendung", text: "Begründung", hinweis: "Die Erklärung passt nicht.", nur: "entscheidung" },
-    { wert: "musterantwort", text: "Musterantwort", hinweis: "Die Musterantwort passt nicht.", nur: "freitext" },
-    { wert: "feedback", text: "Feedback", hinweis: "Anmerkung zur Frage." },
-    { wert: "text_unklar", text: "Text unklar", hinweis: "Die Frage ist missverständlich." },
-    { wert: "video_technik", text: "Video/Technik", hinweis: "Video oder Bild lädt nicht." },
-    { wert: "sonstiges", text: "Sonstiges", hinweis: "Etwas anderes." },
+    { wert: "antwort", text: "Antwort", gruppe: "loesung", symbol: "haken", ohne: "entscheidung" },
+    { wert: "fortsetzung", text: "Spielfortsetzung", gruppe: "loesung", symbol: "pfeil", nur: "entscheidung" },
+    { wert: "strafe", text: "Persönliche Strafe", gruppe: "loesung", symbol: "karte", nur: "entscheidung" },
+    { wert: "begruendung", text: "Begründung", gruppe: "loesung", symbol: "zeilen", nur: "entscheidung" },
+    { wert: "musterantwort", text: "Musterantwort", gruppe: "loesung", symbol: "zeilen", nur: "freitext" },
+    { wert: "feedback", text: "Feedback", gruppe: "frage", symbol: "blase" },
+    { wert: "text_unklar", text: "Text unklar", gruppe: "frage", symbol: "frage" },
+    { wert: "video_technik", text: "Video/Technik", gruppe: "frage", symbol: "video" },
+    { wert: "sonstiges", text: "Sonstiges", gruppe: "frage", symbol: "punkte", versteckt: true },
   ];
+
+  const GRUPPEN = [
+    { wert: "loesung", titel: "Die Lösung stimmt nicht" },
+    { wert: "frage", titel: "Etwas anderes" },
+  ];
+
+  const SYMBOLE = {
+    haken: '<path d="M5 12.5l4.5 4.5L19 7.5"></path>',
+    pfeil: '<path d="M4 12h14M13 6l6 6-6 6"></path>',
+    karte: '<rect class="melde-karte-gelb" x="4" y="5" width="9" height="14" rx="1.5" transform="rotate(-10 8.5 12)"></rect>'
+      + '<rect class="melde-karte-rot" x="11" y="4" width="9" height="14" rx="1.5" transform="rotate(8 15.5 11)"></rect>',
+    zeilen: '<path d="M5 7h14M5 12h14M5 17h9"></path>',
+    frage: '<circle cx="12" cy="12" r="9"></circle><path d="M9.8 9a2.4 2.4 0 1 1 3.1 2.3c-.7.3-.9.8-.9 1.7"></path><path d="M12 16.6v.1"></path>',
+    video: '<rect x="3" y="5.5" width="18" height="13" rx="2"></rect><path d="M10 9.5v5l4.5-2.5z"></path>',
+    blase: '<path d="M4 5.5h16v10H9l-5 4z"></path>',
+    punkte: '<path d="M6 12h.01M12 12h.01M18 12h.01"></path>',
+  };
 
   // Die Datenbank prueft dasselbe (CHECK, 1 bis 1000 Zeichen). Hier steht
   // die Zahl, damit der Zaehler warnen kann, BEVOR der Text weg ist.
@@ -183,41 +204,56 @@
       schliessenKnopf.type = "button";
       schliessenKnopf.className = "melde-schliessen";
       schliessenKnopf.setAttribute("aria-label", "Rückmeldung schließen");
+      // Max am 22.12.2026: das blosse X war ihm zu klein. Jetzt mit Wort.
       schliessenKnopf.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-        + '<path d="M6 6l12 12M18 6 6 18"></path></svg>';
+        + '<path d="M6 6l12 12M18 6 6 18"></path></svg><span>Schließen</span>';
       kopf.append(titel, schliessenKnopf);
 
       const einleitung = document.createElement("p");
       einleitung.className = "melde-einleitung";
-      einleitung.textContent = "Deine Rückmeldung geht an den Schiedsrichter-Obmann – "
-        + "mit deinem Namen, damit er bei dir nachfragen kann.";
+      einleitung.textContent = "Geht mit deinem Namen an den Obmann.";
 
       const gruppe = document.createElement("fieldset");
       gruppe.className = "melde-kategorien";
       const legende = document.createElement("legend");
+      legende.className = "melde-legende";
       legende.textContent = "Worum geht es?";
       gruppe.appendChild(legende);
 
       const kategorieFelder = [];
-      KATEGORIEN.forEach((kategorie) => {
-        const label = document.createElement("label");
-        label.className = "melde-kategorie";
-        if (kategorie.nur && label.dataset) label.dataset.nur = kategorie.nur;
-        if (kategorie.ohne && label.dataset) label.dataset.ohne = kategorie.ohne;
-        const feld = document.createElement("input");
-        feld.type = "radio";
-        feld.name = "melde-kategorie";
-        feld.value = kategorie.wert;
-        feld.className = "melde-kategorie-feld";
-        kategorieFelder.push(feld);
-        const wort = document.createElement("span");
-        wort.className = "melde-kategorie-wort";
-        wort.textContent = kategorie.text;
-        const hinweis = document.createElement("span");
-        hinweis.className = "melde-kategorie-hinweis";
-        hinweis.textContent = kategorie.hinweis;
-        label.append(feld, wort, hinweis);
-        gruppe.appendChild(label);
+      GRUPPEN.forEach((g) => {
+        const titelZeile = document.createElement("p");
+        titelZeile.className = "melde-gruppe-titel";
+        titelZeile.textContent = g.titel;
+        const kacheln = document.createElement("div");
+        kacheln.className = "melde-kacheln";
+        KATEGORIEN.filter((k) => k.gruppe === g.wert && !k.versteckt).forEach((kategorie) => {
+          const label = document.createElement("label");
+          label.className = "melde-kategorie";
+          if (kategorie.nur && label.dataset) label.dataset.nur = kategorie.nur;
+          if (kategorie.ohne && label.dataset) label.dataset.ohne = kategorie.ohne;
+          const feld = document.createElement("input");
+          feld.type = "radio";
+          feld.name = "melde-kategorie";
+          feld.value = kategorie.wert;
+          feld.className = "melde-kategorie-feld";
+          kategorieFelder.push(feld);
+          const symbol = document.createElement("span");
+          symbol.className = "melde-kategorie-symbol";
+          symbol.setAttribute("aria-hidden", "true");
+          symbol.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+            + SYMBOLE[kategorie.symbol] + '</svg>';
+          const wort = document.createElement("span");
+          wort.className = "melde-kategorie-wort";
+          // Feste Trennstellen statt automatischer Silbentrennung, die
+          // schmale Kacheln sonst mitten im Wort zerreisst.
+          wort.textContent = kategorie.text
+            .replace("Spielfortsetzung", "Spiel\u00adfortsetzung")
+            .replace("/", "/\u200b");
+          label.append(feld, symbol, wort);
+          kacheln.appendChild(label);
+        });
+        gruppe.append(titelZeile, kacheln);
       });
 
       const textLabel = document.createElement("label");
