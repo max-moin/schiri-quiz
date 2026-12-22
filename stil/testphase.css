@@ -78,6 +78,9 @@
 /* Knöpfe auf dunkler Fläche: Weiß ist die Hauptaktion. */
 .tp-aktionen { display: grid; grid-template-columns: 1fr; gap: var(--abstand-2); }
 .tp-aktionen[hidden] { display: none; }
+.tp-ar-knoepfe { display: grid; gap: var(--abstand-2); }
+.tp-ar-knoepfe:empty { display: none; }
+.tp-vollbild .tp-ar-knoepfe { width: 100%; max-width: 560px; margin-inline: auto; }
 .tp-knopf, .tp-knopf-neben, .tp-knopf-dunkel {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 52px; padding: var(--abstand-2) var(--abstand-5);
@@ -163,6 +166,11 @@ html.tp-vollbild-offen { overflow: hidden; }
 .tp-schiene-gelb { stroke: var(--karte-gelb); }
 .tp-schatten { fill: var(--marke-dunkel); opacity: .3; }
 .tp-startplatz { fill: none; stroke: var(--flaeche); stroke-width: .45; stroke-dasharray: 1 .8; }
+.tp-arziel { fill: none; stroke: var(--karte-gelb); stroke-width: .5; stroke-dasharray: 1 .8; }
+.tp-pfeil-rudel { stroke-dasharray: 1 .7; opacity: .9; }
+.tp-foul-ring { fill: none; stroke: var(--flaeche); stroke-width: .4; stroke-dasharray: 1.2 .9; }
+.tp-foul-schild { fill: var(--marke-dunkel); stroke: var(--flaeche); stroke-width: .3; }
+.tp-foul-text { fill: var(--flaeche); font-size: 1.7px; font-weight: var(--gewicht-titel); pointer-events: none; }
 .tp-ar-stab { stroke: var(--flaeche); stroke-width: .3; }
 .tp-ar-person { fill: var(--marke-dunkel); stroke: var(--flaeche); stroke-width: .3; }
 .tp-ar-person.tp-grau { fill: var(--text-leise); }
@@ -256,6 +264,7 @@ html.tp-vollbild-offen { overflow: hidden; }
 .tp-regel[data-stufe="gut"] .tp-stufe { background: var(--green-light); color: var(--green-dark); }
 .tp-regel[data-stufe="mittel"] .tp-stufe { background: var(--karte-gelb-hell); color: var(--text); }
 .tp-regel[data-stufe="schwach"] .tp-stufe { background: var(--red-hell); color: var(--red); }
+.tp-regel[data-stufe="hinweis"] .tp-stufe { background: var(--linie); color: var(--text); }
 .tp-regel p { margin: var(--abstand-1) 0 0; line-height: 1.5; }
 .tp-regel small { display: block; margin-top: var(--abstand-1); color: var(--text-leise); font-size: .8rem; line-height: 1.4; }
 

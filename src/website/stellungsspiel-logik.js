@@ -275,7 +275,7 @@ function fertig(s) {
   auseinander(s);
   const ball = s.ball[2];
   Object.assign(s, assistentenHoehe(ende(s.ang), ende(s.abw), ball));
-  if (s.art === "Strafstoß") s.ar2 = 105;          // auf der Torlinie
+  if (s.art === "Strafstoß") { s.ar2 = 105; s.ar2Innen = true; }   // Torlinie, an der Strafraumlinie
   if (s.art === "Eckstoß") s.ar2 = 105;            // an der Eckfahne / Torlinie
   // Richtung des Spiels für den Blickwinkel
   const [b0, , b2] = s.ball;
@@ -589,7 +589,22 @@ function karte(s, schritt = 1) {
   return {zellen, best};
 }
 
-function bewerteAssistent(ist, soll) { return Math.round(Math.max(0, 100 - Math.abs(ist - soll) * 9)); }
+// Wo Torlinie und Strafraumlinie sich treffen: Platz des Assistenten beim
+// Strafstoß (IFAB, Praktische Hinweise). Feldkoordinaten, ungedreht.
+const STRAFRAUMECKE = {ar1: [0, 13.84], ar2: [105, 54.16]};
+
+// innen: der Assistent steht an der Strafraumlinie statt an der Seitenlinie.
+// Falsch innen oder außen kostet mehr als die Hälfte (Max, 22.12.).
+function bewerteAssistent(ist, soll, innen = false, sollInnen = false) {
+  const wert = Math.max(0, 100 - Math.abs(ist - soll) * 9);
+  return Math.round(innen === sollInnen ? wert : wert * .4);
+}
+
+// Bei Tumult darf der näher stehende Assistent das Feld betreten (IFAB).
+function naeherAssistent(s) {
+  const ort = s.ort || s.ball[2];
+  return abst(ort, [s.ar1, -2.6]) <= abst(ort, [s.ar2, 70.6]) ? "ar1" : "ar2";
+}
 
 // Kurze Beschreibung über dem Feld: worum es in der Szene geht.
 function beschreibung(s) {
@@ -606,4 +621,4 @@ function beschreibung(s) {
   }[s.art] + allein;
 }
 
-export {Q, DIAGONALE, ARTEN, erzeugeSzene, regeln, bewerte, karte, bewerteAssistent, deckungsschatten, startIdeal, beschreibung, mix, klemme};
+export {Q, DIAGONALE, ARTEN, STRAFRAUMECKE, erzeugeSzene, regeln, bewerte, karte, bewerteAssistent, naeherAssistent, deckungsschatten, startIdeal, beschreibung, mix, klemme};

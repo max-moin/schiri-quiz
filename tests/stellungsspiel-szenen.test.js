@@ -196,3 +196,25 @@ test("der beste Platz ist vom guten Startplatz aus in der Zeit erreichbar", () =
 test("jede Szene hat eine Beschreibung über dem Feld", () => {
   for (const s of szenen.slice(0, 40)) assert.match(beschreibung(s), /^\S.{8,}/);
 });
+
+// ---------- Strafstoß und Tumult ----------
+
+test("Strafstoß: Assistent an der Strafraumlinie gibt volle Punkte, an der Seitenlinie nicht", async () => {
+  const { bewerteAssistent } = await import("../src/website/stellungsspiel-logik.js");
+  const s = szenen.find((s) => s.art === "Strafstoß");
+  assert.equal(s.ar2Innen, true);
+  assert.equal(bewerteAssistent(105, s.ar2, true, true), 100);
+  assert.ok(bewerteAssistent(105, s.ar2, false, true) <= 40);
+  // Beim Eckstoß gehört er an die Eckfahne: innen ist falsch.
+  const e = szenen.find((s) => s.art === "Eckstoß");
+  assert.ok(bewerteAssistent(105, e.ar2, true, !!e.ar2Innen) <= 40);
+});
+
+test("Rudel: der nähere Assistent darf aufs Feld", async () => {
+  const { naeherAssistent } = await import("../src/website/stellungsspiel-logik.js");
+  for (const s of szenen.filter((s) => s.art === "Rudel").slice(0, 20)) {
+    const k = naeherAssistent(s), y = { ar1: -2.6, ar2: 70.6 };
+    const anderer = k === "ar1" ? "ar2" : "ar1";
+    assert.ok(abst(s.ort, [s[k], y[k]]) <= abst(s.ort, [s[anderer], y[anderer]]));
+  }
+});

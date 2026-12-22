@@ -22,7 +22,7 @@
 //  jedes Wischen zum Scrollen den Schiri mitbewegen. Nach dem Prüfen schließt
 //  das Vollbild, die Auflösung steht wieder auf der normalen, scrollbaren Seite.
 // ============================================================
-import {Q, DIAGONALE, erzeugeSzene, bewerte, karte, bewerteAssistent, deckungsschatten, startIdeal, beschreibung, mix, klemme} from "./stellungsspiel-logik.js";
+import {Q, DIAGONALE, STRAFRAUMECKE, erzeugeSzene, bewerte, karte, bewerteAssistent, naeherAssistent, deckungsschatten, startIdeal, beschreibung, mix, klemme} from "./stellungsspiel-logik.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const RUNDE = 5;
@@ -80,6 +80,7 @@ const GERUEST = `
     </svg>
   </div>
   <button type="button" class="tp-start" data-st="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg><span data-st="start-text">Szene abspielen</span></button>
+  <div class="tp-ar-knoepfe" data-st="ar-knoepfe"></div>
   <div class="tp-aktionen" data-st="aktionen" hidden>
     <button type="button" class="tp-knopf-neben" data-st="neben">Nochmal ansehen</button>
     <button type="button" class="tp-knopf" data-st="haupt">Stellung prüfen</button>
@@ -186,7 +187,7 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
   function ladeSzene() {
     cancelAnimationFrame(st.anim);
     st.szene = erzeugeSzene(st.seeds[st.nr]);
-    Object.assign(st, {schiri: null, ar1: 26, ar2: 79, phase: "start", ergebnis: null, t: 0, spielt: false});
+    Object.assign(st, {schiri: null, ar1: 26, ar2: 79, innen: {ar1: false, ar2: false}, phase: "start", ergebnis: null, t: 0, spielt: false});
     $("auswertung").hidden = true;
     for (const n of ["karte", "loesung", "pfeile", "schiri"]) $(n).replaceChildren();
     zeichne(0); zeichneAssistenten(); oberflaeche();
@@ -201,8 +202,20 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
       el("circle", {cx: x, cy: y, r: 1.7, class: "tp-spieler " + klasse}, g);
       text(x, y, i + 1, "tp-nummer " + klasse, g);
     });
+    // Rudel: ab dem Foul (Mitte der Szene) ein Ring um den Foulort und darüber
+    // das Wort "Foul", damit man es nicht für einen normalen Zweikampf hält.
+    const foul = s.art === "Rudel" && t >= .5;
+    if (foul) el("circle", {cx: T(s.ort)[0], cy: T(s.ort)[1], r: 4.8, class: "tp-foul-ring"}, g);
     male(s.ang, "tp-ang");
     male(s.abw, "tp-abw");
+    if (foul) {
+      // Schild auf dem Bildschirm immer oberhalb des Rings, über den Spielern.
+      const [ox, oy] = T(s.ort), quer = hochkant.matches;
+      const [lx, ly] = quer ? [ox + 7.6, oy] : [ox, oy - 7.6];
+      const [w, h] = quer ? [2.8, 7] : [7, 2.8];
+      el("rect", {x: lx - w / 2, y: ly - h / 2, width: w, height: h, rx: 1.4, class: "tp-foul-schild"}, g);
+      text(lx, ly, "Foul", "tp-foul-text", g);
+    }
     const [bx, by] = T(lage(s.ball, t));
     el("circle", {cx: bx, cy: by, r: 2.4, class: "tp-ball-hof"}, g);
     el("circle", {cx: bx, cy: by, r: .95, class: "tp-ball"}, g);
@@ -215,6 +228,8 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
       const a = T(b[1]), e = T(b[2]);
       const dx = e[0] - a[0], dy = e[1] - a[1], l = Math.hypot(dx, dy);
       if (l < .8) continue;
+      // Im Rudel zeigt ein gestrichelter Pfeil den ganzen Weg zum Foulort.
+      if (st.szene.art === "Rudel") { el("line", {x1: a[0], y1: a[1], x2: e[0], y2: e[1], class: "tp-pfeil tp-pfeil-rudel", "marker-end": "url(#tp-spitze)"}, g); continue; }
       const lang = Math.min(klemme(l * 1.2, 2, 6), st.szene.pfeilMax ?? 6);   // schneller = länger
       el("line", {x1: e[0], y1: e[1], x2: e[0] + dx / l * lang, y2: e[1] + dy / l * lang, class: "tp-pfeil", "marker-end": "url(#tp-spitze)"}, g);
     }
@@ -236,7 +251,7 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     const g = $("assistenten"), allein = st.szene.allein;
     g.replaceChildren();
     for (const [k, yRoh] of [["ar1", -2.6], ["ar2", 70.6]]) {
-      const [x, y] = T([st[k], yRoh]);
+      const [x, y] = T(st.innen?.[k] ? STRAFRAUMECKE[k] : [st[k], yRoh]);
       const grp = el("g", allein ? {"aria-hidden": "true"}
         : {class: "tp-ar", tabindex: 0, role: "slider", "aria-label": `Assistent mit ${k === "ar1" ? "roter" : "gelber"} Fahne verschieben`,
           "aria-valuemin": 0, "aria-valuemax": 105, "aria-valuenow": Math.round(st[k]), "data-ar": k}, g);
@@ -244,6 +259,26 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
       el("line", {x1: x, y1: y - 2, x2: x, y2: y + 2, class: "tp-ar-stab"}, grp);
       el("path", {d: `M${x} ${y - 2}h2.4l-.6 1.1.6 1.1H${x}z`, class: allein ? "tp-fahne-grau" : (k === "ar1" ? "tp-fahne-rot" : "tp-fahne-gelb")}, grp);
       el("circle", {cx: x, cy: y + 1.6, r: 1.2, class: allein ? "tp-ar-person tp-grau" : "tp-ar-person"}, grp);
+    }
+  }
+
+  // Steht ein Assistent an der Torlinie, kann man ihn per Knopf an die
+  // Strafraumlinie stellen (Strafstoß). Der Knopf erscheint in jeder Szene,
+  // sonst verriete er die Lösung; beim Eckstoß gehört er an die Eckfahne.
+  const AN_TORLINIE = {ar1: (x) => x <= 1, ar2: (x) => x >= 104};
+  function zeichneArKnoepfe() {
+    const box = $("ar-knoepfe");
+    box.replaceChildren();
+    if (!st.szene || st.szene.allein || st.phase !== "stellen") return;
+    for (const k of ["ar1", "ar2"]) {
+      if (!AN_TORLINIE[k](st[k])) continue;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "tp-knopf-neben";
+      b.setAttribute("aria-pressed", String(st.innen[k]));
+      const fahne = k === "ar1" ? "Rote" : "Gelbe";
+      b.textContent = st.innen[k] ? `${fahne} Fahne zurück an die Seitenlinie` : `${fahne} Fahne an die Strafraumlinie`;
+      b.addEventListener("click", () => { st.innen[k] = !st.innen[k]; zeichneAssistenten(); zeichneArKnoepfe(); });
+      box.append(b);
     }
   }
 
@@ -280,6 +315,12 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     if (!st.szene.allein) for (const k of ["ar1", "ar2"]) {
       const [x] = T([st.szene[k], 0]);
       el("line", {x1: x, y1: 0, x2: x, y2: 68, class: "tp-arlinie"}, l);
+    }
+    // Strafstoß: Platz an der Strafraumlinie. Rudel: der Assistent, der aufs Feld darf.
+    if (!st.szene.allein && st.szene.art === "Strafstoß") { const [x, y] = T(STRAFRAUMECKE.ar2); el("circle", {cx: x, cy: y, r: 3, class: "tp-arziel"}, l); }
+    if (!st.szene.allein && st.szene.art === "Rudel") {
+      const k = naeherAssistent(st.szene), [x, y] = T([st.szene[k], k === "ar1" ? -2.6 : 70.6]);
+      el("circle", {cx: x, cy: y, r: 3.4, class: "tp-arziel"}, l);
     }
     if (b.liste.some((r) => r.id === "sicht")) {
       // Eine Gruppe mit gemeinsamer Deckkraft: Überlappende Keile werden nicht dunkler.
@@ -334,7 +375,7 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
   }
 
   function regelZeile(r) {
-    const s = stufe(r.wert);
+    const s = r.hinweis ? "hinweis" : stufe(r.wert);
     const li = document.createElement("li");
     li.className = "tp-regel";
     li.dataset.stufe = s;
@@ -344,7 +385,7 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     name.textContent = r.name;
     const marke = document.createElement("span");
     marke.className = "tp-stufe";
-    marke.textContent = STUFENWORT[s];
+    marke.textContent = r.hinweis ? "Hinweis" : STUFENWORT[s];
     kopf.append(name, marke);
     const p = document.createElement("p");
     p.textContent = r.text;
@@ -358,8 +399,8 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
 
   function pruefen() {
     const s = st.szene, b = bewerte(s, st.schiri), raster = karte(s, 1);
-    const ar1 = s.allein ? null : bewerteAssistent(st.ar1, s.ar1);
-    const ar2 = s.allein ? null : bewerteAssistent(st.ar2, s.ar2);
+    const ar1 = s.allein ? null : bewerteAssistent(st.ar1, s.ar1, st.innen.ar1, !!s.ar1Innen);
+    const ar2 = s.allein ? null : bewerteAssistent(st.ar2, s.ar2, st.innen.ar2, !!s.ar2Innen);
     const summe = s.allein ? b.punkte : Math.round(b.punkte * .6 + ar1 * .2 + ar2 * .2);
     st.punkte[st.nr] = summe; st.phase = "geprueft";
     vollbild(false);
@@ -386,12 +427,18 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     $("widerspruch").hidden = raster.best.punkte >= 85;
     const regeln = b.liste.map(regelZeile);
     if (!s.allein) regeln.push(regelZeile({name: "Assistenten", wert: Math.min(ar1, ar2), art: "dfb", quelle: Q.regel11,
-      text: s.art === "Strafstoß" ? "Beim Strafstoß steht ein Assistent auf der Torlinie, der andere auf Höhe des vorletzten Verteidigers in seiner Hälfte."
+      text: s.art === "Strafstoß" ? "Beim Strafstoß steht ein Assistent auf der Torlinie, genau dort, wo sie auf die Strafraumlinie trifft (Knopf „an die Strafraumlinie“). Der andere steht auf Höhe des vorletzten Verteidigers in seiner Hälfte."
         : s.art === "Eckstoß" ? "Beim Eckstoß steht ein Assistent an der Torlinie, der andere auf Höhe des vorletzten Verteidigers oder an der Mittellinie."
           : "Jeder Assistent hält in seiner Hälfte die Höhe des vorletzten Verteidigers (Torwart zählt mit) oder des Balls, wenn der weiter vorn ist. Steht dort keiner, an der Mittellinie."}));
     $("regeln").replaceChildren(...regeln);
-    const erfuellt = regeln.filter((r) => r.dataset.stufe === "gut").length;
-    $("warum-titel").textContent = `Warum? ${erfuellt} von ${regeln.length} Regeln erfüllt`;
+    if (s.art === "Rudel" && !s.allein) {
+      const fahne = naeherAssistent(s) === "ar1" ? "roten" : "gelben";
+      regeln.push(regelZeile({hinweis: true, name: "Bei Tumult darf ein Assistent aufs Feld", art: "dfb", quelle: Q.ifab,
+        text: `Der Assistent, der näher am Geschehen ist, darf das Spielfeld betreten und dich unterstützen; hier der mit der ${fahne} Fahne (Kreis im Feld). Der andere bleibt draußen und beobachtet. Das wird hier nicht gewertet.`}));
+    }
+    const gewertet = regeln.filter((r) => r.dataset.stufe !== "hinweis");
+    const erfuellt = gewertet.filter((r) => r.dataset.stufe === "gut").length;
+    $("warum-titel").textContent = `Warum? ${erfuellt} von ${gewertet.length} Regeln erfüllt`;
     rueckmeldungZuruecksetzen();
     $("auswertung").hidden = false;
     wurzel.scrollIntoView({block: "start", behavior: "auto"});
@@ -466,7 +513,7 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     });
 
     wurzel.classList.toggle("tp-stellen", st.phase === "stellen");
-    zeichneGriffe();
+    zeichneGriffe(); zeichneArKnoepfe();
     // Knopfleiste nur im Vollbild; auf der Seite liegt der Abspielknopf auf dem Feld.
     // Nach dem Prüfen führt der Weg über die Einschätzung unten.
     const imVollbild = st.phase === "laeuft" || st.phase === "stellen";
@@ -523,7 +570,8 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     ziehe.bewegt = true;
     if (ziehe.art === "schiri") { st.schiri = imFeld([ziehe.wert[0] + d[0] * FEIN, ziehe.wert[1] + d[1] * FEIN]); zeichneSchiri(); return; }
     st[ziehe.art] = klemme(ziehe.wert + d[0] * FEIN, ...GRENZEN[ziehe.art]);
-    zeichneAssistenten();
+    st.innen[ziehe.art] = false;                 // wer zieht, holt ihn an die Seitenlinie
+    zeichneAssistenten(); zeichneArKnoepfe();
   });
   const loslassen = (ev) => {
     if (!ziehe || ev.pointerId !== ziehe.id) return;
@@ -539,7 +587,8 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     ev.preventDefault();
     const k = ar.dataset.ar;
     st[k] = klemme(st[k] + richtung * (st.szene.dreh ? -1 : 1), ...GRENZEN[k]);
-    zeichneAssistenten();
+    st.innen[k] = false;
+    zeichneAssistenten(); zeichneArKnoepfe();
     platz.querySelector(`[data-ar="${k}"]`)?.focus();
   });
   function weiter() {
