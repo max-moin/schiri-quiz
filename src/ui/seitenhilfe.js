@@ -20,11 +20,15 @@ export function montiereSeitenhilfe({ anmeldung = globalThis.SchiriSeitenAnmeldu
   knopf.type = 'button'; knopf.className = 'seitenhilfe-knopf'; knopf.dataset.seitenhilfe = '';
   knopf.innerHTML = '<span aria-hidden="true">?</span> Hilfe';
   knopf.setAttribute('aria-label', 'Hilfe zu dieser Seite');
-  const werkzeuge = document.createElement('div');
-  werkzeuge.className = 'seiten-werkzeuge';
-  const weg = main.querySelector('.wegweiser');
-  if (weg) werkzeuge.append(weg);
-  werkzeuge.append(knopf); main.prepend(werkzeuge);
+  // Startseite ohne Hilfe-Knopf (Max, 22.12.2026): Hilfe steht im Menü.
+  // Die Einführungstour läuft dort trotzdem weiter, darum bleibt der Rest.
+  if (!SEITENHILFE[seite].ohneKnopf) {
+    const werkzeuge = document.createElement('div');
+    werkzeuge.className = 'seiten-werkzeuge';
+    const weg = main.querySelector('.wegweiser');
+    if (weg) werkzeuge.append(weg);
+    werkzeuge.append(knopf); main.prepend(werkzeuge);
+  }
   const el = (tag, text) => { const e = document.createElement(tag); if (text) e.textContent = text; return e; };
   const button = (text, label, aktion) => {
     const b = el('button', text); b.type = 'button'; if (label) b.setAttribute('aria-label', label);

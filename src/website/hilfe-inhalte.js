@@ -72,7 +72,7 @@ export const SEITENHILFE = Object.freeze({
   'installieren.html': { titel: 'Auf den Home-Bildschirm', schritte: [
     schritt('installation', 'main h1', 'Wie eine App öffnen', 'Folge der Anleitung für dein Gerät. Die installierte Website bleibt mit demselben Konto nutzbar. Auf iPhone und iPad ist die Home-Bildschirm-Installation auch Voraussetzung für Web-Push.'),
   ] },
-  'index.html': { titel: 'Deine Vereinsseite', schritte: [
+  'index.html': { titel: 'Deine Vereinsseite', ohneKnopf: true, schritte: [
     schritt('start', '.marken-knopf', 'Hier kommst du nach Hause', 'Das Vereinslogo bringt dich immer zur Startseite. Die Zurück-Schaltfläche im Seiteninhalt führt eine Ebene zurück.'),
     schritt('wege', '.nav-knopf, .haupt-nav', 'Die wichtigsten Wege', 'Auf dem Handy öffnest du die Seiten über das Menü. Termine, Absagen, Unterlagen und Ideen sind hier erreichbar. Regeln und Spesen können noch gesperrt sein.'),
     schritt('konto', '[data-konto-knopf]', 'Dein persönlicher Bereich', 'Melde dich mit Vereinskennung und PIN an. Hinter deinem Namen findest du Einstellungen, Quizstatistik, Ausrüstung und deine Anliegen. „Dieses Gerät merken“ ist nur für dein eigenes Gerät gedacht.'),
