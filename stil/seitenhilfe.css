@@ -4,7 +4,7 @@
 .seitenhilfe-dialog::backdrop { background:rgb(15 23 42 / .3); }
 .seitenhilfe-dialog h2 { margin:0 40px 12px 0; font-size:1.25rem; }
 .seitenhilfe-dialog p { line-height:1.6; }
-.seitenhilfe-schliessen { position:absolute; top:12px; right:12px; min-width:44px; min-height:44px; border:0; border-radius:50%; background:var(--flaeche-ruhig); color:var(--marke); font-size:26px; cursor:pointer; }
+.seitenhilfe-schliessen { position:absolute; top:12px; right:12px; } /* Aussehen: stil/x-knopf.css */
 .seitenhilfe-dialog button:not(.seitenhilfe-schliessen) { min-height:44px; border-radius: var(--radius-steuer); padding:10px 14px; font:inherit; cursor:pointer; }
 .seitenhilfe-dialog button:not(.seitenhilfe-schliessen) { border:1px solid #cbd5e1; background:var(--flaeche-ruhig); color:var(--marke); }
 .seitenhilfe-dialog button.seitenhilfe-haupt { background:var(--marke); color:var(--flaeche); }

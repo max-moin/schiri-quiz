@@ -91,13 +91,9 @@ body.video-dialog-offen { overflow: hidden; }
 .video-dialog-primaer-button, .video-dialog-sekundaer-button { min-height: 44px; border-radius: var(--radius-pille); padding: 9px 16px; font-family: inherit; font-size: .82rem; font-weight: var(--gewicht-titel); line-height: 1.2; cursor: pointer; }
 .video-dialog-primaer-button { border: 1px solid var(--marke); background: var(--marke); color: var(--flaeche); }
 .video-dialog-sekundaer-button { border: 1px solid rgb(255 255 255/.35); background: rgb(255 255 255/.08); color: var(--flaeche); }
-.video-gross-schliessen-button {
+.video-gross-schliessen-button { /* Aussehen: stil/x-knopf.css (x-knopf--auf-dunkel) */
   position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 5;
-  min-width: 44px; min-height: 44px; padding: 9px 16px; border: 1px solid rgb(255 255 255/.35);
-  border-radius: var(--radius-pille); background: rgb(15 23 42/.82); color: var(--flaeche); backdrop-filter: blur(6px);
-  font-family: inherit; font-size: .82rem; font-weight: var(--gewicht-stark); cursor: pointer;
 }
-.video-gross-schliessen-button:hover { background: rgb(15 23 42/.95); }
 .video-gross-spieler-halter .video-bedienleiste { padding-bottom: env(safe-area-inset-bottom); }
 .video-gross-spieler-halter .video-abspiel-button, .video-gross-spieler-halter .video-reset-button {
   min-height: 46px; padding: 10px 18px; font-size: .9rem; color: var(--flaeche);
@@ -135,7 +131,7 @@ body.video-dialog-offen { overflow: hidden; }
   .video-gross-spieler-halter .video-spieler-buehne { height: 100%; display: grid; grid-template-columns: minmax(0,1fr) 52px; grid-template-rows: minmax(0,1fr); align-items: center; gap: 6px; }
   .video-gross-spieler-halter .video-spieler-halter { grid-column: 1; grid-row: 1; justify-self: center; width: min(100%, calc((100dvh - 12px) * 16 / 9)); min-height: 0; }
   .video-gross-spieler-halter .video-bedienleiste { grid-column: 2; grid-row: 1; align-self: stretch; flex-direction: column; flex-wrap: nowrap; justify-content: flex-end; padding: 58px 0 max(2px, env(safe-area-inset-bottom)); gap: 8px; }
-  .video-gross-overlay .video-gross-schliessen-button { top: max(6px, env(safe-area-inset-top)); right: max(6px, env(safe-area-inset-right)); width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+  .video-gross-overlay .video-gross-schliessen-button { top: max(6px, env(safe-area-inset-top)); right: max(6px, env(safe-area-inset-right)); }
   .video-gross-spieler-halter .video-abspiel-button, .video-gross-spieler-halter .video-reset-button { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
   .video-gross-overlay .video-button-beschriftung { display: none; }
   .video-gross-spieler-halter .video-status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

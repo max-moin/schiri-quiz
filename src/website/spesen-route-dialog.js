@@ -15,7 +15,7 @@ function leaflet() {
 export function oeffneRoutenhilfe({ ziel, uebernehmen, fetchImpl = fetch }) {
   const vorher = document.activeElement, d = el('dialog', '', 'spesen-route-dialog'), id = `route-${++nummer}`;
   const h = el('h2', 'Routenhilfe · öffentlicher Test'); h.id = id; d.setAttribute('aria-labelledby', id);
-  const x = knopf('Schließen', () => d.close()); x.className = 'spesen-route-schliessen';
+  const x = knopf('', () => d.close()); x.className = 'spesen-route-schliessen x-knopf'; x.setAttribute('aria-label', 'Routenhilfe schließen');
   const info = el('p', 'Testbetrieb: nur öffentliche Orte wie Bahnhof und Sportplatz verwenden. Keine Wohnadresse oder privaten Kartenpunkte eingeben. Wohnort-Routing ist noch nicht freigegeben; dafür Kilometer bitte selbst eintragen.');
   const hinweis = el('p', 'Bei der Ortssuche und Routenberechnung erhält openrouteservice die eingegebenen Orte. Eine zusätzlich geladene OpenStreetMap-Karte erhält IP-Adresse und sichtbaren Kartenausschnitt. Keine automatische Standortabfrage.');
   const zustimmung = el('input'); zustimmung.type = 'checkbox';

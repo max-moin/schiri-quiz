@@ -91,6 +91,10 @@ const REIHENFOLGE = [
   // b-Bausteine, die Seitendateien dahinter nur einbetten, nicht umfaerben.
   "bausteine", "einheit", "hinweise", "vorlagen", "anmeldung", "profil", "einstellungen", "obmann", "spesen", "spesen-team",
   "modus", "quiz-bereiche", "entscheiden", "melden",
+  // "x-knopf" (22.12.2026) hinter allen Fenster-Teilen: der eine runde
+  // Schliessen-Knopf soll ueberall gleich aussehen; die Seitenteile davor
+  // liefern nur noch die Position.
+  "x-knopf",
   // "druckblatt" steht ganz am Ende: es blendet im @media print alles
   // andere aus und muss deshalb nach allem stehen, was es ueberstimmt.
   "druckblatt",

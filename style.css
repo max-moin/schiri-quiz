@@ -1605,27 +1605,7 @@ button {
   margin: 0;
 }
 
-.erklaerung-schliessen-button {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 50%;
-  background: var(--bg-end);
-  color: var(--muted);
-  font-size: 0.95rem;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  transition: background 0.15s, color 0.15s;
-}
-
-.erklaerung-schliessen-button:hover {
-  background: var(--red-light);
-  color: var(--red);
-}
+/* .erklaerung-schliessen-button: Aussehen kommt seit 22.12.2026 aus stil/x-knopf.css. */
 
 .erklaerung-inhalt {
   font-size: 0.94rem;
@@ -2164,20 +2144,8 @@ body.verlassen-dialog-offen {
 }
 
 .video-gross-schliessen-button {
+  /* Aussehen: stil/x-knopf.css (x-knopf--auf-dunkel), 22.12.2026 */
   align-self: flex-end;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: var(--radius-pille);
-  padding: 7px 14px;
-  font-family: inherit;
-  font-size: 0.82rem;
-  font-weight: var(--gewicht-stark);
-  color: var(--flaeche);
-  cursor: pointer;
-}
-
-.video-gross-schliessen-button:hover {
-  background: rgba(255, 255, 255, 0.2);
 }
 
 /* ---------- Vereinskennung / Gast-Zugang (13.07.2026) ---------- */
@@ -2712,12 +2680,6 @@ input.maskiert.sichtbar {
   right: max(12px, env(safe-area-inset-right));
   z-index: 5;
   align-self: auto;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 9px 16px;
-  background: rgba(15, 23, 42, 0.82);
-  border-color: rgba(255, 255, 255, 0.35);
-  backdrop-filter: blur(6px);
 }
 
 /* Die externe Bedienleiste bleibt auch in der Großansicht gut erreichbar,
@@ -2796,12 +2758,6 @@ input.maskiert.sichtbar {
   .video-gross-overlay .video-gross-schliessen-button {
     top: max(6px, env(safe-area-inset-top));
     right: max(6px, env(safe-area-inset-right));
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0;
-    border-radius: 50%;
   }
 
   .video-gross-spieler-halter .video-abspiel-button,

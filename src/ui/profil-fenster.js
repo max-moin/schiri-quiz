@@ -35,7 +35,7 @@
     <div class="erklaerung-popup" role="dialog" aria-modal="true" aria-labelledby="anfrage-formular-titel">
       <div class="erklaerung-kopf">
         <h3 id="anfrage-formular-titel">Ausrüstung anfragen 📋</h3>
-        <button id="anfrage-formular-schliessen-button" class="erklaerung-schliessen-button" type="button" aria-label="Schließen">✕</button>
+        <button id="anfrage-formular-schliessen-button" class="erklaerung-schliessen-button x-knopf" type="button" aria-label="Schließen">✕</button>
       </div>
 
       <div id="anfrage-formular-inhalt">
@@ -125,7 +125,7 @@
     <div class="erklaerung-popup" role="dialog" aria-modal="true" aria-labelledby="rechnung-upload-titel">
       <div class="erklaerung-kopf">
         <h3 id="rechnung-upload-titel">Rechnung hochladen 🧾</h3>
-        <button id="rechnung-upload-schliessen-button" class="erklaerung-schliessen-button" type="button" aria-label="Schließen">✕</button>
+        <button id="rechnung-upload-schliessen-button" class="erklaerung-schliessen-button x-knopf" type="button" aria-label="Schließen">✕</button>
       </div>
 
       <div id="rechnung-upload-inhalt">

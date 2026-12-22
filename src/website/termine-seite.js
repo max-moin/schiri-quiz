@@ -119,7 +119,7 @@ function bestaetigeTerminantwort({ titel, text, bestaetigen, begruendung = false
     const dialog = document.createElement("dialog");
     dialog.className = "termin-dialog termin-bestaetigung";
     dialog.setAttribute('aria-labelledby', 'termin-antwort-titel');
-    dialog.innerHTML = `<form class="termin-vorschlag-form"><div class="dialog-kopf"><h2 id="termin-antwort-titel">${sicher(titel)}</h2><button type="button" class="dialog-schliessen" aria-label="Schließen">×</button></div>
+    dialog.innerHTML = `<form class="termin-vorschlag-form"><div class="dialog-kopf"><h2 id="termin-antwort-titel">${sicher(titel)}</h2><button type="button" class="dialog-schliessen x-knopf" aria-label="Schließen">×</button></div>
       <p>${sicher(text)}</p>
       ${begruendung ? `<label>Warum bist du noch unsicher?<textarea data-unsicher-grund rows="3" maxlength="300" required aria-describedby="termin-antwort-fehler">${sicher(vorbelegung)}</textarea></label>
         <p id="termin-antwort-fehler" class="td-meldung" data-art="fehler" role="alert" hidden></p>` : ''}
@@ -286,7 +286,7 @@ function bindeVorschlag() {
     dialog.className = "termin-dialog";
     dialog.setAttribute('aria-labelledby', 'termin-vorschlag-titel');
     dialog.innerHTML = `<form method="dialog" class="termin-vorschlag-form">
-      <div class="dialog-kopf"><div><span class="wortmarke blau">Vorschlag</span><h2 id="termin-vorschlag-titel">Termin vorschlagen</h2></div><button type="button" class="dialog-schliessen" aria-label="Schließen">×</button></div>
+      <div class="dialog-kopf"><div><span class="wortmarke blau">Vorschlag</span><h2 id="termin-vorschlag-titel">Termin vorschlagen</h2></div><button type="button" class="dialog-schliessen x-knopf" aria-label="Schließen">×</button></div>
       <p class="dialog-hilfe">Der Vorschlag wird nicht sofort veröffentlicht. Der Obmann prüft ihn zuerst.</p>
       <label><span>Titel</span><input name="titel" required minlength="3" maxlength="120" autocomplete="off"></label>
       <div class="formular-reihe"><label><span>Datum</span><input name="datum" type="date" required></label><label><span>Beginn (optional)</span><input name="zeit" type="time"></label></div>

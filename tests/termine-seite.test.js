@@ -139,7 +139,7 @@ test("Terminantworten werden bestätigt und während des Sendens gesperrt", () =
 test("der Terminvorschlag lässt sich auf dem Handy sicher schließen und nur vertikal bewegen", () => {
   const js = ohneKommentare(lies("src/website/termine-seite.js"));
   const css = lies("stil/termine.css").replace(/\/\*[\s\S]*?\*\//g, " ");
-  assert.match(js, /type="button" class="dialog-schliessen"/,
+  assert.match(js, /type="button" class="dialog-schliessen x-knopf"/,
     "das X ist wieder ein impliziter Formular-Submitter");
   assert.match(js, /dialog\.close\("abbrechen"\)/,
     "das X besitzt keinen ausdrücklichen Schließweg");

@@ -14,7 +14,7 @@
 .spesen-route-dialog{box-sizing:border-box;width:min(60rem,calc(100% - 1.5rem));max-height:calc(100dvh - 2rem);overflow:auto;border:0;border-radius:1.2rem;padding:1.5rem;color:#182131;background:white}
 .spesen-route-dialog::backdrop{background:#111827b3}.spesen-route-dialog h2{margin:0 0 1rem}.spesen-route-dialog>p{line-height:1.5;max-width:75ch}
 .spesen-route-dialog .spesen-zustimmung{display:flex;align-items:flex-start;background:#eaf0ff;padding:1rem;border-radius:.8rem;margin:1rem 0}.spesen-zustimmung input{width:24px;min-width:24px;min-height:24px;margin:.1rem .5rem 0 0}
-.spesen-route-schliessen{float:right;margin-left:.5rem}.spesen-route-dialog .spesen-team-raster{clear:both;margin:1rem 0;align-items:start}.spesen-route-dialog .spesen-team-raster>div{display:grid;gap:.6rem}
+.spesen-route-dialog .spesen-route-schliessen{float:right;margin-left:.5rem}.spesen-route-dialog .spesen-team-raster{clear:both;margin:1rem 0;align-items:start}.spesen-route-dialog .spesen-team-raster>div{display:grid;gap:.6rem}
 .spesen-route-dialog>button,.spesen-route-dialog>select{margin:.4rem .3rem .4rem 0}.spesen-route-treffer{display:grid;gap:.4rem}.spesen-route-auswahl{font-size:.9rem;color:#46536a}
 .spesen-routenkarte{height:340px;max-height:55dvh;border-radius:.8rem;border:1px solid var(--marke-hell);margin:1rem 0}.spesen-route-status{font-weight:var(--gewicht-stark)}.spesen-route-ergebnis{padding:1rem;background:#eaf0ff;border-radius:.8rem}
 #spesenWerkzeug>[hidden]{display:none!important}

@@ -143,7 +143,7 @@ export function starteSzenenSpiel({ stand, entwuerfe = new Map(), speichern, cli
     }
   }
   function bildschirmAktionen() {
-    return '<div class="sc-spiel-aktionen"><button data-aktion="vollbild" hidden>Vollbild</button><button class="sc-schliessen" data-aktion="schliessen" aria-label="Runde schließen"' + (busy ? ' disabled' : '') + '>✕</button></div>';
+    return '<div class="sc-spiel-aktionen"><button data-aktion="vollbild" hidden>Vollbild</button><button class="sc-schliessen x-knopf" data-aktion="schliessen" aria-label="Runde schließen"' + (busy ? ' disabled' : '') + '>✕</button></div>';
   }
   function drehen() {
     if (!aktiv || schritt === "text" || schritt === "fertig") return;

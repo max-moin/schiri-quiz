@@ -32,7 +32,7 @@
 
   const GERUEST = `
     <div class="anmelde-karte">
-      <button type="button" class="anmelde-schliessen" data-schliessen aria-label="Anmeldefenster schliessen">&times;</button>
+      <button type="button" class="anmelde-schliessen x-knopf" data-schliessen aria-label="Anmeldefenster schließen">&times;</button>
 
       <h2 class="anmelde-titel" data-titel>Anmelden</h2>
       <p class="anmelde-grund" data-grund hidden></p>

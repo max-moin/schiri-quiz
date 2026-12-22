@@ -16,7 +16,7 @@ export function zeichneJokerVorrat(doc,basis){
  dialog.addEventListener('close',()=>{if(trigger?.isConnected)trigger.focus();});
  dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();});
  function oeffnen(button,titel,inhalt){
-  trigger=button;const x=el(doc,'button','abzeichen-schliessen','×');x.type='button';x.autofocus=true;x.setAttribute('aria-label','Schließen');x.addEventListener('click',()=>dialog.close());
+  trigger=button;const x=el(doc,'button','abzeichen-schliessen x-knopf','×');x.type='button';x.autofocus=true;x.setAttribute('aria-label','Schließen');x.addEventListener('click',()=>dialog.close());
   const h=el(doc,'h2','',titel);h.id='joker-info-titel';dialog.replaceChildren(x,h,...inhalt);dialog.showModal();
  }
  const anzahl=Array.isArray(basis?.joker)?basis.joker.length:0,raster=el(doc,'div','joker-raster');
