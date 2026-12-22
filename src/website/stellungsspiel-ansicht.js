@@ -22,7 +22,7 @@
 //  jedes Wischen zum Scrollen den Schiri mitbewegen. Nach dem Prüfen schließt
 //  das Vollbild, die Auflösung steht wieder auf der normalen, scrollbaren Seite.
 // ============================================================
-import {Q, DIAGONALE, STRAFRAUMECKE, erzeugeSzene, bewerte, karte, bewerteAssistent, naeherAssistent, deckungsschatten, startIdeal, beschreibung, mix, klemme} from "./stellungsspiel-logik.js";
+import {Q, DIAGONALE, STRAFRAUMECKE, erzeugeSzene, bewerte, karte, bewerteAssistent, naeherAssistent, deckungsschatten, beschreibung, mix, klemme} from "./stellungsspiel-logik.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const RUNDE = 5;
@@ -98,7 +98,6 @@ const GERUEST = `
       <li><i class="tp-legende-gut"></i>Alle Regeln erfüllt</li>
       <li><i class="tp-legende-knapp"></i>Knapp daneben</li>
       <li data-st="legende-schatten"><i class="tp-legende-schatten"></i>Deckungsschatten</li>
-      <li data-st="legende-start"><i class="tp-legende-start"></i>Guter Platz zu Beginn</li>
       <li data-st="legende-diag"><i class="tp-legende-diag"></i>Diagonale</li>
       <li data-st="legende-ar"><i class="tp-legende-ar"></i>Richtige Höhe der Assistenten</li>
     </ul>
@@ -217,7 +216,12 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
       text(lx, ly, "Foul", "tp-foul-text", g);
     }
     const [bx, by] = T(lage(s.ball, t));
-    el("circle", {cx: bx, cy: by, r: 2.4, class: "tp-ball-hof"}, g);
+    // Leuchtring nur auf dem Standbild vor dem Abspielen, damit man den Ball
+    // nicht suchen muss. Danach verrät ihn die Bewegung (Max, 22.12.).
+    if (st.phase === "start" && !st.spielt) {
+      el("circle", {cx: bx, cy: by, r: 3.6, class: "tp-ball-leuchten"}, g);
+      el("circle", {cx: bx, cy: by, r: 2.6, class: "tp-ball-ring"}, g);
+    }
     el("circle", {cx: bx, cy: by, r: .95, class: "tp-ball"}, g);
   }
 
@@ -327,10 +331,6 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
       const schatten = el("g", {"clip-path": "url(#tp-feldrand)", class: "tp-schatten"}, l);
       for (const keil of deckungsschatten(st.szene, 30, 25)) el("path", {d: "M" + keil.map((q) => T(q).join(" ")).join("L") + "z"}, schatten);
     }
-    if (b.liste.some((r) => r.id === "erreichbar") && st.schiri) {
-      const [x, y] = T(startIdeal(st.szene, st.schiri));
-      el("circle", {cx: x, cy: y, r: 2.2, class: "tp-startplatz"}, l);
-    }
     if (b.liste.some((r) => r.id === "diagonale")) {
       const [a, e] = DIAGONALE.map(T);
       el("line", {x1: a[0], y1: a[1], x2: e[0], y2: e[1], class: "tp-diag"}, l);
@@ -422,7 +422,6 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     }));
     $("legende-diag").hidden = !b.liste.some((r) => r.id === "diagonale");
     $("legende-schatten").hidden = !b.liste.some((r) => r.id === "sicht");
-    $("legende-start").hidden = !b.liste.some((r) => r.id === "erreichbar");
     $("legende-ar").hidden = s.allein;
     $("widerspruch").hidden = raster.best.punkte >= 85;
     const regeln = b.liste.map(regelZeile);

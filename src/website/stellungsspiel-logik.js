@@ -358,6 +358,13 @@ const rampe = (v, null0, voll0, voll1, null1) => v <= null0 || v >= null1 ? 0 : 
 // Nur nach oben begrenzt: bis "voll" 100, ab "null" 0.
 const hoechstens = (v, voll, null1) => v <= voll ? 100 : v >= null1 ? 0 : (null1 - v) / (null1 - voll) * 100;
 
+// Kreuzen sich die Strecken a–b und c–d? (echt, nicht nur berühren)
+function schneidet(a, b, c, d) {
+  const kreuz = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  const d1 = kreuz(c, d, a), d2 = kreuz(c, d, b), d3 = kreuz(a, b, c), d4 = kreuz(a, b, d);
+  return d1 * d2 < 0 && d3 * d4 < 0;
+}
+
 function aufSegment(p, a, b) {
   const v = [b[0] - a[0], b[1] - a[1]], w = [p[0] - a[0], p[1] - a[1]];
   const t = klemme((w[0] * v[0] + w[1] * v[1]) / (v[0] * v[0] + v[1] * v[1] || 1), 0, 1);
@@ -385,14 +392,18 @@ function regeln(s, p) {
       text: imLaufweg ? "Ein Spieler läuft genau auf dich zu (Pfeil): Gleich rennt er in dich hinein, oder du musst ausweichen." : "Kein Spieler läuft gerade in deine Richtung.",
       quelle: Q.lb116 + "; " + Q.praxis, art: "dfb"});
     if (!s.start) {
-      // Erreichbar: Ein Schiri ist nicht schneller als die Spieler. Gemessen wird
-      // vom nächsten guten Platz zu Beginn der Szene (Kreis in der Auflösung).
-      // Bei schnellem Spiel (Konter) läuft auch der Schiri weiter; dafür darf er
-      // dann hinter dem Ball bleiben (Regel "Mit dem Spiel").
-      const weit = abst(p, startIdeal(s, p)), reicht = Math.round(Math.max(16, abst(s.ball[0], s.ball[2]) + 2));
-      out.push({id: "erreichbar", name: "In der Zeit erreichbar", gew: 14, wert: rampe(weit, -1, 0, reicht, reicht + 12),
-        text: weit > reicht ? `Vom nächsten guten Platz zu Beginn der Szene (Kreis im Feld) sind es etwa ${Math.round(weit)} Meter. Das schafft ein Schiri in drei Sekunden nicht.` : "Von einem guten Platz zu Beginn der Szene (Kreis im Feld) kommst du hier rechtzeitig hin.",
-        quelle: Q.lb116 + "; " + Q.praxis, art: "zahl", zahl: `hier höchstens ${reicht} Meter vom nächsten guten Platz zu Beginn der Szene, etwa drei Sekunden Laufweg`});
+      // Erreichbar: Ein Kreisliga-Schiri ist langsamer als die Spieler (Max, 22.12.).
+      // Gemessen wird vom nächsten guten Platz zu Beginn der Szene. Der wird nicht
+      // angezeigt, er dient nur der Rechnung. Der Weg dorthin darf nicht quer durchs
+      // Spiel führen: nicht über die Bahn des Balls und nicht über die Linie Ball–Tor.
+      const von = startIdeal(s, p), weit = abst(p, von);
+      const tempo = abst(s.ball[0], s.ball[2]), reicht = Math.round(Math.max(10, .6 * tempo + 4));
+      const quer = schneidet(von, p, s.ball[0], s.ball[2]) || schneidet(von, p, ball, TOR);
+      out.push({id: "erreichbar", name: "In der Zeit erreichbar", gew: 14, wert: quer ? 20 : rampe(weit, -1, 0, reicht, reicht + 10),
+        text: quer ? "Dein Weg hierher führt quer durchs Spiel: über die Bahn des Balls oder zwischen Ball und Tor hindurch. Ein Schiri läuft außen herum mit."
+          : weit > reicht ? `Von einem guten Platz zu Beginn der Szene sind es hierher etwa ${Math.round(weit)} Meter. Das ist ein Sprint, den in der Kreisliga kaum ein Schiri schafft, schon gar nicht schneller als die Spieler.`
+          : "Von einem guten Platz zu Beginn der Szene kommst du hier ohne Sprint hin.",
+        quelle: Q.lb116 + "; " + Q.praxis, art: "zahl", zahl: `hier höchstens ${reicht} Meter in der Szene, ohne quer durchs Spiel zu laufen`});
     }
   }
 
@@ -458,7 +469,9 @@ function regeln(s, p) {
 
   // Ohne Assistenten im letzten Drittel geht die Abseitslinie vor: Dann darf
   // man auch neben oder leicht vor dem Ball stehen.
-  const abseitsVorrang = s.allein && ball[0] > 70 && ball[0] <= 92;
+  // Früher durfte man ohne Assistenten im letzten Drittel neben oder vor den Ball,
+  // um an die Abseitslinie zu kommen. Max (22.12.): läuferisch unrealistisch.
+  const abseitsVorrang = false;
   if (s.bewegt) {
     const v = [p[0] - ball[0], p[1] - ball[1]], l = Math.hypot(...v) || 1;
     const cos = -(v[0] * s.richtung[0] + v[1] * s.richtung[1]) / l;   // 1 = genau dahinter
@@ -494,9 +507,15 @@ function regeln(s, p) {
     text: "Nicht zwischen Ball und anspielbaren Mitspielern stehen, sonst störst du den Spielaufbau oder wirst angeschossen.", quelle: Q.lb69, art: "dfb"});
 
   const imStrafraum = p[0] > 88.5 && p[1] > 13.84 && p[1] < 54.16;
-  const vorDemTor = p[0] > 74 && p[0] <= 88.5 && Math.abs(p[1] - 34) < 13;
-  out.push({id: "zone", name: imStrafraum ? "Nicht in den Strafraum" : "Raum vor dem Strafraum frei", gew: 12, wert: imStrafraum ? 10 : vorDemTor ? 0 : 100,
-    text: imStrafraum ? "Im Strafraum stehst du in der Flugbahn von Flanken und Schüssen. " + (s.allein ? "Bleib an der Strafraumgrenze und schau von dort hinein." : "Den Blick von der Torlinie hat der Assistent; du brauchst den anderen Blick, von der Strafraumgrenze.") : "Den Raum direkt vor dem Strafraum meiden: Dort laufen Spieler, Pässe und Schüsse.",
+  // Ist das Spiel schon am Strafraum, gehört der Schiri dorthin (Max, 22.12.):
+  // Dann zählt nur noch, nicht in der Schussbahn zwischen Ball und Tor zu stehen.
+  const spielAmStrafraum = ball[0] > 75;
+  const schussbahn = aufSegment(p, ball, TOR) < 4 && p[0] > ball[0] - 2;
+  const vorDemTor = p[0] > 74 && p[0] <= 88.5 && Math.abs(p[1] - 34) < 13 && (!spielAmStrafraum || schussbahn);
+  out.push({id: "zone", name: imStrafraum ? "Nicht in den Strafraum" : spielAmStrafraum ? "Nicht in der Schussbahn" : "Raum vor dem Strafraum frei", gew: 12, wert: imStrafraum ? 10 : vorDemTor ? 0 : 100,
+    text: imStrafraum ? "Im Strafraum stehst du in der Flugbahn von Flanken und Schüssen. " + (s.allein ? "Bleib an der Strafraumgrenze und schau von dort hinein." : "Den Blick von der Torlinie hat der Assistent; du brauchst den anderen Blick, von der Strafraumgrenze.")
+      : spielAmStrafraum ? (vorDemTor ? "Du stehst zwischen Ball und Tor: genau dort, wo gleich geschossen wird." : "Das Spiel ist am Strafraum, also bist du in der Nähe, aber nicht zwischen Ball und Tor.")
+      : "Den Raum direkt vor dem Strafraum meiden, solange das Spiel noch weiter weg ist: Dort laufen Spieler, Pässe und Schüsse.",
     quelle: Q.lb61 + "; " + Q.kreis + "; " + Q.praxis, art: "dfb"});
 
   // Drei Längszonen: Zone 1 an der Seitenlinie, Zone 2 Halbfeld, Zone 3 Mitte.
@@ -514,9 +533,12 @@ function regeln(s, p) {
     const imDrittel = ball[0] > 70;
     const anGrundlinie = ball[0] > 92;
     out.push({id: "abseits", name: imDrittel ? "Abseits selbst sehen" : "Spiel vor dir", gew: 20,
-      wert: imDrittel && !anGrundlinie ? rampe(Math.abs(p[0] - s.abseitslinie), -1, 0, 6, 15) : 100,
-      text: anGrundlinie ? "Der Ball ist an der Grundlinie, damit gibt es kaum noch Abseits. Jetzt zählt der Blick in den Strafraum." : imDrittel ? "Ohne neutrale Assistenten musst du Abseits selbst beurteilen und dafür nah an die Höhe des vorletzten Verteidigers. Vereinsassistenten zeigen normalerweise nur Aus an." : "Ohne Assistenten: das Spiel immer vor dir, nie den Rücken zuwenden.",
-      quelle: Q.kreis + "; " + Q.lb61, art: imDrittel && !anGrundlinie ? "zahl" : "dfb", zahl: "höchstens 6 Meter neben der Abseitslinie"});
+      // Steht die Abwehr schon im Strafraum, zählt die Strafraumgrenze (dort hinein geht der Schiri nicht).
+      // Nur ungefähr auf Höhe, kein grober Fehler: Niemand sprintet in der
+      // Kreisliga an die Abseitslinie (Max, 22.12.).
+      wert: imDrittel && !anGrundlinie ? rampe(Math.abs(p[0] - Math.min(s.abseitslinie, 88)), -1, 0, 15, 28) : 100, weich: true,
+      text: anGrundlinie ? "Der Ball ist an der Grundlinie, damit gibt es kaum noch Abseits. Jetzt zählt der Blick in den Strafraum." : imDrittel ? "Ohne neutrale Assistenten beurteilst du Abseits selbst. Dafür reicht es, ungefähr auf Höhe des vorletzten Verteidigers zu sein; ganz an die Linie musst du nicht. Vereinsassistenten zeigen normalerweise nur Aus an." : "Ohne Assistenten: das Spiel immer vor dir, nie den Rücken zuwenden.",
+      quelle: Q.kreis + "; " + Q.lb61, art: imDrittel && !anGrundlinie ? "zahl" : "dfb", zahl: "höchstens 15 Meter von der Höhe des vorletzten Verteidigers"});
   } else {
     // Der Assistent hat eine feste Position (Höhe vorletzter Verteidiger an der
     // Seitenlinie). Der Schiri ergänzt ihn mit einem anderen Blickwinkel.

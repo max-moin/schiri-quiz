@@ -188,7 +188,7 @@ test("der beste Platz ist vom guten Startplatz aus in der Zeit erreichbar", () =
     const best = karte(s, 2).best;
     if (best.punkte < 85) continue;
     // Die Regel läuft nach der Grenze weich aus; ein, zwei Meter drüber sind noch gut.
-    const reicht = Math.max(16, abst(s.ball[0], s.ball[2]) + 2);
+    const reicht = Math.max(10, .6 * abst(s.ball[0], s.ball[2]) + 4);
     assert.ok(abst(best.p, startIdeal(s, best.p)) <= reicht + 3, `${s.seed} ${s.art}: bester Platz zu weit vom Start`);
   }
 });
@@ -217,4 +217,36 @@ test("Rudel: der nähere Assistent darf aufs Feld", async () => {
     const anderer = k === "ar1" ? "ar2" : "ar1";
     assert.ok(abst(s.ort, [s[k], y[k]]) <= abst(s.ort, [s[anderer], y[anderer]]));
   }
+});
+
+// ---------- Rückmeldung vom 22.12., 21 Uhr ----------
+
+test("ohne Assistenten: 12 Meter neben der Abseitshöhe ist kein Fehler", () => {
+  for (const s of szenen.filter((s) => s.allein && ["Angriff", "Flügel"].includes(s.art) && s.ball[2][0] > 72 && s.ball[2][0] < 90).slice(0, 20)) {
+    const p = [s.abseitslinie - 12, s.ball[2][1] < 34 ? 40 : 28];
+    const r = regeln(s, p).find((r) => r.id === "abseits");
+    assert.ok(r.wert >= 90 && r.weich, `${s.seed}: Abseitsregel zu streng (${r.wert})`);
+  }
+});
+
+test("der beste Platz verlangt keinen Weg quer durchs Spiel", () => {
+  for (const s of szenen.filter((s) => ["Aufbau", "Angriff", "Konter", "Flügel"].includes(s.art)).slice(0, 40)) {
+    const best = karte(s, 2).best;
+    if (best.punkte < 85) continue;
+    const r = regeln(s, best.p).find((r) => r.id === "erreichbar");
+    assert.ok(r.wert > 50, `${s.seed} ${s.art}: Weg zum besten Platz quer durchs Spiel oder zu weit`);
+  }
+});
+
+test("Spiel am Strafraum: nah dran vor dem Strafraum ist erlaubt, nur nicht zwischen Ball und Tor", () => {
+  let geprueft = 0;
+  for (const s of szenen.filter((s) => ["Angriff", "Flügel"].includes(s.art) && s.ball[2][0] > 76 && s.ball[2][0] < 88).slice(0, 20)) {
+    const ball = s.ball[2], seitlich = [ball[0] - 4, ball[1] + (ball[1] < 34 ? 9 : -9)];
+    if (Math.abs(seitlich[1] - 34) >= 13) continue;
+    assert.equal(regeln(s, seitlich).find((r) => r.id === "zone").wert, 100, `${s.seed}: seitlich vom Ball vor dem Strafraum bestraft`);
+    const davor = [ball[0] + (105 - ball[0]) * .3, ball[1] + (34 - ball[1]) * .3];
+    if (davor[0] <= 88.5 && Math.abs(davor[1] - 34) < 13) assert.equal(regeln(s, davor).find((r) => r.id === "zone").wert, 0, `${s.seed}: Schussbahn nicht erkannt`);
+    geprueft += 1;
+  }
+  assert.ok(geprueft > 3);
 });

@@ -148,7 +148,8 @@ html.tp-vollbild-offen { overflow: hidden; }
 .tp-nummer.tp-ang { fill: var(--marke-dunkel); stroke: none; }
 .tp-nummer.tp-abw { fill: var(--marke-dunkel); stroke: none; }
 .tp-ball { fill: var(--flaeche); stroke: var(--marke-dunkel); stroke-width: .3; }
-.tp-ball-hof { fill: none; stroke: var(--flaeche); stroke-width: .4; opacity: .85; }
+.tp-ball-leuchten { fill: var(--ball-markierung); opacity: .35; }
+.tp-ball-ring { fill: none; stroke: var(--ball-markierung); stroke-width: .7; }
 .tp-pfeil { stroke: var(--flaeche); stroke-width: .3; opacity: .7; }
 .tp-spitze { fill: var(--flaeche); }
 /* Schiri schwarz wie auf dem Platz (Rot gehört den Karten), Abwehr hellblau,
@@ -165,7 +166,6 @@ html.tp-vollbild-offen { overflow: hidden; }
 .tp-schiene-rot { stroke: var(--red); }
 .tp-schiene-gelb { stroke: var(--karte-gelb); }
 .tp-schatten { fill: var(--marke-dunkel); opacity: .3; }
-.tp-startplatz { fill: none; stroke: var(--flaeche); stroke-width: .45; stroke-dasharray: 1 .8; }
 .tp-arziel { fill: none; stroke: var(--karte-gelb); stroke-width: .5; stroke-dasharray: 1 .8; }
 .tp-pfeil-rudel { stroke-dasharray: 1 .7; opacity: .9; }
 .tp-foul-ring { fill: none; stroke: var(--flaeche); stroke-width: .4; stroke-dasharray: 1.2 .9; }
@@ -214,7 +214,6 @@ html.tp-vollbild-offen { overflow: hidden; }
 .tp-legende-diag { border-top: 2px dashed var(--marke-hell); }
 .tp-legende-ar { border-top: 2px dashed var(--karte-gelb); }
 .tp-legende-schatten { background: var(--marke-dunkel); opacity: .45; }
-.tp-legende .tp-legende-start { width: 12px; height: 12px; border: 2px dashed var(--marke-hell); border-radius: 50%; }
 .tp-widerspruch { grid-column: 1 / -1; margin: 0; padding: var(--abstand-3); border-radius: var(--radius-steuer); background: var(--karte-gelb-hell); line-height: 1.5; }
 
 /* ---------- Rückmeldung: ein Tipp genügt ---------- */
