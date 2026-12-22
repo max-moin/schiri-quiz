@@ -55,12 +55,13 @@
       <div id="bf-bereich" hidden>
         <section id="bf-studie" class="tp-karte tp-studie" aria-labelledby="bf-studie-titel" hidden>
           <ol class="tp-studie-schritte" aria-label="Ablauf der Testphase">
-            <li data-studie="ausgang">Ausgangswert</li>
-            <li data-studie="training">Training</li>
-            <li data-studie="abschluss">Abschluss</li>
+            <li data-studie="ausgang"><span class="tp-studie-name">Ausgangswert<small data-studie-zahl></small></span><span class="tp-studie-balken" data-studie-balken="3"></span></li>
+            <li data-studie="training"><span class="tp-studie-name">Training<small data-studie-zahl></small></span><span class="tp-studie-balken" data-studie-balken="4"></span></li>
+            <li data-studie="abschluss"><span class="tp-studie-name">Abschluss<small data-studie-zahl></small></span><span class="tp-studie-balken" data-studie-balken="3"></span></li>
           </ol>
           <h2 id="bf-studie-titel" class="b-unter"></h2>
           <p id="bf-studie-text"></p>
+          <div class="tp-heute" id="bf-heute" role="group" aria-label="Heute zu erledigen" hidden></div>
         </section>
 
         <div id="bf-wurzel"></div>

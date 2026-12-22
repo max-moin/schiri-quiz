@@ -59,8 +59,9 @@ export function studienstand(zeilen, heute = new Date()) {
     return {
       phase: "training",
       tag: Math.max(1, Math.round((alsDatum(heuteTag).getTime() - trainingStart) / TAG_MS) + 1),
+      woche: Math.min(4, Math.ceil(Math.max(1, Math.round((alsDatum(heuteTag).getTime() - trainingStart) / TAG_MS) + 1) / 7)),
       von: TRAININGSTAGE,
-      dieseWoche, ziel: PRO_WOCHE,
+      dieseWoche, ziel: PRO_WOCHE, heuteTeil3: !offen.includes(3),
       abschlussAb: tagVon(trainingEnde),
     };
   }

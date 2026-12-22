@@ -1,26 +1,43 @@
 // ============================================================
 //  Blickfeld: Wahrnehmungstest nach dem Muster des UFOV-Tests
 // ------------------------------------------------------------
-//  Teil 1 nur Mitte (Gelb oder Gelb-Rot), Teil 2 dazu ein Ball am Rand,
-//  Teil 3 dazu weiße Störscheiben. Die Anzeigezeit passt sich an:
+//  Teil 1 nur Mitte (Gelb, Gelb-Rot oder Rot), Teil 2 dazu ein Ball am Rand,
+//  dessen Richtung und Abstand (nah oder weit) man angeben muss, Teil 3
+//  statt dessen weiße Störscheiben (nur die Richtung zählt).
+//  Schwerer seit 22.12.2026: Max schaffte Teil 1 und 2 fehlerfrei bis 17 ms
+//  (ein Bild bei 60 Hz, tiefer geht es nicht). Darum drei Karten statt zwei
+//  (Raten nur noch 33 %), in Teil 2 auch nah oder weit, und eine dichte
+//  Maske aus Karten und Bällen, die das Nachbild wirklich überdeckt. Die Anzeigezeit passt sich an:
 //  zwei richtig in Folge kürzer, ein Fehler länger (pendelt bei etwa
 //  70 % Treffern). Der Wert ist der Schnitt der letzten sechs Wendepunkte.
 //  Simulation am 20.12.2026: Bei 24 Durchgängen streut der Wert um etwa
 //  ±15 % von Runde zu Runde.
 //  Ein Durchlauf läuft im Vollbild (wie das Stellungsspiel), damit Fläche
 //  und Antwortknöpfe zugleich auf jedes Handy passen und niemand zwischen
-//  zwei Bildern scrollen muss. Das X oder Escape bricht ab (Max, 22.12.).
+//  zwei Bildern scrollen muss. Das X oder Escape pausiert (Max, 22.12.):
+//  weiter, später weitermachen, abbrechen, und nur in den ersten zwei
+//  Durchgängen neu starten (danach nicht mehr, sonst könnte man so lange
+//  neu anfangen, bis ein guter Wert kommt). Der unterbrochene Durchgang
+//  zählt nicht, nach der Pause kommt ein neues Bild mit Countdown.
 // ============================================================
 
 export const DURCHGAENGE = 24;
 export const STARTZEIT = 250;
 const RICHTUNGEN = 8, RINGE = [24, 41];
 const LIGEN = [[400, "Kreisklasse"], [250, "Kreisliga"], [160, "Bezirksliga"], [110, "Landesliga"], [75, "Oberliga"], [50, "Regionalliga"], [35, "3. Liga"], [25, "Bundesliga"], [0, "WM-Finale"]];
-const FAKTOR = {1: .45, 2: 1, 3: 1.7};
+// Grobe Schätzung, bis es Werte von mehreren Personen gibt.
+const FAKTOR = {1: .7, 2: 1.4, 3: 1.7};
+export const KARTEN = ["gelb", "gelbrot", "rot"];
 export const TEILE = {
-  1: "In der Mitte blitzt eine Karte auf. Gelb oder Gelb-Rot?",
-  2: "Wie Teil 1, und gleichzeitig blitzt irgendwo am Rand ein Ball auf, nah oder weit außen. Danach: Karte und Richtung des Balls.",
-  3: "Wie Teil 2, aber zwischen vielen weißen Scheiben. Nur der echte Ball mit Muster zählt.",
+  1: "In der Mitte blitzt eine Karte auf. Gelb, Gelb-Rot oder Rot?",
+  2: "Wie Teil 1, und gleichzeitig blitzt am Rand ein Ball auf. Danach: Karte, und wo der Ball war (Richtung und ob nah oder weit).",
+  3: "Karte in der Mitte und ein Ball am Rand, versteckt zwischen vielen weißen Scheiben. Nur der echte Ball mit Muster zählt, die Richtung reicht.",
+};
+// Was im Vollbild vor dem Countdown steht: ein Satz, was gleich passiert.
+const VORAB = {
+  1: "Gleich blitzt in der Mitte kurz eine Karte auf. Schau nur auf den Punkt.",
+  2: "Gleich blitzt eine Karte in der Mitte auf und ein Ball am Rand. Schau auf den Punkt, nicht zum Rand.",
+  3: "Gleich blitzt eine Karte auf und ein Ball zwischen vielen Scheiben. Schau auf den Punkt.",
 };
 
 export const ligaFuer = (ms, teil) => LIGEN.find(([grenze]) => ms >= grenze * FAKTOR[teil])[1];
@@ -56,8 +73,16 @@ export function richtungAusTipp(x, y) {
   return ((Math.round((Math.atan2(y, x) + Math.PI / 2) / (2 * Math.PI / RICHTUNGEN)) % RICHTUNGEN) + RICHTUNGEN) % RICHTUNGEN;
 }
 
+// Teil 2: Ort als Nummer 0–15 (Ring innen 0–7, außen 8–15). Teil 3: nur die Richtung 0–7.
+export const ortNummer = (a, teil) => teil === 2 ? a.ort + (a.ring === RINGE[1] ? 8 : 0) : a.ort;
+export function ortAusTipp(x, y, teil) {
+  const r = richtungAusTipp(x, y);
+  if (r === null || teil !== 2) return r;
+  return r + (Math.hypot(x, y) > (RINGE[0] + RINGE[1]) / 2 ? 8 : 0);
+}
+
 export function neueAufgabe(teil, zufall = Math.random) {
-  const a = {karte: zufall() < .5 ? "gelb" : "gelbrot"};
+  const a = {karte: KARTEN[Math.floor(zufall() * KARTEN.length)]};
   if (teil >= 2) { a.ort = Math.floor(zufall() * RICHTUNGEN); a.ring = RINGE[Math.floor(zufall() * RINGE.length)]; }
   if (teil === 3) {
     a.stoerer = [];
@@ -87,7 +112,7 @@ const GERUEST = `
       <p class="tp-hud-unter" data-bf="beschreibung"></p>
     </div>
     <div class="tp-hud-zahl"><strong data-bf="zeit">–</strong><span>Anzeigezeit</span></div>
-    <button type="button" class="x-knopf x-knopf--auf-dunkel" data-bf="zu" aria-label="Test abbrechen" hidden>×</button>
+    <button type="button" class="x-knopf x-knopf--auf-dunkel" data-bf="zu" aria-label="Pause" hidden>×</button>
   </div>
   <progress class="tp-balken" data-bf="balken" max="${DURCHGAENGE}" value="0" aria-label="Durchgang"></progress>
   <div class="tp-buehne"><canvas data-bf="flaeche" aria-label="Anzeigefläche des Blickfeld-Tests"></canvas></div>
@@ -95,10 +120,20 @@ const GERUEST = `
   <div class="tp-aktionen" data-bf="start-reihe">
     <button type="button" class="tp-knopf" data-bf="start">Teil 1 starten</button>
     <button type="button" class="tp-knopf-neben" data-bf="beispiel">Beispiel in Zeitlupe</button>
+    <button type="button" class="tp-knopf-neben" data-bf="verwerfen" hidden>Runde abbrechen</button>
+  </div>
+  <div class="tp-pause" data-bf="pausemenue" role="group" aria-labelledby="tp-pause-titel" hidden>
+    <p class="tp-pause-titel" id="tp-pause-titel">Pause</p>
+    <p class="tp-pause-stand" data-bf="pause-stand"></p>
+    <button type="button" class="tp-knopf" data-bf="weiter">Weiter</button>
+    <button type="button" class="tp-knopf-neben" data-bf="neu">Neu starten</button>
+    <button type="button" class="tp-knopf-neben" data-bf="spaeter">Später weitermachen</button>
+    <button type="button" class="tp-knopf-neben" data-bf="verwerfen-pause">Runde abbrechen</button>
   </div>
   <div class="tp-kartenwahl" data-bf="karten" hidden>
     <button type="button" class="tp-kartenknopf tp-gelb" data-bf="gelb"><i></i>Gelb</button>
     <button type="button" class="tp-kartenknopf tp-gelbrot" data-bf="gelbrot"><i></i>Gelb-Rot</button>
+    <button type="button" class="tp-kartenknopf tp-rot" data-bf="rot"><i></i>Rot</button>
   </div>
 </section>
 <section class="tp-karte tp-bf-ergebnis" data-bf="ergebnis" aria-live="polite" hidden>
@@ -114,9 +149,10 @@ const ANWEISUNG = {
   start: "Blick auf den Punkt in der Mitte. Starte, wenn du bereit bist.",
   zeigen: "Blick auf die Mitte …",
   karte: "Welche Karte war es?",
-  ort: "Wo war der Ball? Tippe auf eine der acht Stellen.",
+  ort: "Wo war der Ball? Tippe auf die Stelle.",
   pause: "",
   ende: "Fertig. Noch einmal, oder ein anderer Teil?",
+  unterbrochen: "Pausiert. Du kannst die Runde fortsetzen oder abbrechen.",
 };
 
 /**
@@ -150,8 +186,37 @@ export function erstelleBlickfeld({ wurzel, beiFertig }) {
     ctx.fillStyle = F.grund; ctx.fillRect(0, 0, 100, 100);
     ctx.strokeStyle = F.feld; ctx.lineWidth = .3;
     for (const r of [24, 41]) { ctx.beginPath(); ctx.arc(50, 50, r, 0, 7); ctx.stroke(); }
+    if (["start", "ende", "unterbrochen"].includes(z.phase)) beispielBild();
     ctx.fillStyle = F.weiss; ctx.beginPath(); ctx.arc(50, 50, .8, 0, 7); ctx.fill();
   }
+
+  // Ruhebild vor dem Start: blass, was gleich aufblitzt, mit Beschriftung.
+  // Viele lesen den Text nicht; das Bild erklärt es ohne Lesen (Max, 22.12.).
+  function beispielBild() {
+    ctx.save(); ctx.globalAlpha = .45;
+    if (z.teil === 3) for (const [x, y] of neueAufgabe(3, () => .37).stoerer.filter((_, i) => i % 3 === 0)) scheibe(x, y, false);
+    ctx.fillStyle = F.gelb; ctx.fillRect(47.8, 46.6, 4.4, 6.4);
+    ctx.fillStyle = F.rot; ctx.beginPath(); ctx.moveTo(52.2, 46.6); ctx.lineTo(52.2, 53); ctx.lineTo(47.8, 53); ctx.closePath(); ctx.fill();
+    if (z.teil >= 2) scheibe(...punkt(1, RINGE[1]), true);
+    ctx.restore();
+    ctx.font = "600 3.6px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = F.leise;
+    ctx.fillText("Welche Karte?", 50, 58);
+    if (z.teil >= 2) { const [x, y] = punkt(1, RINGE[1]); ctx.fillText(z.teil === 2 ? "Wo, nah oder weit?" : "Welche Richtung?", x - 4, y + 6); }
+  }
+
+  // Countdown im Vollbild: groß 3, 2, 1, damit niemand überrascht startet.
+  const countdown = () => new Promise((fertig) => {
+    const lauf = z.lauf;
+    const schritt = (n) => {
+      if (lauf !== z.lauf) return;
+      if (!n) { fertig(); return; }
+      ctx.fillStyle = F.grund; ctx.fillRect(0, 0, 100, 100);
+      ctx.font = "700 30px Poppins, Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = F.gelb; ctx.fillText(String(n), 50, 52);
+      setTimeout(() => schritt(n - 1), 800);
+    };
+    schritt(3);
+  });
 
   function scheibe(x, y, ball) {
     ctx.fillStyle = F.weiss; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 7); ctx.fill();
@@ -165,32 +230,48 @@ export function erstelleBlickfeld({ wurzel, beiFertig }) {
     ctx.fillStyle = F.grund; ctx.fillRect(0, 0, 100, 100);
     for (const [x, y] of a.stoerer || []) scheibe(x, y, false);
     ctx.save(); ctx.beginPath(); ctx.roundRect(47.8, 46.6, 4.4, 6.4, .6); ctx.clip();
-    ctx.fillStyle = F.gelb; ctx.fillRect(47.8, 46.6, 4.4, 6.4);
+    ctx.fillStyle = a.karte === "rot" ? F.rot : F.gelb; ctx.fillRect(47.8, 46.6, 4.4, 6.4);
     if (a.karte === "gelbrot") { ctx.fillStyle = F.rot; ctx.beginPath(); ctx.moveTo(52.2, 46.6); ctx.lineTo(52.2, 53); ctx.lineTo(47.8, 53); ctx.closePath(); ctx.fill(); }
     ctx.restore();
     if (a.ort != null) scheibe(...punkt(a.ort, a.ring), true);
   }
 
+  // Dichte Maske: Kartenstücke über der Mitte, Bälle und Scheiben auf beiden
+  // Ringen, dazu Rauschen. Sie löscht das Nachbild; ohne sie reichte ein
+  // einziges Bild (17 ms) für eine sichere Antwort.
   function maske() {
     const farben = [F.gelb, F.rot, F.weiss, F.gruen, F.linie, F.feld];
     ctx.fillStyle = F.grund; ctx.fillRect(0, 0, 100, 100);
-    for (let i = 0; i < 1400; i++) {
+    for (let i = 0; i < 1600; i++) {
       ctx.fillStyle = farben[i % farben.length];
       const x = Math.random() * 100, y = Math.random() * 100, g = 1.2 + Math.random() * 2.4;
       if (i % 3) ctx.fillRect(x, y, g, g); else { ctx.beginPath(); ctx.arc(x, y, g * .7, 0, 7); ctx.fill(); }
     }
+    for (let i = 0; i < 14; i++) {
+      const x = 45 + Math.random() * 10, y = 44 + Math.random() * 12, w = Math.random() < .5;
+      ctx.fillStyle = [F.gelb, F.rot, F.gelb][i % 3];
+      ctx.fillRect(x - (w ? 2.2 : 3.2), y - (w ? 3.2 : 2.2), w ? 4.4 : 6.4, w ? 6.4 : 4.4);
+    }
+    for (const ring of RINGE) for (let i = 0; i < RICHTUNGEN * 2; i++) {
+      const w = i * Math.PI / RICHTUNGEN + Math.random() * .3, r = ring + (Math.random() - .5) * 6;
+      scheibe(50 + Math.cos(w) * r, 50 + Math.sin(w) * r, i % 2 === 0);
+    }
   }
 
+  // Teil 2: 16 Stellen (8 Richtungen, nah und weit), Teil 3: 8 Richtungen.
   function orteZeigen(markiert, richtig) {
     leer();
     ctx.font = "600 3.4px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    for (let i = 0; i < 8; i++) {
-      const [x, y] = punkt(i, 33);
+    const ringe = z.teil === 2 ? RINGE : [33];
+    for (let i = 0; i < RICHTUNGEN; i++) {
       ctx.strokeStyle = F.feld; ctx.lineWidth = .4;
       ctx.beginPath(); ctx.moveTo(...punkt(i, 8)); ctx.lineTo(...punkt(i, 46)); ctx.stroke();
-      ctx.fillStyle = i === richtig ? F.gruen : markiert === i ? F.gelb : F.linie;
-      ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill();
-      ctx.fillStyle = markiert === i || i === richtig ? F.grund : F.weiss; ctx.fillText(String(i + 1), x, y);
+      ringe.forEach((ring, k) => {
+        const n = i + k * 8, [x, y] = punkt(i, ring);
+        ctx.fillStyle = n === richtig ? F.gruen : markiert === n ? F.gelb : F.linie;
+        ctx.beginPath(); ctx.arc(x, y, z.teil === 2 ? 4.6 : 6, 0, 7); ctx.fill();
+        if (z.teil !== 2) { ctx.fillStyle = markiert === n || n === richtig ? F.grund : F.weiss; ctx.fillText(String(i + 1), x, y); }
+      });
     }
   }
 
@@ -228,11 +309,13 @@ export function erstelleBlickfeld({ wurzel, beiFertig }) {
   function auswerten(ort) {
     if (z.teil >= 2 && z.phase !== "ort") return;
     const a = z.aufgabe;
-    const karteOk = z.karte === a.karte, ortOk = z.teil === 1 || ort === a.ort, richtig = karteOk && ortOk;
-    if (z.teil >= 2) orteZeigen(ort, a.ort); else leer();
+    const soll = z.teil >= 2 ? ortNummer(a, z.teil) : null;
+    const karteOk = z.karte === a.karte, ortOk = z.teil === 1 || ort === soll, richtig = karteOk && ortOk;
+    const nurAbstand = z.teil === 2 && !ortOk && ort % 8 === soll % 8;
+    if (z.teil >= 2) orteZeigen(ort, soll); else leer();
     ctx.font = "700 6px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillStyle = richtig ? F.gruen : F.rot;
-    ctx.fillText(richtig ? "Richtig" : !karteOk ? "Karte falsch" : "Richtung falsch", 50, 50);
+    ctx.fillText(richtig ? "Richtig" : !karteOk ? "Karte falsch" : nurAbstand ? (ort < 8 ? "War weiter außen" : "War weiter innen") : "Richtung falsch", 50, 50);
     z.phase = "pause"; oberflaeche();
     if (z.demo) { spaeter(() => { z.demo = false; z.phase = "start"; vollbild(false); leer(); oberflaeche(); }, 1100); return; }
     z.messung = nachAntwort(z.messung, richtig);
@@ -264,63 +347,114 @@ export function erstelleBlickfeld({ wurzel, beiFertig }) {
     if (an) $("zu").focus({preventScroll: true});
   }
 
-  function starte(demo) {
-    Object.assign(z, {messung: neueMessung(), demo: !!demo, lauf: z.lauf + 1});
+  async function starte(demo) {
+    Object.assign(z, {messung: neueMessung(), demo: !!demo, lauf: z.lauf + 1, phase: "bereit"});
+    const lauf = z.lauf;
     $("ergebnis").hidden = true;
-    vollbild(true);
-    durchgang();
+    vollbild(true); oberflaeche();
+    await countdown();
+    if (lauf === z.lauf) durchgang();
+  }
+
+  // ---------- Pause ----------
+  const NEU_BIS = 2;                       // neu starten nur in den ersten zwei Durchgängen
+  const aktiv = () => ["bereit", "zeigen", "karte", "ort", "pause"].includes(z.phase);
+  const neuErlaubt = () => z.messung.nr < NEU_BIS;
+
+  function pausieren() {
+    if (!wurzel.classList.contains("tp-vollbild") || !aktiv()) return;
+    if (z.demo) { verwerfen(); return; }
+    Object.assign(z, {lauf: z.lauf + 1, phase: "unterbrochen"});
+    leer(); oberflaeche();
+    $("weiter").focus({preventScroll: true});
+  }
+
+  async function fortsetzen() {
+    if (z.phase !== "unterbrochen") return;
+    if (z.messung.nr >= DURCHGAENGE) { ende(); return; }
+    Object.assign(z, {lauf: z.lauf + 1, phase: "bereit"});
+    const lauf = z.lauf;
+    vollbild(true); oberflaeche();
+    await countdown();
+    if (lauf === z.lauf) durchgang();
+  }
+
+  // Später weitermachen: raus aus dem Vollbild, der Stand bleibt.
+  function spaeterWeiter() {
+    if (z.phase !== "unterbrochen") return;
+    vollbild(false); oberflaeche(); leer();
+    $("start").focus({preventScroll: true});
   }
 
   // Abbrechen: nichts wird gewertet oder gespeichert.
-  function abbrechen() {
-    if (!wurzel.classList.contains("tp-vollbild")) return;
+  function verwerfen() {
     Object.assign(z, {lauf: z.lauf + 1, phase: "start", messung: neueMessung(), demo: false});
     vollbild(false); oberflaeche(); leer();
     $("start").focus({preventScroll: true});
   }
 
   function oberflaeche() {
-    const laeuft = ["zeigen", "karte", "ort", "pause"].includes(z.phase);
-    wurzel.classList.toggle("tp-laeuft", laeuft);
-    $("start-reihe").hidden = laeuft;
+    const laeuft = aktiv(), unterbrochen = z.phase === "unterbrochen";
+    wurzel.classList.toggle("tp-laeuft", laeuft || unterbrochen);
+    const voll = wurzel.classList.contains("tp-vollbild");
+    $("start-reihe").hidden = laeuft || (unterbrochen && voll);
+    $("pausemenue").hidden = !(unterbrochen && voll);
+    $("beispiel").hidden = unterbrochen;
+    $("verwerfen").hidden = !unterbrochen;
+    $("neu").hidden = !neuErlaubt();
+    $("pause-stand").textContent = `Durchgang ${Math.min(z.messung.nr + 1, DURCHGAENGE)} von ${DURCHGAENGE}.`
+      + (neuErlaubt() ? "" : " Neu starten geht nur in den ersten zwei Durchgängen.");
     // Im Vollbild behalten die Kartenknöpfe ihren Platz (nur unsichtbar),
     // sonst wüchse und schrumpfte die Fläche zwischen den Schritten.
-    const voll = wurzel.classList.contains("tp-vollbild");
     $("karten").hidden = z.phase !== "karte" && !voll;
     $("karten").classList.toggle("tp-ruhend", voll && z.phase !== "karte");
     for (const b of $("karten").querySelectorAll("button")) b.disabled = z.phase !== "karte";
     $("titel").textContent = `Teil ${z.teil}: ${["Mitte", "Mitte und Rand", "Mit Störern"][z.teil - 1]}`;
     $("beschreibung").textContent = TEILE[z.teil];
-    $("start").textContent = z.phase === "ende" ? `Teil ${z.teil} nochmal` : `Teil ${z.teil} starten`;
-    $("anweisung").textContent = z.demo && z.phase === "zeigen" ? "Beispiel in Zeitlupe: Blick auf die Mitte …" : ANWEISUNG[z.phase];
+    $("start").textContent = z.phase === "ende" ? `Teil ${z.teil} nochmal` : unterbrochen ? `Teil ${z.teil} fortsetzen` : `Teil ${z.teil} starten`;
+    $("anweisung").textContent = z.phase === "bereit" ? (z.demo ? "Beispiel in Zeitlupe. " : "") + VORAB[z.teil]
+      : z.demo && z.phase === "zeigen" ? "Beispiel in Zeitlupe: Blick auf die Mitte …" : ANWEISUNG[z.phase];
     const zeigeWerte = !z.demo && z.phase !== "start";
+    $("zu").setAttribute("aria-label", z.demo ? "Beispiel schließen" : "Pause");
     const ms = z.phase === "ende" ? messwert(z.messung) : z.messung.ms;
     $("zeit").textContent = zeigeWerte ? `${ms} ms` : z.demo ? "Zeitlupe" : "–";
     $("balken").value = z.demo ? 0 : Math.min(z.messung.nr, DURCHGAENGE);
     $("balken").setAttribute("aria-valuetext", `Durchgang ${Math.min(z.messung.nr + 1, DURCHGAENGE)} von ${DURCHGAENGE}`);
+    // Solange eine Runde unterbrochen ist, bleibt der Teil fest:
+    // erst fortsetzen oder abbrechen.
     for (const b of wurzel.querySelectorAll("[data-bf-teil]")) {
-      b.disabled = laeuft;
+      b.disabled = laeuft || unterbrochen;
       b.setAttribute("aria-pressed", String(Number(b.dataset.bfTeil) === z.teil));
     }
   }
 
-  $("start").addEventListener("click", () => starte(false));
-  $("zu").addEventListener("click", abbrechen);
+  $("start").addEventListener("click", () => z.phase === "unterbrochen" ? fortsetzen() : starte(false));
+  $("zu").addEventListener("click", pausieren);
+  $("weiter").addEventListener("click", fortsetzen);
+  $("neu").addEventListener("click", () => { if (neuErlaubt()) starte(false); });
+  $("spaeter").addEventListener("click", spaeterWeiter);
+  $("verwerfen").addEventListener("click", verwerfen);
+  $("verwerfen-pause").addEventListener("click", verwerfen);
+  // Wer die App wechselt, verpasst sonst ein Bild: dann automatisch Pause.
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pausieren(); });
   $("beispiel").addEventListener("click", () => starte(true));
   $("gelb").addEventListener("click", () => karteGewaehlt("gelb"));
   $("gelbrot").addEventListener("click", () => karteGewaehlt("gelbrot"));
+  $("rot").addEventListener("click", () => karteGewaehlt("rot"));
   c.addEventListener("pointerdown", (ev) => {
     if (z.phase !== "ort") return;
     const r = c.getBoundingClientRect();
-    const i = richtungAusTipp((ev.clientX - r.left) / r.width * 100 - 50, (ev.clientY - r.top) / r.height * 100 - 50);
+    const i = ortAusTipp((ev.clientX - r.left) / r.width * 100 - 50, (ev.clientY - r.top) / r.height * 100 - 50, z.teil);
     if (i !== null) auswerten(i);
   });
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape") { abbrechen(); return; }
+    if (ev.key === "Escape") { if (z.phase === "unterbrochen") spaeterWeiter(); else pausieren(); return; }
     if (!wurzel.offsetParent) return;
-    if (z.phase === "karte" && /^[gG]$/.test(ev.key)) karteGewaehlt("gelb");
-    if (z.phase === "karte" && /^[rR]$/.test(ev.key)) karteGewaehlt("gelbrot");
-    if (z.phase === "ort" && /^[1-8]$/.test(ev.key)) auswerten(Number(ev.key) - 1);
+    // Tastatur: Karten 1 Gelb, 2 Gelb-Rot, 3 Rot. Ort 1–8 = Richtung (in Teil 2
+    // nah), mit Umschalt weit.
+    if (z.phase === "karte" && /^[1-3]$/.test(ev.key)) karteGewaehlt(KARTEN[Number(ev.key) - 1]);
+    const ziffer = /^Digit([1-8])$/.exec(ev.code);
+    if (z.phase === "ort" && ziffer) auswerten(Number(ziffer[1]) - 1 + (z.teil === 2 && ev.shiftKey ? 8 : 0));
   });
   for (const b of wurzel.querySelectorAll("[data-bf-teil]")) b.addEventListener("click", () => {
     z.teil = Number(b.dataset.bfTeil); z.phase = "start"; z.messung = neueMessung(); $("ergebnis").hidden = true; oberflaeche(); leer();
@@ -335,7 +469,7 @@ export function erstelleBlickfeld({ wurzel, beiFertig }) {
     zeigen() { groesse(); oberflaeche(); },
     /** Teil vorwählen, etwa nach dem Studienplan. Nur, wenn gerade nichts läuft. */
     waehleTeil(teil) {
-      if (["zeigen", "karte", "ort", "pause"].includes(z.phase)) return;
+      if (aktiv() || z.phase === "unterbrochen") return;
       z.teil = teil; z.phase = "start"; $("ergebnis").hidden = true; oberflaeche(); leer();
     },
     karteGewaehlt, auswerten,

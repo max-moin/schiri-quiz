@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { erzeugeSzene, bewerte, karte, REGELSTAND } from "../src/website/stellungsspiel-logik.js";
-import { nachAntwort, neueMessung, messwert, richtungAusTipp, neueAufgabe, ligaFuer, DURCHGAENGE } from "../src/website/blickfeld.js";
+import { nachAntwort, neueMessung, messwert, richtungAusTipp, ortAusTipp, ortNummer, neueAufgabe, ligaFuer, KARTEN, DURCHGAENGE } from "../src/website/blickfeld.js";
 
 const lies = (pfad) => readFileSync(new URL("../" + pfad, import.meta.url), "utf8");
 
@@ -198,4 +198,36 @@ test("Rückmeldung geht mit großen Knöpfen, Schreiben bleibt freiwillig", asyn
   assert.match(css, /\.tp-wahl \{[^}]*min-height: 56px/);
   assert.match(css, /\.tp-chip \{[^}]*min-height: 44px/);
   assert.match(lies("src/website/stellungsspiel-ansicht.js"), /Noch ein Satz dazu \(freiwillig\)/);
+});
+
+// ---------- Blickfeld schwerer (22.12.2026) ----------
+
+test("Blickfeld: drei Karten, jede kommt vor", () => {
+  assert.deepEqual(KARTEN, ["gelb", "gelbrot", "rot"]);
+  const gesehen = new Set(Array.from({ length: 300 }, () => neueAufgabe(1).karte));
+  assert.equal(gesehen.size, 3);
+});
+
+test("Blickfeld: Teil 2 fragt nah oder weit, Teil 3 nur die Richtung", () => {
+  assert.equal(ortAusTipp(0, -20, 2), 0);      // oben, innerer Ring
+  assert.equal(ortAusTipp(0, -40, 2), 8);      // oben, äußerer Ring
+  assert.equal(ortAusTipp(30, 0, 2), 2);
+  assert.equal(ortAusTipp(0, -40, 3), 0);      // Teil 3: Abstand egal
+  assert.equal(ortNummer({ ort: 5, ring: 41 }, 2), 13);
+  assert.equal(ortNummer({ ort: 5, ring: 41 }, 3), 5);
+});
+
+test("Blickfeld: Studie zeigt Trainingswoche und Teil 3 von heute", async () => {
+  const { studienstand } = await import("../src/website/blickfeld-studie.js");
+  const basis = [...volleTag("2027-01-04"), ...volleTag("2027-01-05"), ...volleTag("2027-01-07")];
+  const s = studienstand([...basis, lauf("2027-01-20", 3)], new Date("2027-01-20T19:00:00"));
+  assert.equal(s.woche, 2);
+  assert.equal(s.heuteTeil3, true);
+});
+
+test("Blickfeld: Pause mit Weiter, Später, Abbrechen; neu starten nur in den ersten zwei Durchgängen", () => {
+  const js = lies("src/website/blickfeld.js");
+  assert.match(js, /const NEU_BIS = 2;/);
+  for (const knopf of ["weiter", "neu", "spaeter", "verwerfen-pause"]) assert.match(js, new RegExp(`data-bf="${knopf}"`));
+  assert.match(js, /visibilitychange/, "beim App-Wechsel automatisch pausieren");
 });

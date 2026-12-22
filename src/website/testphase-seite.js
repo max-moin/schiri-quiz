@@ -56,6 +56,8 @@ async function blickfeldSpeichern(wert) {
 }
 
 // ---------- Studienstand und Verlauf ----------
+// Zeitstrahl: Ausgangswert und Abschluss in je drei Tagen, das Training als
+// längster Balken in vier Wochen. Grün ist geschafft, dunkel ist jetzt dran.
 function zeigeStudie(zeilen) {
   const stand = studienstand(zeilen), text = studienText(stand);
   const reihenfolge = ["ausgang", "training", "abschluss", "fertig"];
@@ -64,7 +66,18 @@ function zeigeStudie(zeilen) {
     const i = reihenfolge.indexOf(li.dataset.studie);
     li.dataset.zustand = i < jetzt ? "fertig" : i === jetzt ? "jetzt" : "offen";
     if (i === jetzt) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    const balken = li.querySelector("[data-studie-balken]"), n = Number(balken.dataset.studieBalken);
+    // geschafft: wie viele Abschnitte grün sind; danach kommt einer "jetzt".
+    const geschafft = i < jetzt ? n : i > jetzt ? 0 : stand.phase === "training" ? stand.woche - 1 : stand.erledigt;
+    balken.replaceChildren(...Array.from({length: n}, (_, k) => {
+      const t = document.createElement("i");
+      t.dataset.zustand = k < geschafft ? "fertig" : k === geschafft && i === jetzt ? "jetzt" : "offen";
+      return t;
+    }));
+    li.querySelector("[data-studie-zahl]").textContent = i === jetzt && stand.phase === "training" ? ` Woche ${stand.woche} von 4`
+      : ` ${geschafft} von ${n} ${li.dataset.studie === "training" ? "Wochen" : "Tagen"}`;
   }
+  zeigeHeute(stand);
   $("bf-studie-titel").textContent = text.titel;
   $("bf-studie-text").textContent = text.text;
   $("bf-studie").hidden = false;
@@ -74,6 +87,35 @@ function zeigeStudie(zeilen) {
     const teil = stand.phase === "training" ? 3 : stand.heuteOffen?.[0];
     if (teil) blickfeld.waehleTeil(teil);
   }
+}
+
+// Heute: die drei Teile als Kacheln, erledigt mit Haken. Sie bleiben
+// klickbar und wählen den Teil aus; üben kann man immer.
+let warErledigt = null;
+function zeigeHeute(stand) {
+  const box = $("bf-heute");
+  const teile = stand.phase === "training" ? [3] : stand.heuteOffen ? [1, 2, 3] : [];
+  box.hidden = !teile.length;
+  const erledigt = new Set(stand.phase === "training" ? (stand.heuteTeil3 ? [3] : []) : teile.filter((t) => !stand.heuteOffen.includes(t)));
+  box.replaceChildren(...teile.map((t) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tp-heute-teil";
+    b.dataset.erledigt = String(erledigt.has(t));
+    if (warErledigt && erledigt.has(t) && !warErledigt.has(t)) b.dataset.neu = "";
+    const haken = document.createElement("i");
+    haken.setAttribute("aria-hidden", "true");
+    const name = document.createElement("strong");
+    name.textContent = `Teil ${t}`;
+    const zustand = document.createElement("small");
+    zustand.textContent = erledigt.has(t) ? "Heute erledigt" : "Heute offen";
+    b.append(haken, name, zustand);
+    b.addEventListener("click", () => {
+      blickfeld?.waehleTeil(t);
+      $("bf-wurzel").scrollIntoView({block: "start", behavior: "smooth"});
+    });
+    return b;
+  }));
+  warErledigt = erledigt;
 }
 
 function kurve(werte) {
