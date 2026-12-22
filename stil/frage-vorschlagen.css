@@ -38,7 +38,7 @@
 .antwort-entfernen svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .feld-zaehler { justify-self: end; margin-top: -3px; color: var(--red); font-size: .8rem; font-weight: var(--gewicht-stark); }
 .feld-hinweis { color: var(--text-leise); font-size: .86rem; font-weight: var(--gewicht-text); line-height: 1.45; }
-.feld-marke { display: inline-block; padding: 1px var(--abstand-2); border-radius: var(--radius-marke); background: var(--marke-lighter); color: var(--marke-hell); font-size: .78rem; font-weight: var(--gewicht-stark); vertical-align: middle; }
+.feld-marke { display: inline-block; padding: 1px var(--abstand-2); border-radius: var(--radius-marke); background: var(--marke-lighter); color: var(--text-marke-hell); font-size: .78rem; font-weight: var(--gewicht-stark); vertical-align: middle; }
 
 /* Kennzeichnung im Wochenquiz */
 .herkunft-auswahl { min-width: 0; margin: var(--abstand-5) 0; padding: var(--abstand-4); border: 1px solid var(--linie); border-radius: var(--radius-steuer); background: var(--flaeche-ruhig); }
@@ -68,7 +68,7 @@
 .vorschlag-eintrag:hover { background: var(--flaeche-ruhig); }
 .vorschlag-eintrag strong, .vorschlag-eintrag span { display: block; }
 .vorschlag-eintrag span { color: var(--text-leise); font-size: .86rem; margin-top: var(--abstand-1); }
-.status { display: inline-block !important; width: auto; padding: 1px var(--abstand-2); border-radius: var(--radius-marke); background: var(--marke-lighter); color: var(--marke-hell) !important; font-weight: var(--gewicht-stark); }
+.status { display: inline-block !important; width: auto; padding: 1px var(--abstand-2); border-radius: var(--radius-marke); background: var(--marke-lighter); color: var(--text-marke-hell) !important; font-weight: var(--gewicht-stark); }
 .vorschlag-meldung { min-height: 1.3em; color: var(--text-leise); }
 .version { padding: var(--abstand-3) 0; border-top: 1px solid var(--linie); }
 .version:first-child { border-top: 0; }

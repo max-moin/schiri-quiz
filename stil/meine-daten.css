@@ -3,7 +3,7 @@
 .meine-daten-seite, .meine-seite { max-width: 760px; }
 
 .daten-profil { display: flex; align-items: center; gap: var(--abstand-4); }
-.daten-avatar { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border-radius: var(--radius-karte); background: var(--marke); color: var(--flaeche); font-family: var(--font-titel); font-size: 1.8rem; font-weight: var(--gewicht-titel); }
+.daten-avatar { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border-radius: var(--radius-karte); background: var(--marke); color: var(--weiss); font-family: var(--font-titel); font-size: 1.8rem; font-weight: var(--gewicht-titel); }
 .daten-identitaet h2 { margin: var(--abstand-2) 0 2px; font-size: clamp(1.2rem, 3vw, 1.5rem); }
 .daten-identitaet p { margin: 0; color: var(--text-leise); font-size: .9rem; }
 .daten-profil + * { margin-top: var(--abstand-4); }
@@ -17,10 +17,10 @@
 .punkte-kreis.leer { background: var(--marke-lighter); color: var(--text-leise); cursor: default; }
 /* Die vier Punktarten brauchen unterscheidbare Farben; das Kürzel steht
    zusätzlich im Kreis. */
-.punkte-kreis.rla { background: #1e40af; color: var(--flaeche); }
-.punkte-kreis.hrt { background: #166534; color: var(--flaeche); }
-.punkte-kreis.jhv { background: #6b21a8; color: var(--flaeche); }
-.punkte-kreis.u18 { background: #9a3412; color: var(--flaeche); }
+.punkte-kreis.rla { background: #1e40af; color: var(--weiss); }
+.punkte-kreis.hrt { background: #166534; color: var(--weiss); }
+.punkte-kreis.jhv { background: #6b21a8; color: var(--weiss); }
+.punkte-kreis.u18 { background: #9a3412; color: var(--weiss); }
 .punkte-termine { display: grid; gap: var(--abstand-2); margin-top: var(--abstand-4); }
 .punkte-termine button { text-align: left; padding: var(--abstand-3); min-height: 44px; border: 1px solid var(--linie); border-radius: var(--radius-steuer); background: var(--flaeche); color: var(--text); font: inherit; font-size: .92rem; cursor: pointer; }
 .punkte-termine button:hover { background: var(--flaeche-ruhig); }

@@ -13,7 +13,7 @@
    flex:0 0 auto, kann also nicht schrumpfen - stattdessen lief der Text
    ueber, und weil der Inhalt zentriert ist, schob es das Icon links aus
    dem Knopf heraus. Es stand dann zwischen zwei Knoepfen im Nichts. */
-.entscheidung-knopf { min-height: 54px; padding: 9px 8px; border: 1.5px solid #d8dee8; border-radius: var(--radius-steuer); background: var(--flaeche); color: var(--marke); display: flex; align-items: center; justify-content: center; gap: 7px; font: inherit; font-weight: var(--gewicht-stark); cursor: pointer; overflow: hidden; }
+.entscheidung-knopf { min-height: 54px; padding: 9px 8px; border: 1.5px solid var(--linie); border-radius: var(--radius-steuer); background: var(--flaeche); color: var(--text-marke); display: flex; align-items: center; justify-content: center; gap: 7px; font: inherit; font-weight: var(--gewicht-stark); cursor: pointer; overflow: hidden; }
 .entscheidung-knopf > span:last-child {
   min-width: 0;
   overflow-wrap: normal;
@@ -43,7 +43,7 @@
 .entscheidung-orte { display: flex; flex-wrap: wrap; gap: 8px; }
 /* 16px, damit iOS Safari beim Antippen nicht in die Seite hineinzoomt -
    unter 16px tut es das und zoomt nicht von allein zurueck. */
-.entscheidung-ort-auswahl { width: 100%; min-height: 46px; border: 1px solid #cbd5e1; border-radius: var(--radius-steuer); padding: 9px 11px; font: inherit; font-size: 16px; background: var(--flaeche); }
+.entscheidung-ort-auswahl { width: 100%; min-height: 46px; border: 1px solid var(--rand-steuer); border-radius: var(--radius-steuer); padding: 9px 11px; font: inherit; font-size: 16px; background: var(--flaeche); }
 .entscheidung-knopf.ort-chip { min-height: 44px; width: auto; padding-inline: 12px; }
 .entscheidung-anderer-ort, .entscheidung-person label { display: grid; gap: 6px; margin-top: 11px; font-size: .9rem; font-weight: var(--gewicht-stark); }
 /* Ohne diese Zeile bleibt das Feld trotz hidden sichtbar: die
@@ -55,7 +55,7 @@
    umgebenden Labels erbt - also 14,4px. Unter 16px zoomt iOS Safari
    beim Antippen in die Seite hinein und zoomt nicht von allein
    zurueck. Dieselbe Regel wie bei .entscheidung-ort-auswahl. */
-.entscheidung-anderer-ort input, .entscheidung-person input, .entscheidung-person select { width: 100%; min-height: 44px; border: 1px solid #cbd5e1; border-radius: var(--radius-steuer); padding: 9px 11px; font: inherit; font-size: 16px; background: var(--flaeche); }
+.entscheidung-anderer-ort input, .entscheidung-person input, .entscheidung-person select { width: 100%; min-height: 44px; border: 1px solid var(--rand-steuer); border-radius: var(--radius-steuer); padding: 9px 11px; font: inherit; font-size: 16px; background: var(--flaeche); }
 .entscheidung-person { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, .45fr); gap: 10px; }
 /* ============================================================
    Mehrere persoenliche Strafen (v104, 31.08.2026)
@@ -67,30 +67,30 @@
    weiteres Feld der ersten. */
 .entscheidung-strafliste { display: grid; gap: 12px; margin-top: 12px; }
 .entscheidung-strafliste:empty { display: none; }
-.entscheidung-strafblock { display: grid; gap: 10px; padding: 11px 12px 13px; border: 1px solid #dbe2ec; border-left: 4px solid var(--entscheidung-akzent); border-radius: var(--radius-steuer); background: var(--flaeche); }
+.entscheidung-strafblock { display: grid; gap: 10px; padding: 11px 12px 13px; border: 1px solid var(--rand-blau); border-left: 4px solid var(--entscheidung-akzent); border-radius: var(--radius-steuer); background: var(--flaeche); }
 .entscheidung-strafblock-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .entscheidung-strafblock-titel { font-weight: var(--gewicht-titel); font-size: .92rem; }
-.entscheidung-strafblock-hinweis { margin: 0; font-size: .86rem; font-weight: var(--gewicht-stark); color: #475569; }
-.entscheidung-strafe-entfernen { min-height: 44px; padding: 6px 14px; border: 1px solid #e3c3c3; border-radius: var(--radius-steuer); background: var(--flaeche); color: #9f1239; font: inherit; font-size: .88rem; font-weight: var(--gewicht-stark); cursor: pointer; }
-.entscheidung-strafe-entfernen:hover { border-color: #efa4a4; background: var(--flaeche-ruhig); }
+.entscheidung-strafblock-hinweis { margin: 0; font-size: .86rem; font-weight: var(--gewicht-stark); color: var(--text-leise); }
+.entscheidung-strafe-entfernen { min-height: 44px; padding: 6px 14px; border: 1px solid var(--rand-steuer); border-radius: var(--radius-steuer); background: var(--flaeche); color: var(--text-rot); font: inherit; font-size: .88rem; font-weight: var(--gewicht-stark); cursor: pointer; }
+.entscheidung-strafe-entfernen:hover { border-color: var(--rand-rot); background: var(--flaeche-ruhig); }
 /* Volle Breite und 50px hoch: dieser Knopf ist der einzige Weg zur
    zweiten Karte und muss auf dem Handy sicher zu treffen sein. */
-.entscheidung-strafe-mehr { width: 100%; min-height: 50px; margin-top: 12px; border: 1.5px dashed #93a4bb; border-radius: var(--radius-steuer); background: var(--flaeche); color: var(--marke); font: inherit; font-weight: var(--gewicht-stark); cursor: pointer; }
+.entscheidung-strafe-mehr { width: 100%; min-height: 50px; margin-top: 12px; border: 1.5px dashed #93a4bb; border-radius: var(--radius-steuer); background: var(--flaeche); color: var(--text-marke); font: inherit; font-weight: var(--gewicht-stark); cursor: pointer; }
 .entscheidung-strafe-mehr:hover { border-color: var(--entscheidung-akzent); background: var(--flaeche-ruhig); }
-.entscheidung-strafe-grenze { margin: 12px 0 0; font-size: .86rem; color: #475569; }
+.entscheidung-strafe-grenze { margin: 12px 0 0; font-size: .86rem; color: var(--text-leise); }
 /* Untereinander statt in einer Zeile: bei drei Karten waere eine
    aneinandergehaengte Textzeile auf 390 px nicht mehr zu lesen. */
 .entscheidung-strafen-anzeige { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 3px; }
 .entscheidung-strafen-anzeige li::before { content: "•"; margin-right: 6px; }
 .entscheidung-ergebnis { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 9px; }
 .entscheidung-ergebnis-zeile { display: grid; grid-template-columns: 28px 1fr; gap: 9px; align-items: start; border: 1px solid; border-radius: var(--radius-steuer); padding: 10px 12px; }
-.entscheidung-ergebnis-zeile.gut { border-color: #86c59b; background: var(--flaeche-ruhig); }
-.entscheidung-ergebnis-zeile.schlecht { border-color: #efa4a4; background: var(--flaeche-ruhig); }
+.entscheidung-ergebnis-zeile.gut { border-color: var(--rand-gruen); background: var(--flaeche-ruhig); }
+.entscheidung-ergebnis-zeile.schlecht { border-color: var(--rand-rot); background: var(--flaeche-ruhig); }
 /* Ungeprüfte Pflichtbegründung: ohne Haken/Kreuz, neutraler Rand. */
 .entscheidung-ergebnis-zeile.offen { grid-template-columns: 1fr; border-color: var(--linie); background: var(--flaeche); }
 .entscheidung-ergebnis-marke { font-size: 1.2rem; font-weight: var(--gewicht-aufmacher); }
 .entscheidung-ergebnis-zeile small { display: block; margin-top: 3px; }
-.entscheidung-ort-feedback { font-size: .9rem; color: #7f1d1d; }
+.entscheidung-ort-feedback { font-size: .9rem; color: var(--text-rot); }
 @media (max-width: 720px) {
   .entscheidung-raster, .entscheidung-raster.strafen, .entscheidung-raster.strafen-weitere { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .entscheidung-knopf { justify-content: flex-start; text-align: left; }
@@ -104,11 +104,11 @@
 .entscheidung-begruendung{box-sizing:border-box;width:100%;min-height:6rem;padding:12px;border:1px solid var(--marke-hell);border-radius: var(--radius-steuer);font:inherit;color:var(--text);background:var(--flaeche);resize:vertical}
 .entscheidung-begruendung:focus-visible{outline:3px solid #245a3c;outline-offset:3px}
 .entscheidung-begruendung-zaehler{display:block;text-align:right;color:var(--text-leise);margin-top:4px}
-.entscheidung-begruendung-feedback{padding:10px 14px;border-left:4px solid var(--marke-hell);background:#edf3ee;line-height:1.5}
+.entscheidung-begruendung-feedback{padding:10px 14px;border-left:4px solid var(--marke-hell);background:var(--flaeche-ruhig);line-height:1.5}
 .entscheidung-ergebnis-zeile{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){.entscheidung-ergebnis-zeile{animation:entscheidung-erscheinen .22s ease-out both}.entscheidung-ergebnis-zeile:nth-child(2){animation-delay:.08s}.entscheidung-ergebnis-zeile:nth-child(3){animation-delay:.16s}.entscheidung-ergebnis-zeile:nth-child(4){animation-delay:.24s}@keyframes entscheidung-erscheinen{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}}
 /* Orange Zwischenstufe enthält bewusst keine Teilnoten/Lösung. */
-.nachfrage-karte{border:2px solid #b76712;background:#fff7e8}
-.entscheidung-nachfrage-text{font-weight:var(--gewicht-stark);line-height:1.5;color:#713f12}
-.entscheidung-nachfrage-kurz{font-size:.85rem;color:#674d2c}
+.nachfrage-karte{border:2px solid #b76712;background:var(--karte-gelb-hell)}
+.entscheidung-nachfrage-text{font-weight:var(--gewicht-stark);line-height:1.5;color:var(--text-gelb)}
+.entscheidung-nachfrage-kurz{font-size:.85rem;color:var(--text-gelb)}
 .nachfrage-karte label{display:grid;gap:8px;margin:16px 0}

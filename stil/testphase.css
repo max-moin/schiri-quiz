@@ -40,7 +40,7 @@
 .tp-modusknopf span { display: grid; gap: 2px; min-width: 0; }
 .tp-modusknopf strong { font-family: var(--font-titel); font-size: 1.05rem; font-weight: var(--gewicht-titel); line-height: 1.2; }
 .tp-modusknopf small { color: var(--text-leise); font-size: .86rem; }
-.tp-modusknopf[aria-pressed="true"] { border-color: var(--marke-dunkel); background: var(--marke-dunkel); color: var(--flaeche); }
+.tp-modusknopf[aria-pressed="true"] { border-color: var(--marke-dunkel); background: var(--marke-dunkel); color: var(--weiss); }
 .tp-modusknopf[aria-pressed="true"] small { color: var(--text-auf-dunkel); }
 .tp-modusknopf[aria-pressed="true"] svg { stroke: var(--karte-gelb); }
 
@@ -55,7 +55,7 @@
 }
 .tp-hud { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--abstand-3); }
 .tp-hud-text { min-width: 0; }
-.tp-hud-titel { margin: 0; color: var(--flaeche); font-family: var(--font-titel); font-size: 1.15rem; font-weight: var(--gewicht-titel); line-height: 1.25; }
+.tp-hud-titel { margin: 0; color: var(--weiss); font-family: var(--font-titel); font-size: 1.15rem; font-weight: var(--gewicht-titel); line-height: 1.25; }
 .tp-hud-unter { margin: var(--abstand-1) 0 0; font-size: .9rem; line-height: 1.45; }
 .tp-hud-zahl { display: grid; justify-items: end; flex: none; }
 .tp-hud-zahl strong { color: var(--karte-gelb); font-family: var(--font-titel); font-size: 1.6rem; font-weight: var(--gewicht-titel); line-height: 1; font-variant-numeric: tabular-nums; }
@@ -73,7 +73,7 @@
 .tp-balken::-webkit-progress-value { background: var(--karte-gelb); transition: width var(--dauer-mittel) var(--bewegung); }
 .tp-balken::-moz-progress-bar { background: var(--karte-gelb); }
 
-.tp-anweisung { min-height: 2.9em; margin: 0; color: var(--flaeche); font-size: 1rem; font-weight: var(--gewicht-betont); line-height: 1.45; text-align: center; }
+.tp-anweisung { min-height: 2.9em; margin: 0; color: var(--weiss); font-size: 1rem; font-weight: var(--gewicht-betont); line-height: 1.45; text-align: center; }
 
 /* Knöpfe auf dunkler Fläche: Weiß ist die Hauptaktion. */
 .tp-aktionen { display: grid; grid-template-columns: 1fr; gap: var(--abstand-2); }
@@ -88,12 +88,12 @@
   font: inherit; font-size: 1.02rem; font-weight: var(--gewicht-stark); cursor: pointer;
   transition: background-color var(--dauer-kurz) var(--bewegung), border-color var(--dauer-kurz) var(--bewegung), opacity var(--dauer-kurz) var(--bewegung);
 }
-.tp-knopf { background: var(--flaeche); color: var(--marke-dunkel); }
+.tp-knopf { background: var(--flaeche); color: var(--text-marke-dunkel); }
 .tp-knopf:hover { background: var(--karte-gelb-hell); }
 .tp-knopf:disabled { opacity: .55; cursor: default; }
-.tp-knopf-neben { border-color: var(--marke-hell); background: transparent; color: var(--flaeche); }
+.tp-knopf-neben { border-color: var(--marke-hell); background: transparent; color: var(--weiss); }
 .tp-knopf-neben:hover { border-color: var(--text-auf-dunkel); }
-.tp-knopf-dunkel { width: 100%; background: var(--marke); color: var(--flaeche); }
+.tp-knopf-dunkel { width: 100%; background: var(--marke); color: var(--weiss); }
 .tp-knopf-dunkel:hover { background: var(--marke-dunkel); }
 .tp-knopf-dunkel:disabled { opacity: .6; cursor: default; }
 .tp-knopf-leise { min-height: 44px; padding: var(--abstand-2) var(--abstand-3); border: 0; border-radius: var(--radius-steuer); background: transparent; color: var(--text-leise); font: inherit; font-size: .95rem; font-weight: var(--gewicht-betont); cursor: pointer; }
@@ -109,13 +109,13 @@
 .tp-start {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--abstand-2);
   min-height: 56px; padding: var(--abstand-2) var(--abstand-5);
-  border: 1.5px solid transparent; border-radius: var(--radius-steuer); background: var(--flaeche); color: var(--marke-dunkel);
+  border: 1.5px solid transparent; border-radius: var(--radius-steuer); background: var(--flaeche); color: var(--text-marke-dunkel);
   font: inherit; font-size: 1.05rem; font-weight: var(--gewicht-stark); white-space: nowrap; cursor: pointer;
 }
 .tp-start svg { width: 24px; height: 24px; fill: currentColor; }
 .tp-start:hover { background: var(--karte-gelb-hell); }
 .tp-start[hidden] { display: none; }
-.tp-start.tp-start-klein { border-color: var(--marke-hell); background: transparent; color: var(--flaeche); }
+.tp-start.tp-start-klein { border-color: var(--marke-hell); background: transparent; color: var(--weiss); }
 .tp-start.tp-start-klein:hover { border-color: var(--text-auf-dunkel); }
 
 /* ---------- Vollbild zum Abspielen und Stellen ---------- */
@@ -139,24 +139,24 @@ html.tp-vollbild-offen { overflow: hidden; }
 .tp-rasen { fill: var(--rasen); }
 .tp-rasen-streifen { fill: var(--rasen-streifen); }
 .tp-rasen-rand { fill: var(--rasen-rand); }
-.tp-linien { fill: none; stroke: var(--flaeche); stroke-width: .3; opacity: .85; }
-.tp-punkte { fill: var(--flaeche); opacity: .85; }
+.tp-linien { fill: none; stroke: var(--weiss); stroke-width: .3; opacity: .85; }
+.tp-punkte { fill: var(--weiss); opacity: .85; }
 .tp-spieler { stroke-width: .3; }
-.tp-ang { fill: var(--karte-gelb); stroke: var(--marke-dunkel); }
-.tp-abw { fill: var(--trikot-hellblau); stroke: var(--marke-dunkel); }
+.tp-ang { fill: var(--karte-gelb); stroke: var(--schwarz); }
+.tp-abw { fill: var(--trikot-hellblau); stroke: var(--schwarz); }
 .tp-nummer { font-size: 1.8px; font-weight: var(--gewicht-titel); pointer-events: none; }
-.tp-nummer.tp-ang { fill: var(--marke-dunkel); stroke: none; }
-.tp-nummer.tp-abw { fill: var(--marke-dunkel); stroke: none; }
-.tp-ball { fill: var(--flaeche); stroke: var(--marke-dunkel); stroke-width: .3; }
+.tp-nummer.tp-ang { fill: var(--schwarz); stroke: none; }
+.tp-nummer.tp-abw { fill: var(--schwarz); stroke: none; }
+.tp-ball { fill: var(--weiss); stroke: var(--schwarz); stroke-width: .3; }
 .tp-ball-leuchten { fill: var(--ball-markierung); opacity: .35; }
 .tp-ball-ring { fill: none; stroke: var(--ball-markierung); stroke-width: .7; }
-.tp-pfeil { stroke: var(--flaeche); stroke-width: .3; opacity: .7; }
-.tp-spitze { fill: var(--flaeche); }
+.tp-pfeil { stroke: var(--weiss); stroke-width: .3; opacity: .7; }
+.tp-spitze { fill: var(--weiss); }
 /* Schiri schwarz wie auf dem Platz (Rot gehört den Karten), Abwehr hellblau,
    damit der weiße Ball auffällt (Max, 22.12.). */
-.tp-schiri-hof { fill: var(--marke-dunkel); opacity: .3; }
-.tp-schiri { fill: var(--marke-dunkel); stroke: var(--flaeche); stroke-width: .45; }
-.tp-schiri-text { fill: var(--flaeche); font-size: 2.2px; font-weight: var(--gewicht-titel); pointer-events: none; }
+.tp-schiri-hof { fill: var(--schwarz); opacity: .3; }
+.tp-schiri { fill: var(--schwarz); stroke: var(--weiss); stroke-width: .45; }
+.tp-schiri-text { fill: var(--weiss); font-size: 2.2px; font-weight: var(--gewicht-titel); pointer-events: none; }
 .tp-ar { cursor: grab; }
 .tp-ar:active { cursor: grabbing; }
 .tp-ar:focus-visible { outline: none; }
@@ -165,14 +165,14 @@ html.tp-vollbild-offen { overflow: hidden; }
 .tp-schiene { stroke-width: .6; stroke-dasharray: 1.6 1.4; stroke-linecap: round; opacity: .8; cursor: grab; }
 .tp-schiene-rot { stroke: var(--red); }
 .tp-schiene-gelb { stroke: var(--karte-gelb); }
-.tp-schatten { fill: var(--marke-dunkel); opacity: .3; }
+.tp-schatten { fill: var(--schwarz); opacity: .3; }
 .tp-arziel { fill: none; stroke: var(--karte-gelb); stroke-width: .5; stroke-dasharray: 1 .8; }
 .tp-pfeil-rudel { stroke-dasharray: 1 .7; opacity: .9; }
-.tp-foul-ring { fill: none; stroke: var(--flaeche); stroke-width: .4; stroke-dasharray: 1.2 .9; }
-.tp-foul-schild { fill: var(--marke-dunkel); stroke: var(--flaeche); stroke-width: .3; }
-.tp-foul-text { fill: var(--flaeche); font-size: 1.7px; font-weight: var(--gewicht-titel); pointer-events: none; }
-.tp-ar-stab { stroke: var(--flaeche); stroke-width: .3; }
-.tp-ar-person { fill: var(--marke-dunkel); stroke: var(--flaeche); stroke-width: .3; }
+.tp-foul-ring { fill: none; stroke: var(--weiss); stroke-width: .4; stroke-dasharray: 1.2 .9; }
+.tp-foul-schild { fill: var(--schwarz); stroke: var(--weiss); stroke-width: .3; }
+.tp-foul-text { fill: var(--weiss); font-size: 1.7px; font-weight: var(--gewicht-titel); pointer-events: none; }
+.tp-ar-stab { stroke: var(--weiss); stroke-width: .3; }
+.tp-ar-person { fill: var(--schwarz); stroke: var(--weiss); stroke-width: .3; }
 .tp-ar-person.tp-grau { fill: var(--text-leise); }
 .tp-fahne-rot { fill: var(--red); }
 .tp-fahne-gelb { fill: var(--karte-gelb); }
@@ -180,7 +180,7 @@ html.tp-vollbild-offen { overflow: hidden; }
 .tp-gut { fill: var(--karte-gelb); opacity: .62; }
 .tp-knapp { fill: var(--karte-gelb-hell); opacity: .3; }
 .tp-arlinie { stroke: var(--karte-gelb); stroke-width: .35; stroke-dasharray: 1 1; }
-.tp-diag { stroke: var(--flaeche); stroke-width: .35; stroke-dasharray: 2 1.2; opacity: .8; }
+.tp-diag { stroke: var(--weiss); stroke-width: .35; stroke-dasharray: 2 1.2; opacity: .8; }
 
 /* ---------- Helle Karten unter der Spielfläche ---------- */
 .tp-auswertung { display: grid; gap: var(--abstand-3); margin-top: var(--abstand-3); }
@@ -241,7 +241,7 @@ html.tp-vollbild-offen { overflow: hidden; }
   transition: border-color var(--dauer-kurz) var(--bewegung), background-color var(--dauer-kurz) var(--bewegung);
 }
 .tp-chip:hover { border-color: var(--marke-hell); }
-.tp-chip[aria-pressed="true"] { border-color: var(--marke-dunkel); background: var(--marke-dunkel); color: var(--flaeche); }
+.tp-chip[aria-pressed="true"] { border-color: var(--marke-dunkel); background: var(--marke-dunkel); color: var(--weiss); }
 .tp-chip:disabled { cursor: default; }
 .tp-textfeld { display: grid; gap: var(--abstand-1); }
 .tp-textfeld span { font-size: .92rem; font-weight: var(--gewicht-stark); }
@@ -288,7 +288,7 @@ html.tp-vollbild-offen { overflow: hidden; }
   display: grid; justify-items: center; gap: var(--abstand-2);
   min-height: 112px; padding: var(--abstand-3);
   border: 1.5px solid var(--marke-hell); border-radius: var(--radius-karte);
-  background: var(--marke); color: var(--flaeche); font: inherit; font-size: 1.05rem; font-weight: var(--gewicht-stark); cursor: pointer;
+  background: var(--marke); color: var(--weiss); font: inherit; font-size: 1.05rem; font-weight: var(--gewicht-stark); cursor: pointer;
   transition: border-color var(--dauer-kurz) var(--bewegung), background-color var(--dauer-kurz) var(--bewegung);
 }
 .tp-kartenknopf:hover { border-color: var(--karte-gelb); }
@@ -303,7 +303,7 @@ html.tp-vollbild-offen { overflow: hidden; }
   padding: var(--abstand-6) var(--abstand-4); background: var(--marke-dunkel); text-align: center;
 }
 .tp-pause > button { width: min(100%, 340px); }
-.tp-pause-titel { margin: 0; color: var(--flaeche); font-family: var(--font-titel); font-size: 1.6rem; font-weight: var(--gewicht-titel); }
+.tp-pause-titel { margin: 0; color: var(--weiss); font-family: var(--font-titel); font-size: 1.6rem; font-weight: var(--gewicht-titel); }
 .tp-pause-stand { margin: 0 0 var(--abstand-2); max-width: 32ch; line-height: 1.45; }
 /* Blickfeld im Vollbild: die quadratische Fläche nimmt den Platz, der übrig
    ist; die Antwortknöpfe behalten ihren Platz, damit nichts springt. */

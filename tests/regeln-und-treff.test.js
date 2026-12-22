@@ -37,8 +37,9 @@ test("Wiedereinwechslung wird nur als gruener Haken oder rotes X dargestellt", (
   assert.match(regeln, /const symbol = IKONEN\[eintrag\.typ\]/);
   assert.doesNotMatch(regeln, /wieder:\s*'<svg/,
     "Wiedereinwechslung hat neben Haken oder X noch ein zweites Symbol");
-  assert.match(regelCss, /\.rk-ja-nein\.ja\s*\{[^}]*#15803d/s);
-  assert.match(regelCss, /\.rk-ja-nein\.nein\s*\{[^}]*#b91c1c/s);
+  // Seit 22.12.2026 über Farbrollen, damit es auch im Dunkelmodus passt.
+  assert.match(regelCss, /\.rk-ja-nein\.ja\s*\{[^}]*var\(--text-gruen\)/s);
+  assert.match(regelCss, /\.rk-ja-nein\.nein\s*\{[^}]*var\(--text-rot\)/s);
 });
 
 test("Regelfinder fuehrt mit drei Entscheidungen zu genau einem Spiel", () => {

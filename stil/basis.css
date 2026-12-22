@@ -42,6 +42,12 @@
 @font-face { font-family: "Poppins"; font-style: normal; font-weight: 800; font-display: swap; src: url("../schriften/poppins-800-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 :root {
+  /* Hell und dunkel (22.12.2026). Ohne Angabe dunkelte Chrome auf Android
+     die Seite selbst ab ("Auto Dark": schwarzer Knopf auf dunklem Grund,
+     Max' Handyfoto). Jetzt hat die Seite ein eigenes dunkles Farbschema
+     (Block "Dunkelmodus" unten) und sagt das dem Browser hier und im
+     meta-Tag jeder HTML-Datei. */
+  color-scheme: light dark;
   --marke: #1f2937;
   --marke-dunkel: #111827;
   --marke-hell: #374151;
@@ -97,6 +103,72 @@
   --rasen: #2f8f4e;          /* Spielfeld im Stellungsspiel (testphase.html) */
   --rasen-streifen: #2a8547; /* zweiter Mähstreifen */
   --rasen-rand: #1d5c36;     /* Fläche um das Spielfeld */
+  /* Farbrollen für hell UND dunkel (22.12.2026). --marke* sind Flächen
+     (Knöpfe, Aufmacher) mit weißer Schrift; als Schriftfarbe nimmt man
+     --text-marke*, weil Anthrazit-Schrift im Dunkeln verschwinden würde.
+     --text-rot/-gelb/-gruen/-blau/-lila sind Schrift auf den hellen
+     Tönungen (--red-hell, --karte-gelb-hell, ...), --rand-* deren Ränder. */
+  --weiss: #fff;             /* Schrift und Linien auf dunklen Flächen, bleibt weiß */
+  --schwarz: #111827;        /* Schiri-Figuren und Umrisse in Spielgrafiken, bleibt dunkel */
+  --text-marke: var(--marke);
+  --text-marke-dunkel: var(--marke-dunkel);
+  --text-marke-hell: var(--marke-hell);
+  --text-rot: #991b1b;
+  --text-gelb: #854d0e;
+  --text-gruen: #166534;
+  --text-blau: #1e40af;
+  --text-lila: #5b21b6;
+  --lila-hell: #ede9fe;
+  --rand-rot: #fecaca;
+  --rand-gelb: #fde68a;
+  --rand-gruen: #bbf7d0;
+  --rand-blau: #bfdbfe;
+  --rand-steuer: #cbd5e1;    /* Umriss von Feldern und Nebenknöpfen */
+  --schatten-farbe: rgba(16, 24, 40, .12);
+}
+
+/* ---------- Dunkelmodus ----------
+   Folgt der Einstellung des Geräts. Nur Bildschirm: gedruckt wird immer
+   hell. Flächen werden dunkel, Schrift hell; Anthrazit-Knöpfe werden ein
+   helleres Schiefergrau, damit sie sich vom Grund abheben (Weiß darauf
+   7,6:1). Blau bleibt Wochenquiz, Grün/Rot Rückmeldung, Gelb/Rot Karten. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --marke: #4b5563;
+    --marke-dunkel: #2b3542;
+    --marke-hell: #6b7280;
+    --marke-lighter: #232b36;
+    --green-dark: #4ade80;
+    --green-light: #14321f;
+    --blau-hell: #172a4d;
+    --karte-gelb-hell: #3a3112;
+    --red-hell: #3d1a1c;
+    --bg-start: #0d1117;
+    --bg-end: #10151c;
+    --card: #161c24;
+    --text: #e8ebef;
+    --muted: #a3acb9;
+    --border: #2c3542;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    --shadow-hover: 0 12px 28px rgba(0, 0, 0, .5);
+    --flaeche-ruhig: #1c232d;
+    --text-auf-dunkel: #cbd5e1;
+    --text-marke: #e5e7eb;
+    --text-marke-dunkel: #f3f4f6;
+    --text-marke-hell: #c4cad3;
+    --text-rot: #fca5a5;
+    --text-gelb: #fde68a;
+    --text-gruen: #86efac;
+    --text-blau: #bfdbfe;
+    --text-lila: #c4b5fd;
+    --lila-hell: #2a2147;
+    --rand-rot: #6b2a2d;
+    --rand-gelb: #5e4e17;
+    --rand-gruen: #1f5133;
+    --rand-blau: #24427a;
+    --rand-steuer: #3e4958;
+    --schatten-farbe: rgba(0, 0, 0, .5);
+  }
 }
 
 * { box-sizing: border-box; }
@@ -168,7 +240,7 @@ summary:focus-visible,
 .abschnitt-kopf .mehr {
   margin-left: auto;
   font-size: .81rem;
-  color: var(--marke-hell);
+  color: var(--text-marke-hell);
   text-decoration: none;
   font-weight: 600;
 }
@@ -191,7 +263,7 @@ summary:focus-visible,
    Links in der Probefrage: Markenfarbe, gruene Unterkante statt
    Unterstreichung. */
 .seiten-unter a {
-  color: var(--marke-dunkel); font-weight: 600; text-decoration: none;
+  color: var(--text-marke-dunkel); font-weight: 600; text-decoration: none;
   border-bottom: 2px solid var(--green); padding-bottom: 1px;
 }
 .seiten-unter a:hover { border-bottom-color: var(--marke-dunkel); }
@@ -273,7 +345,7 @@ summary:focus-visible,
    derselbe Balken, aber semantisch korrekt, weil der Link woanders
    hinführt. */
 .haupt-nav a[aria-current="true"] {
-  color: var(--marke-dunkel);
+  color: var(--text-marke-dunkel);
   font-weight: 700;
   /* Vorher var(--border) - das ist #e5e7eb auf Weiß und damit ein Balken,
      den niemand sieht. Jetzt derselbe Balken wie beim aktiven Eintrag, nur

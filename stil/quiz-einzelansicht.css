@@ -96,7 +96,7 @@
   border: 1px solid var(--text-auf-dunkel);
   border-radius: 50%;
   background: var(--marke-hell);
-  color: var(--flaeche);
+  color: var(--weiss);
   font: inherit;
   font-family: var(--font-titel);
   font-size: 1.35rem;
@@ -149,10 +149,10 @@ body.quiz-einzel #sammel-absenden-wrap {
   transition: border-color var(--dauer-kurz), transform var(--dauer-kurz);
 }
 
-.quiz-kachel[data-status="offen"] { background: var(--marke-lighter); color: var(--marke-hell); }
+.quiz-kachel[data-status="offen"] { background: var(--marke-lighter); color: var(--text-marke-hell); }
 .quiz-kachel[data-status="richtig"] { background: var(--green-light); color: var(--green-dark); }
 .quiz-kachel[data-status="falsch"] { background: var(--red-light); color: var(--red); }
-.quiz-kachel[data-status="wartet"] { background: var(--amber-light); color: var(--marke-dunkel); }
+.quiz-kachel[data-status="wartet"] { background: var(--amber-light); color: var(--text-marke-dunkel); }
 
 .quiz-kachel[aria-current="step"] {
   border-color: var(--marke-dunkel);
@@ -249,7 +249,7 @@ body.quiz-einzel .historie-start-button {
   border: 0;
   border-radius: var(--radius-steuer);
   background: var(--blau);
-  color: var(--flaeche);
+  color: var(--weiss);
   font: inherit;
   font-size: 1.05rem;
   font-weight: var(--gewicht-titel);

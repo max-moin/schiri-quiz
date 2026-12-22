@@ -23,7 +23,7 @@
 /* Schritte mit Nummern */
 .installieren-schritte { margin: 0; padding: 0; list-style: none; counter-reset: schritt; display: grid; gap: var(--abstand-3); }
 .installieren-schritte li { position: relative; min-height: 36px; padding-left: var(--abstand-12); color: var(--text-leise); line-height: 1.5; }
-.installieren-schritte li::before { counter-increment: schritt; content: counter(schritt); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--marke-lighter); color: var(--marke); font-weight: var(--gewicht-titel); }
+.installieren-schritte li::before { counter-increment: schritt; content: counter(schritt); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--marke-lighter); color: var(--text-marke); font-weight: var(--gewicht-titel); }
 .installieren-schritte strong { color: var(--text); }
 .installieren-symbol { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; min-height: 28px; margin: 0 2px; border: 1px solid var(--linie); border-radius: var(--radius-marke); color: var(--text); }
 .installieren-symbol svg { display: block; width: 20px; height: 20px; }

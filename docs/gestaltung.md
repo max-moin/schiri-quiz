@@ -41,6 +41,29 @@ Alle Tokens stehen in `stil/basis.css` unter `:root`.
 | Farben | `--text`, `--text-leise`, `--flaeche`, `--flaeche-ruhig`, `--linie`, `--marke*`, `--green*`, `--red*`, `--karte-gelb*`, `--blau*` | Neue Farben nur als Token. Grün/Rot = Rückmeldung, Gelb/Rot = Karten, Blau = Wochenquiz. Bedeutung nie nur über Farbe. |
 | Bewegung | `--bewegung`, `--dauer-kurz` 150 ms, `--dauer-mittel` 200 ms | Nur Farbe, Hintergrund, Rand, Deckkraft, Transform animieren. |
 
+## Dunkelmodus (seit 22.12.2026)
+
+Max' Entscheidung: Die Seite bekommt ein echtes dunkles Design, das der
+Einstellung des Geräts folgt. Vorher hat Chrome auf Android die Seite selbst
+abgedunkelt (schwarzer Knopf auf dunklem Grund).
+
+- Die dunklen Werte stehen in `stil/basis.css` (und für das Quiz in
+  `style.css`) im Block `@media screen and (prefers-color-scheme: dark)`.
+  Gedruckt wird immer hell.
+- Jede HTML-Seite trägt `<meta name="color-scheme" content="light dark">`.
+- `--marke*` sind **Flächen** (Knöpfe, Aufmacher) mit weißer Schrift. Als
+  Schriftfarbe nimmt man `--text-marke*`, nie `color: var(--marke)`.
+- Weiß auf dunklen Flächen ist `--weiss`, nicht `--flaeche` oder `--card`
+  (die werden im Dunkeln dunkel). Dunkle Figuren in Spielgrafiken: `--schwarz`.
+- Schrift auf Tönungen: `--text-rot`, `--text-gelb`, `--text-gruen`,
+  `--text-blau`, `--text-lila`; Ränder dazu `--rand-*`, Feldumrisse
+  `--rand-steuer`.
+- Seiten mit eigenem Gesicht (Hausregeltest, Umfrage, Szenencheck, Freigabe)
+  haben eigene Farb-Tokens am Seitenanfang und einen eigenen Dunkelblock am
+  Ende ihrer Stildatei. Sie bleiben in ihrer Farbwelt.
+- `tests/farbschema.test.js` prüft die Regeln, die UI-Prüfung läuft hell und
+  dunkel (`--farbschema hell,dunkel`).
+
 `tests/gestaltung-drift.test.js` misst die festen Werte und lässt sie nur
 sinken. Wer Werte auf Tokens umstellt, senkt dort im selben Commit die
 Obergrenze.
@@ -91,7 +114,8 @@ Guidelines übernommen und auf diese Seite angepasst:
 
 1. `npm run check` (enthält den Drift-Test).
 2. `python3 werkzeuge/ui-pruefung/pruefen.py --seiten <seite>.html` für
-   Tastatur, Kontrast, Überlauf und Bildschirmfotos bei 390 und 1280 px.
+   Tastatur, Kontrast, Überlauf und Bildschirmfotos bei 390 und 1280 px,
+   hell und dunkel.
 3. Optional auf dem Mac: `npx impeccable detect <seite>.html` als zweite
    Meinung zu generischen Mustern. Nur als Hinweisliste, nicht als Pflicht.
 4. Bildschirmfoto ansehen. Nie „sieht gut aus“ nur aus dem Code behaupten.

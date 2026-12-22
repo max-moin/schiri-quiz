@@ -18,7 +18,7 @@
 .dfbnet-guide .rk-phasenwahl button[aria-pressed=true],.dfbnet-guide .rk-phasenwahl button[aria-pressed=true] small { color:var(--text); }
 .dfbnet-guide .sb-phase-erfassen { background:none; }
 .dfbnet-guide .sb-kopfgrafik { background:var(--flaeche-ruhig); border-color:var(--marke-hell); }
-.dfbnet-guide .sb-kopfgrafik svg { color:var(--marke-hell); }
+.dfbnet-guide .sb-kopfgrafik svg { color:var(--text-marke-hell); }
 .dfbnet-guide .sb-kopfgrafik span { background:var(--marke-hell); }
 .dfbnet-guide .sb-wechselhinweis { background:var(--flaeche-ruhig); color:var(--text); border-color:var(--linie); }
 .dfbnet-guide[data-dfbnet-guide=spielersperren] { --rk-akzent:var(--marke-hell); --rk-weich:var(--marke-lighter); }

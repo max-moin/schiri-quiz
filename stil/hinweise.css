@@ -32,5 +32,5 @@
   font-size: .92rem; line-height: 1.6; color: var(--text);
   margin-bottom: 20px;
 }
-.hinweisbalken strong { color: var(--marke-dunkel); }
+.hinweisbalken strong { color: var(--text-marke-dunkel); }
 .hinweisbalken .sym { flex: none; font-size: 1rem; line-height: 1.4; }

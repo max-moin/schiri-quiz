@@ -48,15 +48,15 @@
   font: 700 .78rem/1 var(--font-text);
   letter-spacing: .07em;
   text-transform: uppercase;
-  color: var(--marke);
+  color: var(--text-marke);
 }
 .aktuelles-pflicht {
   display: inline-block;
   margin-left: 6px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--red-hell, #fdeaea);
-  color: var(--red, #b91c1c);
+  background: var(--red-hell);
+  color: var(--red);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -106,7 +106,7 @@
   font: 650 .88rem var(--font-text);
   cursor: pointer;
 }
-.aktuelles-schalter:hover { border-color: var(--marke); color: var(--marke); }
+.aktuelles-schalter:hover { border-color: var(--marke); color: var(--text-marke); }
 
 .aktuelles-punkte { display: flex; gap: 6px; }
 /* 44px Trefferflaeche, obwohl der Punkt klein aussieht: der

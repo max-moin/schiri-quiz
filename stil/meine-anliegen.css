@@ -62,7 +62,7 @@
 .meine-kennzahl strong { display: block; font-family: var(--font-titel); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
 .meine-kennzahl span { display: block; color: var(--text-leise); font-size: .8rem; }
 .meine-kennzahl.richtig strong { color: var(--green-dark); }
-.meine-kennzahl.nachbessern strong { color: #9a6700; }
+.meine-kennzahl.nachbessern strong { color: var(--text-gelb); }
 .meine-kennzahl.falsch strong { color: var(--red); }
 
 /* Die Deutung steht direkt unter den Kennzahlen und in Sätzen - zwei

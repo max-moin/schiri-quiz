@@ -22,10 +22,10 @@
 .abzeichen {
   font-size: .78rem; font-weight: var(--gewicht-stark);
   padding: 2px var(--abstand-2); border-radius: var(--radius-marke);
-  background: var(--marke-lighter); color: var(--marke-hell);
+  background: var(--marke-lighter); color: var(--text-marke-hell);
 }
 .abz-hier { background: var(--green-light); color: var(--green-dark); }
-.abz-extern { background: var(--marke-lighter); color: var(--marke-hell); }
+.abz-extern { background: var(--marke-lighter); color: var(--text-marke-hell); }
 
 /* ---------- Regelübersicht ----------
    Das Original des Stadtverbands ist eine Tabelle mit zehn Spalten. Auf
@@ -38,7 +38,7 @@
   font: inherit; font-size: .81rem; font-weight: 600;
   padding: 8px 14px; border-radius: 999px;
   border: 1px solid var(--border); background: var(--card);
-  cursor: pointer; color: var(--marke-hell);
+  cursor: pointer; color: var(--text-marke-hell);
   min-height: 44px;
 }
 .filterleiste button:hover { border-color: var(--marke-hell); }
@@ -111,24 +111,24 @@
 .rk-konflikt {
   margin: 0 12px 12px;
   padding: 9px 12px 9px 13px;
-  background: #fffdf6;
-  border-left: 3px solid #f2b90c;
+  background: var(--karte-gelb-hell);
+  border-left: 3px solid var(--rand-gelb);
   border-radius: 6px;
   font-size: .78rem;
   line-height: 1.55;
-  color: var(--marke-hell);
+  color: var(--text-marke-hell);
 }
-.rk-konflikt strong { color: var(--marke-dunkel); }
+.rk-konflikt strong { color: var(--text-marke-dunkel); }
 
 /* Ruhige Variante des Hinweisbalkens: gleiche Form, aber ohne die
    Alarmfarbe. Für Angaben, die stimmen und nur eingeordnet werden. */
 .hinweisbalken.ruhig {
-  background: #f7fafd;
+  background: var(--flaeche-ruhig);
   border-left-color: var(--blau);
   color: var(--text);
 }
-.hinweisbalken.ruhig strong { color: #12263f; }
-.hinweisbalken.ruhig a { color: #1e3a5f; }
+.hinweisbalken.ruhig strong { color: var(--text); }
+.hinweisbalken.ruhig a { color: var(--text); }
 
 /* Zwei Segmentschalter untereinander brauchen etwas Luft dazwischen. */
 #ebeneFilter { margin-bottom: 16px; }
@@ -274,7 +274,7 @@
    "fertig" - genau das darf hier nicht stehen, wenn z.B. die Fahrtkosten
    der Assistenten noch fehlen. Kontrast 8,07:1. */
 .q-gesamt.unvollstaendig { background: var(--karte-gelb-hell); }
-.q-gesamt.unvollstaendig b:last-child { color: #713f12; }
+.q-gesamt.unvollstaendig b:last-child { color: var(--text-gelb); }
 
 /* ---------- Regelkarten 2026: Wesentliches zuerst ----------
    Jede Spielklasse folgt derselben Blickreihenfolge. Die fünf Angaben,
@@ -331,7 +331,7 @@
   display: grid;
   place-items: center;
   border-radius: 12px;
-  color: var(--marke);
+  color: var(--text-marke);
   background: var(--marke-lighter);
 }
 
@@ -385,12 +385,12 @@
   line-height: 1;
 }
 
-.rk-ja-nein.ja { color: #15803d; background: #f0fdf4; }
-.rk-ja-nein.nein { color: #b91c1c; background: #fef2f2; }
+.rk-ja-nein.ja { color: var(--text-gruen); background: var(--green-light); }
+.rk-ja-nein.nein { color: var(--text-rot); background: var(--red-hell); }
 
 .rk-mehr {
   border-top: 1px solid var(--border);
-  background: #fafafa;
+  background: var(--flaeche-ruhig);
 }
 
 .rk-mehr summary {
@@ -400,7 +400,7 @@
   padding: 10px 17px;
   cursor: pointer;
   list-style: none;
-  color: var(--marke-hell);
+  color: var(--text-marke-hell);
   font-size: .8rem;
   font-weight: 700;
 }
@@ -427,7 +427,7 @@
 .rk-zusatzwert span { color: var(--muted); font-size: .7rem; }
 .rk-zusatzwert strong { overflow-wrap: anywhere; font-size: .8rem; line-height: 1.35; }
 
-.rk-fuss { border-top: 1px solid var(--border); background: #fafafa; }
+.rk-fuss { border-top: 1px solid var(--border); background: var(--flaeche-ruhig); }
 .rk-konflikt { margin-top: 12px; }
 
 @media (max-width: 430px) {
@@ -466,7 +466,7 @@
   min-height: 32px;
   font-weight: 650;
   font-size: .92rem;
-  color: var(--marke);
+  color: var(--text-marke);
 }
 .rk-belege li > span { font-size: .84rem; color: var(--muted); line-height: 1.45; }
 @media print { .rk-belege { border-top-style: solid; } }

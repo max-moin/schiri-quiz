@@ -46,7 +46,7 @@ a.termin:hover { background: var(--marke-lighter); }
   display: flex; align-items: center; justify-content: center;
   min-height: 48px; margin-top: 12px;
   border: 1px solid var(--border); border-radius: var(--radius-sm);
-  background: var(--card); color: var(--marke-hell);
+  background: var(--card); color: var(--text-marke-hell);
   font-size: .85rem; font-weight: var(--gewicht-stark); text-decoration: none;
 }
 .termine-alle:hover { border-color: var(--marke-hell); color: var(--text); }
@@ -68,7 +68,7 @@ a.termin:hover { background: var(--marke-lighter); }
   display: inline-flex; align-items: center;
   font-size: .78rem; font-weight: var(--gewicht-titel);
   padding: 3px 9px; border-radius: var(--radius-pille);
-  background: var(--marke-lighter); color: var(--marke-hell);
+  background: var(--marke-lighter); color: var(--text-marke-hell);
   white-space: nowrap;
 }
 .wortmarke.gruen { background: var(--green-light); color: var(--green-dark); }
@@ -110,7 +110,7 @@ a.terminkarte:hover { border-color: var(--marke-hell); border-left-color: var(--
   font-size: 1rem; line-height: 1.25; margin-bottom: 5px;
 }
 .tk-angaben { display: flex; gap: 7px; flex-wrap: wrap; color: var(--muted); font-size: .78rem; }
-.tk-angaben b { color: var(--marke-hell); font-weight: var(--gewicht-titel); }
+.tk-angaben b { color: var(--text-marke-hell); font-weight: var(--gewicht-titel); }
 .tk-punkt { color: var(--border); }
 .tk-stand { display: block; margin-top: 8px; }
 
@@ -146,7 +146,7 @@ a.terminkarte:hover { border-color: var(--marke-hell); border-left-color: var(--
   overflow: hidden;
   box-shadow: var(--shadow);
 }
-.td-kopf { background: var(--marke-dunkel); color: var(--flaeche); padding: 20px 22px; }
+.td-kopf { background: var(--marke-dunkel); color: var(--weiss); padding: 20px 22px; }
 .td-wann {
   margin: 0; font-size: .78rem; font-weight: var(--gewicht-titel); color: var(--text-auf-dunkel);
 }
@@ -173,7 +173,7 @@ a.terminkarte:hover { border-color: var(--marke-hell); border-left-color: var(--
   display: flex; align-items: center; justify-content: center;
   width: 100%; min-height: 48px;
   border: 0; border-radius: var(--radius-pille);
-  background: var(--marke); color: var(--flaeche);
+  background: var(--marke); color: var(--weiss);
   font: inherit; font-size: .88rem; font-weight: var(--gewicht-titel); cursor: pointer;
 }
 .td-senden:hover { background: var(--marke-dunkel); }
@@ -181,7 +181,7 @@ a.terminkarte:hover { border-color: var(--marke-hell); border-left-color: var(--
 .td-kalender {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
   margin: 4px 0 18px; padding: 9px 14px; border: 1px solid var(--border);
-  border-radius: var(--radius-steuer); background: var(--card); color: var(--marke);
+  border-radius: var(--radius-steuer); background: var(--card); color: var(--text-marke);
   font: 700 .9rem var(--font-text); cursor: pointer;
 }
 .td-kalender:hover { background: var(--marke-lighter); border-color: var(--marke); }
@@ -191,15 +191,15 @@ a.terminkarte:hover { border-color: var(--marke-hell); border-left-color: var(--
 .td-knopf {
   min-height: 52px; padding: 13px 12px;
   border: 1px solid var(--border); border-radius: var(--radius-steuer);
-  background: var(--card); color: var(--marke-dunkel);
+  background: var(--card); color: var(--text-marke-dunkel);
   font: inherit; font-size: .88rem; font-weight: var(--gewicht-titel); cursor: pointer;
 }
 .td-knopf.ja:hover { border-color: var(--green); background: var(--green-light); color: var(--green-dark); }
 .td-knopf.nein:hover { border-color: var(--red); background: var(--red-hell); color: var(--text); }
 /* Der gewaehlte Zustand ist gefuellt, nicht nur umrandet - man soll auf
    dem Handy im Vorbeigehen sehen, was man geantwortet hat. */
-.td-knopf.ja.an { background: var(--green-dark); border-color: var(--green-dark); color: var(--flaeche); }
-.td-knopf.nein.an { background: var(--red); border-color: var(--red); color: var(--flaeche); }
+.td-knopf.ja.an { background: var(--green-dark); border-color: var(--green-dark); color: var(--weiss); }
+.td-knopf.nein.an { background: var(--red); border-color: var(--red); color: var(--weiss); }
 
 .td-grundbox {
   margin-top: 14px; padding: 15px;
@@ -218,11 +218,11 @@ a.terminkarte:hover { border-color: var(--marke-hell); border-left-color: var(--
 .td-grund {
   min-height: 40px; padding: 9px 14px;
   border: 1px solid var(--border); border-radius: var(--radius-pille);
-  background: var(--card); color: var(--marke-hell);
+  background: var(--card); color: var(--text-marke-hell);
   font: inherit; font-size: .8rem; font-weight: var(--gewicht-stark); cursor: pointer;
 }
 .td-grund:hover { border-color: var(--marke-hell); }
-.td-grund.an { background: var(--marke); border-color: var(--marke); color: var(--flaeche); }
+.td-grund.an { background: var(--marke); border-color: var(--marke); color: var(--weiss); }
 
 .td-kommentar { display: block; margin-bottom: 13px; }
 .td-kommentar > span {
@@ -239,7 +239,7 @@ a.terminkarte:hover { border-color: var(--marke-hell); border-left-color: var(--
 .td-meldung { margin: 12px 0 0; padding: 10px 13px; border-radius: var(--radius-steuer); font-size: .83rem; }
 .td-meldung[data-art="erfolg"] { background: var(--green-light); color: var(--green-dark); }
 .td-meldung[data-art="fehler"] { background: var(--red-hell); color: var(--text); }
-.td-meldung[data-art="info"] { background: var(--marke-lighter); color: var(--marke-hell); }
+.td-meldung[data-art="info"] { background: var(--marke-lighter); color: var(--text-marke-hell); }
 
 .td-frist-hinweis {
   margin: 0 0 12px; padding: 10px 13px; border-radius: var(--radius-steuer);
@@ -260,7 +260,7 @@ a.terminkarte:hover { border-color: var(--marke-hell); border-left-color: var(--
 .td-namen { display: flex; flex-wrap: wrap; gap: 6px; }
 .td-name {
   font-size: .78rem; font-weight: var(--gewicht-stark);
-  background: var(--marke-lighter); color: var(--marke-hell);
+  background: var(--marke-lighter); color: var(--text-marke-hell);
   border-radius: var(--radius-pille); padding: 5px 11px;
 }
 
@@ -325,13 +325,13 @@ a.terminkarte:hover { border-color: var(--marke-hell); border-left-color: var(--
 .tf-stimme {
   min-height: 44px; padding: 10px 6px;
   border: 1px solid var(--border); border-radius: var(--radius-steuer);
-  background: var(--card); color: var(--marke-hell);
+  background: var(--card); color: var(--text-marke-hell);
   font: inherit; font-size: .8rem; font-weight: var(--gewicht-titel); cursor: pointer;
 }
 .tf-stimme:hover { border-color: var(--marke-hell); }
-.tf-stimme.ja.an         { background: var(--green-dark); border-color: var(--green-dark); color: var(--flaeche); }
+.tf-stimme.ja.an         { background: var(--green-dark); border-color: var(--green-dark); color: var(--weiss); }
 .tf-stimme.vielleicht.an { background: var(--karte-gelb); border-color: var(--karte-gelb); color: var(--text); }
-.tf-stimme.nein.an       { background: var(--red); border-color: var(--red); color: var(--flaeche); }
+.tf-stimme.nein.an       { background: var(--red); border-color: var(--red); color: var(--weiss); }
 
 .tf-stand { margin: 8px 0 0; color: var(--muted); font-size: .8rem; }
 

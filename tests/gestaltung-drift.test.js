@@ -18,7 +18,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 
 const OBERGRENZE = {
-  hexFarben: 647,
+  hexFarben: 498, // 22.12.2026: 636 -> 498 durch die Farbrollen fuer den Dunkelmodus
   grossbuchstabenLabels: 6,
   eckenradien: 34,
 };

@@ -31,7 +31,7 @@
   display: inline-flex; align-items: center; gap: 7px;
   min-height: 44px; padding: 8px 15px;
   border: 1px solid var(--border); border-radius: 999px;
-  background: var(--card); color: var(--marke-hell);
+  background: var(--card); color: var(--text-marke-hell);
   font: inherit; font-size: .85rem; font-weight: 600;
   cursor: pointer; white-space: nowrap;
 }
@@ -88,12 +88,12 @@
   display: block; width: 100%; text-align: left;
   padding: 10px; min-height: 42px;
   border: 0; border-radius: 9px; background: transparent;
-  font: inherit; font-size: .84rem; color: var(--marke-hell);
+  font: inherit; font-size: .84rem; color: var(--text-marke-hell);
   text-decoration: none; cursor: pointer;
 }
 .konto-menue a:hover,
 .konto-menue button:hover { background: var(--marke-lighter); }
-.konto-menue .konto-abmelden { color: #b91c1c; font-weight: 600; }
+.konto-menue .konto-abmelden { color: var(--text-rot); font-weight: 600; }
 
 @media (max-width: 960px) {
   /* Der Kontoknopf bleibt auch auf dem Handy sichtbar und wandert NICHT
@@ -195,12 +195,12 @@
    direkte span im Feld - also auch die Zeile mit Eingabefeld und
    "Anzeigen"-Knopf, deren display:flex sie ueberschrieb. Der Knopf
    rutschte dadurch unter das Feld. Gefunden im Test am 29.08.2026. */
-.anmelde-feld > .anmelde-bezeichnung { display: block; font-size: .8rem; font-weight: 700; color: var(--marke-hell); margin-bottom: 6px; }
+.anmelde-feld > .anmelde-bezeichnung { display: block; font-size: .8rem; font-weight: 700; color: var(--text-marke-hell); margin-bottom: 6px; }
 .anmelde-feld input,
 .anmelde-feld select {
   box-sizing: border-box; width: 100%; min-height: 46px;
   border: 1px solid var(--border); border-radius: 10px;
-  padding: 11px 13px; font: inherit; background: #fff;
+  padding: 11px 13px; font: inherit; background: var(--card);
   /* 16px ist keine Geschmacksfrage: alles darunter loest auf iOS Safari
      beim Antippen den Auto-Zoom aus (siehe Kopf dieses Abschnitts).
      Feste Pixel statt rem, damit eine geaenderte Grundschriftgroesse den
@@ -230,7 +230,7 @@
 .anmelde-zeigen {
   flex: none; min-height: 46px; padding: 0 13px;
   border: 1px solid var(--border); border-radius: 10px;
-  background: var(--card); color: var(--marke-hell);
+  background: var(--card); color: var(--text-marke-hell);
   font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer;
 }
 .anmelde-zeigen:hover { background: var(--marke-lighter); }
@@ -253,7 +253,7 @@
 
 .anmelde-fehler {
   margin: 12px 0 0; padding: 10px 13px;
-  background: var(--red-hell); color: #991b1b;
+  background: var(--red-hell); color: var(--text-rot);
   border-radius: 9px; font-size: .82rem; line-height: 1.5;
 }
 
@@ -273,7 +273,7 @@
 .anmelde-gastknopf {
   width: 100%; min-height: 48px;
   border: 1px solid var(--border); border-radius: 999px;
-  background: var(--card); color: var(--marke-dunkel);
+  background: var(--card); color: var(--text-marke-dunkel);
   font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer;
 }
 .anmelde-gastknopf:hover { background: var(--marke-lighter); border-color: var(--marke-hell); }

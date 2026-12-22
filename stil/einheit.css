@@ -58,11 +58,11 @@
   cursor: pointer;
   transition: background-color var(--dauer-kurz) var(--bewegung), border-color var(--dauer-kurz) var(--bewegung), color var(--dauer-kurz) var(--bewegung);
 }
-.b-knopf { background: var(--marke); color: var(--flaeche); }
+.b-knopf { background: var(--marke); color: var(--weiss); }
 .b-knopf:hover { background: var(--marke-dunkel); }
 .b-knopf-neben { background: var(--flaeche); border-color: var(--marke-hell); color: var(--text); }
 .b-knopf-neben:hover { background: var(--marke-lighter); border-color: var(--marke-dunkel); }
-.b-knopf-leise { background: transparent; color: var(--marke-hell); }
+.b-knopf-leise { background: transparent; color: var(--text-marke-hell); }
 .b-knopf-leise:hover { background: var(--marke-lighter); color: var(--text); }
 .b-knopf-leise[aria-pressed="true"] { background: var(--marke-lighter); border-color: var(--marke-hell); color: var(--text); }
 /* Folgenreiche Aktion (löschen, zurückziehen): leise, aber rot beschriftet. */
@@ -120,7 +120,7 @@ a.b-zeile:focus-visible { outline-offset: -3px; }
   height: 40px;
   border-radius: var(--radius-steuer);
   background: var(--marke-lighter);
-  color: var(--marke);
+  color: var(--text-marke);
 }
 .b-zeile-symbol svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .b-zeile-text { flex: 1; min-width: 0; }
@@ -137,7 +137,7 @@ a.b-zeile:focus-visible { outline-offset: -3px; }
   padding: 2px var(--abstand-2);
   border-radius: var(--radius-marke);
   background: var(--marke-lighter);
-  color: var(--marke-hell);
+  color: var(--text-marke-hell);
   font-size: .78rem;
   font-weight: var(--gewicht-stark);
   line-height: 1.4;
@@ -148,7 +148,7 @@ a.b-zeile:focus-visible { outline-offset: -3px; }
 .b-marke-fehler { background: var(--red-hell); color: var(--red); }
 /* Etwas Neues für dich (z. B. neue Antwort des Obmanns). Anthrazit statt
    Blau, weil Blau dem Wochenquiz gehört. */
-.b-marke-neu { background: var(--marke); color: var(--flaeche); }
+.b-marke-neu { background: var(--marke); color: var(--weiss); }
 
 /* ---------- Aufklapper ----------
    Ersetzt das schwarze Standarddreieck von <details> durch einen

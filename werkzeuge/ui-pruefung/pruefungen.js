@@ -27,6 +27,10 @@
     if (y < 0 || y > innerHeight || x < 0 || x > innerWidth) return false;
     return document.elementsFromPoint(x, y).some((e) => /^(IMG|PICTURE|VIDEO|CANVAS)$/.test(e.tagName));
   };
+  // Grund der Seite (Verlauf im body): hell #f6f7f9, im Dunkelmodus der
+  // Wert von --bg-start, damit Kontraste dort gegen den echten Grund zaehlen.
+  const grundHex = getComputedStyle(document.documentElement).getPropertyValue('--bg-start').trim();
+  const seitengrund = /^#[0-9a-f]{6}$/i.test(grundHex) ? {r: parseInt(grundHex.slice(1,3),16), g: parseInt(grundHex.slice(3,5),16), b: parseInt(grundHex.slice(5,7),16), a: 1} : {r:246,g:247,b:249,a:1};
   const hintergrund = (el) => {
     let schichten = []; let e = el;
     while (e && e.nodeType === 1) {
@@ -35,7 +39,7 @@
       const c = parse(s.backgroundColor); if (c && c.a > 0) { schichten.push(c); if (c.a >= 1) break; }
       e = e.parentElement;
     }
-    let farbe = {r:246,g:247,b:249,a:1};
+    let farbe = seitengrund;
     for (let i = schichten.length - 1; i >= 0; i--) farbe = mische(schichten[i], farbe);
     return farbe;
   };

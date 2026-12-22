@@ -77,19 +77,12 @@
 .badge.typ-bild,
 .badge.typ-auswahl {
   background: color-mix(in srgb, #7c3aed 13%, transparent);
-  color: #6d28d9;
+  color: var(--text-lila);
 }
 
 @media (max-width: 520px) {
   .frage-bild img { max-height: 48vh; }
   .zahl-eingabe-zeile { grid-template-columns: minmax(0, 1fr) auto; }
-}
-
-@media (prefers-color-scheme: dark) {
-  .zahl-eingabe-zeile input,
-  .zahl-eingabe-zeile select { background: rgba(255, 255, 255, 0.06); }
-  .badge.typ-bild,
-  .badge.typ-auswahl { color: #c4b5fd; }
 }
 
 /* Hinweis ueber den Optionen, wenn mehrere Antworten erlaubt sind.
@@ -100,5 +93,5 @@
   margin: 0 0 10px;
   font-size: .86rem;
   font-weight: var(--gewicht-stark);
-  color: var(--blue-dark, var(--blau-dunkel));
+  color: var(--text-blau);
 }

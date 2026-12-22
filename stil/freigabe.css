@@ -19,6 +19,11 @@
   --fg-tinte: #16211a;
   --fg-leise: #5b6b60;
   --fg-linie: #e0e5e0;
+  --fg-gruen-text: #31543c;
+  --fg-gruen-rand: #c7dfcf;
+  --fg-rot-text: #64251d;
+  --fg-rot-rand: #e2b7b1;
+  --fg-gelb-text: #4a3c1a;
   background: var(--flaeche-ruhig); margin: 0; color: var(--fg-tinte);
 }
 
@@ -47,7 +52,7 @@
   border: 1px solid var(--linie); border-radius: var(--radius-steuer); padding: 11px 13px; font: inherit; }
 .fg-identitaet { display: grid; grid-template-columns: auto 1fr; column-gap: 10px;
   align-items: baseline; padding: 13px 14px; border-radius: var(--radius-steuer);
-  background: var(--fg-gruen-hell); border: 1px solid #c7dfcf; }
+  background: var(--fg-gruen-hell); border: 1px solid var(--fg-gruen-rand); }
 .fg-identitaet span { grid-column: 1 / -1; color: var(--fg-gruen); font-size: .75rem;
   font-weight: var(--gewicht-titel); letter-spacing: .04em; }
 .fg-identitaet b { font-size: 1rem; }
@@ -68,12 +73,12 @@
 .fg-abschnitt-kopf h2 { margin: 0; font-size: 1.28rem; }
 .fg-abschnitt-kopf p:last-child { max-width: 460px; margin: 0; color: var(--fg-leise);
   font-size: .88rem; line-height: 1.5; }
-.fg-anzahl { background: var(--fg-gruen); color: var(--flaeche); border-radius: var(--radius-pille);
+.fg-anzahl { background: var(--fg-gruen); color: var(--weiss); border-radius: var(--radius-pille);
   padding: 2px 10px; font-size: .78rem; font-variant-numeric: tabular-nums; }
 
 .fg-warnung { background: var(--fg-gelb-hell); border-left: 4px solid #d9a520;
   border-radius: 0 10px 10px 0; padding: 11px 14px; margin: 0 0 12px;
-  font-size: .89rem; line-height: 1.55; color: #4a3c1a; }
+  font-size: .89rem; line-height: 1.55; color: var(--fg-gelb-text); }
 
 .fg-bereich-summary { display: flex; align-items: center; justify-content: space-between;
   gap: 14px; cursor: pointer; list-style: none; margin-bottom: 12px; }
@@ -105,7 +110,7 @@
   padding: 12px;
   border: 1px solid var(--fg-linie);
   border-radius: var(--radius-karte);
-  background: #eef5ee;
+  background: var(--fg-gruen-hell);
 }
 .fg-buendel-kopf { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
 .fg-buendel-kopf small, .fg-buendel-notiz { color: var(--fg-leise); }
@@ -140,12 +145,12 @@
 .fg-knoepfe { display: flex; gap: 10px; margin-top: 14px; }
 .fg-knoepfe button { flex: 1; min-height: 54px; border-radius: var(--radius-steuer); border: 0;
   font: inherit; font-weight: var(--gewicht-titel); cursor: pointer; }
-.fg-ja { background: var(--fg-gruen); color: var(--flaeche); }
-.fg-nein { background: var(--flaeche); color: var(--fg-rot); box-shadow: inset 0 0 0 1.5px #e2b7b1; }
+.fg-ja { background: var(--fg-gruen); color: var(--weiss); }
+.fg-nein { background: var(--flaeche); color: var(--fg-rot); box-shadow: inset 0 0 0 1.5px var(--fg-rot-rand); }
 .fg-knoepfe button:disabled { opacity: .5; cursor: default; }
 .fg-bestand-sprung { min-height: 44px; margin-top: 10px; padding: 8px 12px;
   border: 1px solid var(--linie); border-radius: var(--radius-steuer); background: var(--flaeche);
-  color: #31543c; font: inherit; font-size: .86rem; font-weight: var(--gewicht-titel); cursor: pointer; }
+  color: var(--fg-gruen-text); font: inherit; font-size: .86rem; font-weight: var(--gewicht-titel); cursor: pointer; }
 
 /* ---------- Kontextzeile ---------- */
 /* Der einzige Personenkontext, der hier noch steht. Der frueher an
@@ -178,7 +183,7 @@
   display: grid; place-items: center; min-width: 24px; height: 24px;
   padding: 0 5px; border-radius: var(--radius-pille); background: var(--marke-lighter); font-size: .75rem;
   font-variant-numeric: tabular-nums; }
-.fg-bestand-tabs button[aria-selected="true"] > b { background: var(--fg-gruen); color: var(--flaeche); }
+.fg-bestand-tabs button[aria-selected="true"] > b { background: var(--fg-gruen); color: var(--weiss); }
 .fg-bestand-symbol { width: 20px; height: 20px; display: block; }
 
 .fg-bestand-personen { display: grid; grid-template-columns: minmax(0, 1fr);
@@ -197,15 +202,15 @@
   font-variant-numeric: tabular-nums; }
 .fg-bestand-person[open] > summary { background: #f0f5f1; border-bottom: 1px solid var(--fg-linie); }
 .fg-bestand-icon { width: 40px; height: 40px; display: grid; place-items: center;
-  border-radius: var(--radius-steuer); background: var(--flaeche-ruhig); color: #31543c; }
+  border-radius: var(--radius-steuer); background: var(--flaeche-ruhig); color: var(--fg-gruen-text); }
 .fg-farbpunkt { width: 12px; height: 12px; flex: 0 0 12px; display: inline-block; border-radius: 50%;
   background: var(--farbe); box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); }
 .fg-bestand-leer { margin: 0; padding: 15px 13px; color: var(--fg-leise); font-size: .84rem; }
-.fg-bestand-fehler { padding: 16px; border: 1px solid #e8beb8; border-radius: var(--radius-steuer);
-  background: var(--fg-rot-hell); color: #64251d; }
+.fg-bestand-fehler { padding: 16px; border: 1px solid var(--fg-rot-rand); border-radius: var(--radius-steuer);
+  background: var(--fg-rot-hell); color: var(--fg-rot-text); }
 .fg-bestand-fehler p { margin: 5px 0 12px; font-size: .84rem; line-height: 1.45; }
 .fg-bestand-fehler button { min-height: 44px; padding: 8px 14px; border: 0;
-  border-radius: var(--radius-steuer); background: var(--fg-tinte); color: var(--flaeche); font: inherit;
+  border-radius: var(--radius-steuer); background: var(--fg-tinte); color: var(--weiss); font: inherit;
   font-weight: var(--gewicht-titel); cursor: pointer; }
 
 /* ---------- Kleine Zeilen (Verlauf) ---------- */
@@ -235,7 +240,7 @@
    sieht man sonst nicht, ob etwas passiert ist. */
 .fg-meldung { position: fixed; left: 50%; transform: translateX(-50%);
   bottom: 16px; max-width: min(560px, calc(100vw - 32px));
-  background: var(--fg-tinte); color: var(--flaeche); padding: 13px 18px; border-radius: var(--radius-steuer);
+  background: var(--fg-tinte); color: var(--weiss); padding: 13px 18px; border-radius: var(--radius-steuer);
   font-size: .92rem; line-height: 1.5; box-shadow: 0 6px 22px rgba(0,0,0,.22); z-index: 20; }
 .fg-meldung[data-art="fehler"] { background: #8c2318; }
 .fg-meldung[data-art="erfolg"] { background: var(--fg-gruen); }
@@ -311,9 +316,9 @@
   border: 1px solid currentColor; background: Canvas; color: CanvasText; font: inherit;
 }
 .fg-topf { border-radius: .35rem; padding: .25rem .5rem; font-size: .86rem; font-weight: var(--gewicht-stark); }
-.fg-topf-budget { color: #173c70; background: #dceaff; }
-.fg-topf-verein { color: #0e4b42; background: #d7f0eb; }
-.fg-topf-assistenz, .fg-topf-sonder { color: #73360b; background: #ffebcf; }
+.fg-topf-budget { color: var(--text-blau); background: var(--blau-hell); }
+.fg-topf-verein { color: var(--fg-gruen-text); background: var(--fg-gruen-hell); }
+.fg-topf-assistenz, .fg-topf-sonder { color: var(--fg-gelb-text); background: var(--fg-gelb-hell); }
 .fg-finanz-saison { justify-items: start; margin-block: .9rem; }
 .fg-finanz-tabelle { overflow-x: auto; margin-block: .6rem 1rem; }
 .fg-finanz-tabelle table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -322,7 +327,7 @@
 .fg-finanz-tabelle small { display: block; font-weight: normal; }
 
 /* Arbeitsliste: Weiß als Grundfläche; Farbe trägt Status und Aktionen. */
-.freigabe-seite { background: var(--flaeche); --fg-tinte: #202630; --fg-leise: #56606c; --fg-linie: #dfe3e8; }
+.freigabe-seite { background: var(--flaeche); --fg-tinte: var(--text); --fg-leise: var(--text-leise); --fg-linie: var(--linie); }
 .fg-heim { display: flex; align-items: center; gap: .55rem; background: none;
   border: 0; color: inherit; padding: 4px; font: inherit; cursor: pointer; }
 .fg-arbeitskopf { display: flex; align-items: center; justify-content: space-between;
@@ -335,8 +340,8 @@
   margin-bottom: 22px; padding: 0 0 .45rem; }
 .fg-arbeitsnav button, .fg-textknopf, .fg-bestand-sprung { border: 1px solid transparent;
   border-radius: var(--radius-steuer); padding: .5rem .7rem; min-height: 40px; font: inherit;
-  color: var(--marke-hell); background: transparent; cursor: pointer; }
-.fg-arbeitsnav button[aria-pressed=true] { border-color: var(--linie); background: var(--marke-lighter); color: var(--marke); font-weight: var(--gewicht-titel); }
+  color: var(--text-marke-hell); background: transparent; cursor: pointer; }
+.fg-arbeitsnav button[aria-pressed=true] { border-color: var(--linie); background: var(--marke-lighter); color: var(--text-marke); font-weight: var(--gewicht-titel); }
 .fg-arbeitsnav button span { margin-left: .3rem; padding: .1rem .34rem; background: var(--marke-lighter); border-radius: var(--radius-pille); font-size: .79em; }
 .fg-arbeitsnav button:hover, .fg-textknopf:hover, .fg-bestand-sprung:hover { background: var(--flaeche-ruhig); }
 .fg-arbeitsnav button:focus-visible, .fg-textknopf:focus-visible, .fg-heim:focus-visible, .fg-info:focus-visible { outline: 2px solid var(--marke); outline-offset: 3px; }
@@ -367,8 +372,8 @@
 .fg-rest-wahl label:has(input:checked) { border-color: var(--text); background: var(--flaeche-ruhig); font-weight: var(--gewicht-titel); }
 .fg-kontingent span, .fg-kontingent small { font-size: .8rem; }
 .fg-kontingent small { grid-column: 1 / -1; }
-.fg-kontingent[data-ton=gruen] { color: #20583c; background: var(--flaeche-ruhig); border-color: #b7d8c6; }
-.fg-kontingent[data-ton=rot] { color: #8c2525; background: var(--flaeche-ruhig); border-color: #e4b7b7; }
+.fg-kontingent[data-ton=gruen] { color: var(--fg-gruen-text); background: var(--flaeche-ruhig); border-color: var(--fg-gruen-rand); }
+.fg-kontingent[data-ton=rot] { color: var(--fg-rot-text); background: var(--flaeche-ruhig); border-color: var(--fg-rot-rand); }
 /* Bestand als Item-Shop (19.12.2026): je Stück eine Kachel in seiner Farbe. */
 .fg-shop { display: flex; flex-wrap: wrap; gap: var(--abstand-4) var(--abstand-5); padding: var(--abstand-3); }
 .fg-shop-fach { flex: 0 1 auto; min-width: 0; }
@@ -387,7 +392,7 @@
 .fg-item em { font-style: normal; font-size: .7rem; color: var(--fg-leise); }
 .fg-item em[data-finanzierung="verein"] { color: var(--fg-gruen); font-weight: var(--gewicht-titel); }
 .fg-item-menge { position: absolute; top: var(--abstand-2); right: var(--abstand-2); padding: 0 var(--abstand-2);
-  border-radius: var(--radius-pille); background: var(--text); color: var(--flaeche); font-size: .75rem; }
+  border-radius: var(--radius-pille); background: var(--text); color: var(--weiss); font-size: .75rem; }
 .fg-item-zustand { position: absolute; top: var(--abstand-2); left: var(--abstand-2); padding: 0 var(--abstand-2);
   border-radius: var(--radius-pille); background: var(--flaeche-ruhig); font-size: .68rem; font-weight: var(--gewicht-titel); }
 .fg-item:is([data-zustand="verschlissen"], [data-zustand="fehlt"]) .fg-item-zustand { background: var(--fg-rot-hell); color: var(--fg-rot); }
@@ -412,4 +417,15 @@
   .fg-finanz-tabelle th, .fg-finanz-tabelle td { padding: .45rem .3rem; font-size: .84rem; }
   .fg-fall-meta { grid-template-columns: minmax(0, 1fr); }
   .fg-arbeitsnav button { padding-inline: .5rem; }
+}
+
+/* Dunkelmodus (22.12.2026): ruhiges dunkles Arbeitsblatt. Grün bleibt
+   "übernimmt der Verein", Rot "abgelehnt"; beide werden heller, damit
+   sie auf dunklem Grund lesbar bleiben. */
+@media screen and (prefers-color-scheme: dark) {
+  .freigabe-seite {
+    --fg-gruen: #187a42; --fg-gruen-hell: #12291b; --fg-gruen-text: #8fd9ab; --fg-gruen-rand: #24513a;
+    --fg-rot: #f19a8f; --fg-rot-hell: #3a1a17; --fg-rot-text: #f5b3aa; --fg-rot-rand: #6b2f29;
+    --fg-gelb: #e2bd6a; --fg-gelb-hell: #2f2812; --fg-gelb-text: #f0d79a;
+  }
 }

@@ -17,7 +17,7 @@
 .mitteilungen-hinweis[data-zustand="fehler"], #mitteilungen-terminstand[data-zustand="fehler"] { color: var(--red); }
 .mitteilungen-hinweis[data-zustand="erfolg"] { color: var(--green-dark); }
 .mitteilungen-status details li { margin-bottom: var(--abstand-2); }
-.mitteilungen-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--abstand-2); color: var(--marke); font-weight: var(--gewicht-stark); }
+.mitteilungen-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--abstand-2); color: var(--text-marke); font-weight: var(--gewicht-stark); }
 
 /* Themenwahl */
 .mitteilungen-abschnitt-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--abstand-4); }

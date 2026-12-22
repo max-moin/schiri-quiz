@@ -40,7 +40,7 @@ body.bo-vollbild { overflow: hidden; }
 .bo-kopf {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: var(--abstand-2) var(--abstand-3);
   padding: var(--abstand-2) var(--abstand-3);
-  border-radius: var(--radius-karte); background: var(--marke-dunkel); color: var(--card);
+  border-radius: var(--radius-karte); background: var(--marke-dunkel); color: var(--weiss);
 }
 .bo-zeitblock { display: grid; min-width: 0; }
 .bo-uhr {
@@ -50,17 +50,17 @@ body.bo-vollbild { overflow: hidden; }
 .bo-live[data-laeuft="nein"] .bo-uhr { font-size: 1.05rem; line-height: 1.3; }
 .bo-phase { color: var(--text-auf-dunkel); font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bo-status { max-width: 9rem; color: var(--text-auf-dunkel); font-size: .8rem; text-align: right; line-height: 1.3; }
-.bo-status[data-art="fehler"] { color: var(--card); font-weight: var(--gewicht-stark); }
+.bo-status[data-art="fehler"] { color: var(--weiss); font-weight: var(--gewicht-stark); }
 .bo-kopfknopf {
   min-height: 44px; padding: 0 var(--abstand-4);
   border: 1.5px solid var(--marke-hell); border-radius: var(--radius-steuer);
-  background: transparent; color: var(--card); font-weight: var(--gewicht-stark);
+  background: transparent; color: var(--weiss); font-weight: var(--gewicht-stark);
 }
 
 /* ---------- Personen-Umschalter ---------- */
 .bo-rollen { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--abstand-1); padding: var(--abstand-1); border-radius: var(--radius-steuer); background: var(--bo-flaeche); border: 1px solid var(--bo-rand); }
 .bo-rolle { min-height: 44px; border: 0; border-radius: var(--radius-marke); background: transparent; font-weight: var(--gewicht-stark); }
-.bo-rolle[aria-pressed="true"] { background: var(--marke); color: var(--card); }
+.bo-rolle[aria-pressed="true"] { background: var(--marke); color: var(--weiss); }
 
 /* ---------- Mitte ---------- */
 .bo-mitte { display: flex; flex-direction: column; gap: var(--abstand-2); flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
@@ -80,7 +80,7 @@ body.bo-vollbild { overflow: hidden; }
   min-height: 44px; padding: 0 var(--abstand-3); border: 1.5px solid var(--bo-rand); border-radius: var(--radius-steuer);
   background: var(--bo-flaeche); font-size: .9rem; font-weight: var(--gewicht-betont); white-space: nowrap;
 }
-.bo-klein[aria-pressed="true"] { border-color: var(--marke); background: var(--marke); color: var(--card); }
+.bo-klein[aria-pressed="true"] { border-color: var(--marke); background: var(--marke); color: var(--weiss); }
 
 .bo-urteile { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--abstand-2); }
 .bo-urteil {
@@ -92,8 +92,8 @@ body.bo-vollbild { overflow: hidden; }
 .bo-urteil-stark { border-color: var(--green); }
 .bo-urteil-lernpunkt { border-color: var(--marke-hell); }
 .bo-urteil-unklar { border-style: dashed; }
-.bo-urteil-stark[aria-pressed="true"] { background: var(--green-dark); border-color: var(--green-dark); color: var(--card); }
-.bo-urteil-lernpunkt[aria-pressed="true"] { background: var(--marke); border-color: var(--marke); color: var(--card); }
+.bo-urteil-stark[aria-pressed="true"] { background: var(--green-dark); border-color: var(--green-dark); color: var(--weiss); }
+.bo-urteil-lernpunkt[aria-pressed="true"] { background: var(--marke); border-color: var(--marke); color: var(--weiss); }
 .bo-urteil-unklar[aria-pressed="true"] { background: var(--bo-gedrueckt); border-style: solid; }
 .bo-aktiv[data-frisch="nein"] .bo-urteil { opacity: .45; }
 .bo-aktiv[data-frisch="nein"] .bo-zeilenknopf { background: var(--bo-gedrueckt); }
@@ -110,9 +110,9 @@ body.bo-vollbild { overflow: hidden; }
 
 .bo-moment {
   flex: none; min-height: 68px; border: 0; border-radius: var(--radius-karte);
-  background: var(--marke); color: var(--card); font-size: 1.2rem; font-weight: var(--gewicht-titel);
+  background: var(--marke); color: var(--weiss); font-size: 1.2rem; font-weight: var(--gewicht-titel);
 }
-.bo-live[data-thema="dunkel"] .bo-moment { background: var(--card); color: var(--marke-dunkel); }
+.bo-live[data-thema="dunkel"] .bo-moment { background: var(--card); color: var(--text-marke-dunkel); }
 .bo-moment:active { background: var(--marke-dunkel); }
 .bo-live[data-laeuft="nein"]:not([data-modus="details"]) .bo-moment { min-height: 52px; background: var(--bo-flaeche); color: var(--bo-text); border: 1.5px solid var(--bo-rand); font-size: 1rem; }
 
@@ -130,9 +130,9 @@ body.bo-vollbild { overflow: hidden; }
 .bo-phasenbalken strong { font-family: var(--font-titel); font-size: 1.25rem; }
 .bo-start {
   min-height: 64px; border: 0; border-radius: var(--radius-karte);
-  background: var(--marke); color: var(--card); font-size: 1.15rem; font-weight: var(--gewicht-titel);
+  background: var(--marke); color: var(--weiss); font-size: 1.15rem; font-weight: var(--gewicht-titel);
 }
-.bo-live[data-thema="dunkel"] .bo-start { background: var(--card); color: var(--marke-dunkel); }
+.bo-live[data-thema="dunkel"] .bo-start { background: var(--card); color: var(--text-marke-dunkel); }
 
 /* ---------- Blätter: Details, Ereignisse, Menü, Liste ---------- */
 .bo-blatt {
@@ -148,8 +148,8 @@ body.bo-vollbild { overflow: hidden; }
   min-height: 44px; padding: 0 var(--abstand-3); border: 1.5px solid var(--bo-rand); border-radius: var(--radius-pille);
   background: var(--bo-flaeche); font-size: .95rem;
 }
-.bo-chip[aria-pressed="true"] { border-color: var(--marke); background: var(--marke); color: var(--card); }
-.bo-live[data-thema="dunkel"] .bo-chip[aria-pressed="true"] { border-color: var(--card); background: var(--card); color: var(--marke-dunkel); }
+.bo-chip[aria-pressed="true"] { border-color: var(--marke); background: var(--marke); color: var(--weiss); }
+.bo-live[data-thema="dunkel"] .bo-chip[aria-pressed="true"] { border-color: var(--card); background: var(--card); color: var(--text-marke-dunkel); }
 .bo-ereignisse { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-2); }
 .bo-blattfuss { display: flex; flex-wrap: wrap; gap: var(--abstand-2); }
 .bo-blattfuss > * { flex: 1 1 10rem; }
@@ -157,9 +157,9 @@ body.bo-vollbild { overflow: hidden; }
 .bo-knopf, .bo-knopf-leise {
   min-height: 48px; padding: 0 var(--abstand-4); border-radius: var(--radius-steuer); font-weight: var(--gewicht-stark);
 }
-.bo-knopf { border: 0; background: var(--marke); color: var(--card); }
+.bo-knopf { border: 0; background: var(--marke); color: var(--weiss); }
 .bo-knopf-leise { border: 1.5px solid var(--bo-rand, var(--linie)); background: transparent; }
-.bo-live[data-thema="dunkel"] .bo-knopf { background: var(--card); color: var(--marke-dunkel); }
+.bo-live[data-thema="dunkel"] .bo-knopf { background: var(--card); color: var(--text-marke-dunkel); }
 
 .bo-feld { display: grid; gap: var(--abstand-1); font-size: .9rem; font-weight: var(--gewicht-betont); }
 .bo-feld input, .bo-feld select, .bo-feld textarea {
@@ -218,10 +218,10 @@ body.bo-vollbild { overflow: hidden; }
 .bo-ort > div { display: grid; gap: var(--abstand-2); padding-bottom: var(--abstand-2); }
 .bo-minikarte { width: 100%; height: auto; border-radius: var(--radius-steuer); touch-action: manipulation; cursor: crosshair; }
 .bo-mk-rasen { fill: var(--rasen); }
-.bo-mk-linien { fill: none; stroke: var(--flaeche); stroke-width: .4; opacity: .85; }
-.bo-mk-szene { fill: none; stroke: var(--flaeche); stroke-width: .9; }
-.bo-mk-schiri { fill: var(--marke-dunkel); stroke: var(--flaeche); stroke-width: .5; }
-.bo-mk-verbindung { stroke: var(--flaeche); stroke-width: .4; stroke-dasharray: 1.2 1; }
+.bo-mk-linien { fill: none; stroke: var(--weiss); stroke-width: .4; opacity: .85; }
+.bo-mk-szene { fill: none; stroke: var(--weiss); stroke-width: .9; }
+.bo-mk-schiri { fill: var(--schwarz); stroke: var(--weiss); stroke-width: .5; }
+.bo-mk-verbindung { stroke: var(--weiss); stroke-width: .4; stroke-dasharray: 1.2 1; }
 .bo-minikarte [hidden] { display: none; }
 .bo-live[data-angehalten="ja"] .bo-uhr { opacity: .55; }
 /* Am Video braucht der Kopf Platz für „Anhalten“: der Status rückt in eine eigene Zeile. */

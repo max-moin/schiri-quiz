@@ -79,7 +79,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--marke-lighter);
-  color: var(--marke);
+  color: var(--text-marke);
   font-size: .68rem;
   font-weight: 700;
   letter-spacing: .03em;
@@ -200,7 +200,7 @@
   height: 32px;
   border-radius: 9px;
   background: var(--marke-lighter);
-  color: var(--marke);
+  color: var(--text-marke);
 }
 .bestand-gruppe-symbol svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .bestand-karten-symbol { width: 13px; height: 20px; border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
@@ -252,7 +252,7 @@
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--marke-lighter);
-  color: var(--marke);
+  color: var(--text-marke);
   font: inherit;
   font-size: .78rem;
   font-weight: 800;
@@ -269,7 +269,7 @@
   padding: 3px 9px;
   border-radius: 999px;
   background: var(--marke-lighter);
-  color: var(--marke);
+  color: var(--text-marke);
   font-size: .75rem;
   font-weight: 700;
 }
@@ -287,8 +287,8 @@
    muss - "verschlissen" und "fehlt" sind der Grund, warum man ueberhaupt
    eine Anfrage stellt. */
 .bestand-plakette.zustand-einsatzbereit { background: var(--green-light); color: var(--green-dark); }
-.bestand-plakette.zustand-ersatz { background: var(--marke-lighter); color: var(--marke); }
-.bestand-plakette.zustand-verschlissen { background: var(--karte-gelb-hell); color: var(--marke-dunkel); }
+.bestand-plakette.zustand-ersatz { background: var(--marke-lighter); color: var(--text-marke); }
+.bestand-plakette.zustand-verschlissen { background: var(--karte-gelb-hell); color: var(--text-marke-dunkel); }
 .bestand-plakette.zustand-fehlt { background: var(--red-hell); color: var(--red); }
 
 .bestand-eintrag-anmerkung {
@@ -317,7 +317,7 @@
   border-radius: var(--radius);
 }
 
-.bestand-leer-symbol { display: flex; justify-content: center; gap: 8px; margin: 0; color: var(--marke); }
+.bestand-leer-symbol { display: flex; justify-content: center; gap: 8px; margin: 0; color: var(--text-marke); }
 .bestand-leer-symbol svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 .bestand-leer h2 {
@@ -387,7 +387,7 @@
 }
 
 .bestand-anfrage-aktionen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.bestand-plakette.status-offen { background: var(--marke-lighter); color: var(--marke); }
+.bestand-plakette.status-offen { background: var(--marke-lighter); color: var(--text-marke); }
 .bestand-plakette.status-angenommen { background: var(--green-light); color: var(--green-dark); }
 .bestand-plakette.status-abgelehnt { background: var(--red-hell); color: var(--text); }
 .bestand-plakette.status-erledigt { background: var(--green-light); color: var(--green-dark); }

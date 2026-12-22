@@ -28,7 +28,7 @@
 .duell-seite { max-width: 760px; }
 .duell-seite h1, .duell-seite h2 { font-family: var(--font-titel); }
 .duell-einstieg, .duell-karte p { color: var(--muted); line-height: 1.55; }
-.duell-zurueck { display: inline-block; margin-bottom: 6px; color: var(--marke); text-decoration: none; font-weight: var(--gewicht-titel); }
+.duell-zurueck { display: inline-block; margin-bottom: 6px; color: var(--text-marke); text-decoration: none; font-weight: var(--gewicht-titel); }
 .duell-zurueck:hover { text-decoration: underline; }
 
 /* ---------- Karte (generisch, z.B. Einstieg/Code-Anzeige) ---------- */
@@ -56,7 +56,7 @@
 .duell-anderer-weg { margin: 14px 0 0; text-align: center; }
 .duell-textknopf {
   min-height: 44px; padding: 10px 14px; border: 0; background: none;
-  color: var(--marke); font: var(--gewicht-stark) .93rem var(--font-text); text-decoration: underline; cursor: pointer;
+  color: var(--text-marke); font: var(--gewicht-stark) .93rem var(--font-text); text-decoration: underline; cursor: pointer;
 }
 .duell-karte label { display: grid; gap: 7px; margin: 14px 0; font-weight: var(--gewicht-titel); }
 .duell-karte input[type="text"], .duell-karte input:not([type]) {
@@ -65,17 +65,17 @@
 }
 .duell-haupt, .duell-aktionen button {
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
-  padding: 11px 18px; border: 0; border-radius: var(--radius-steuer); background: var(--marke); color: var(--flaeche);
+  padding: 11px 18px; border: 0; border-radius: var(--radius-steuer); background: var(--marke); color: var(--weiss);
   font: var(--gewicht-stark) 1rem var(--font-text); text-decoration: none; cursor: pointer;
 }
 .duell-haupt:disabled { opacity: .5; cursor: default; }
 .duell-aktionen { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
-.duell-aktionen button:first-child { background: var(--marke-lighter); color: var(--marke); }
+.duell-aktionen button:first-child { background: var(--marke-lighter); color: var(--text-marke); }
 .duell-warteraum, .duell-fertig { margin-top: 20px; text-align: center; }
 .duell-code-label { color: var(--muted); font-size: .86rem; margin-top: 4px; }
 .duell-code-wert {
   display: block; margin: 6px 0 12px; font: var(--gewicht-aufmacher) clamp(2.4rem, 10vw, 4.2rem)/1 var(--font-titel);
-  letter-spacing: .13em; color: var(--marke);
+  letter-spacing: .13em; color: var(--text-marke);
 }
 /* Die Warteliste beantwortet die Frage, an der in allen drei Tests
    Schluss war: "ist ueberhaupt jemand da?" */
@@ -124,7 +124,7 @@
 .duell-liste-aktionen { display: flex; flex-wrap: wrap; gap: 8px; }
 .duell-liste-aktionen button, .duell-dialog-aktionen button {
   min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-steuer);
-  background: var(--card); color: var(--marke); font: var(--gewicht-titel) .82rem var(--font-text); cursor: pointer;
+  background: var(--card); color: var(--text-marke); font: var(--gewicht-titel) .82rem var(--font-text); cursor: pointer;
 }
 .duell-liste-aktionen button:hover { background: var(--marke-lighter); }
 .duell-liste-aktionen .gefahr, .duell-dialog-aktionen .gefahr { color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, var(--border)); }
@@ -139,7 +139,7 @@
 .duell-fortschritt { margin: 0 0 16px; }
 .duell-fortschritt-zeile {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  font-size: .85rem; font-weight: var(--gewicht-titel); color: var(--marke-hell); margin-bottom: 7px;
+  font-size: .85rem; font-weight: var(--gewicht-titel); color: var(--text-marke-hell); margin-bottom: 7px;
 }
 .duell-fortschritt-track { height: 10px; border-radius: var(--radius-pille); background: var(--marke-lighter); overflow: hidden; }
 .duell-fortschritt-fill {
@@ -165,7 +165,7 @@
 .duell-medium { display: block; width: 100%; max-height: 340px; object-fit: contain; border-radius: var(--radius-steuer); background: var(--marke-dunkel); margin-bottom: 14px; }
 .duell-video {
   display: flex; min-height: 90px; align-items: center; justify-content: center; margin-bottom: 14px;
-  border-radius: var(--radius-steuer); background: var(--marke-dunkel); color: var(--flaeche); font-weight: var(--gewicht-aufmacher); text-decoration: none;
+  border-radius: var(--radius-steuer); background: var(--marke-dunkel); color: var(--weiss); font-weight: var(--gewicht-aufmacher); text-decoration: none;
 }
 
 /* ---------- Antwortoptionen: Farbsystem wie im Wochenquiz ---------- */
@@ -217,7 +217,7 @@
 
 /* ---------- Nachbessern: zweiter Freitext-Versuch (Teil C) ---------- */
 .duell-ergaenzung {
-  margin: 4px 0 14px; padding: 15px; border: 1px solid #fcd34d; border-radius: var(--radius-sm);
+  margin: 4px 0 14px; padding: 15px; border: 1px solid var(--rand-gelb); border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--duell-orange-hell) 55%, transparent);
 }
 .duell-nachfrage { margin: 0 0 6px; font-weight: var(--gewicht-titel); color: var(--duell-orange-dunkel); line-height: 1.45; }
@@ -256,7 +256,7 @@
 }
 .duell-reaktion-einblendung {
   position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; gap: 4px;
-  background: rgba(17, 24, 39, .55); border-radius: var(--radius); color: var(--flaeche); text-align: center;
+  background: rgba(17, 24, 39, .55); border-radius: var(--radius); color: var(--weiss); text-align: center;
   opacity: 0; pointer-events: none; transition: opacity .4s ease;
 }
 .duell-reaktion-einblendung.sichtbar { opacity: 1; }
@@ -284,7 +284,7 @@
 .duell-uebersicht-frage { margin-bottom: 20px; }
 .duell-uebersicht-frage-kopf { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
 .duell-uebersicht-frage-kopf .badge {
-  font-size: .72rem; font-weight: var(--gewicht-titel); padding: 3px 9px; border-radius: var(--radius-pille); background: var(--marke-lighter); color: var(--marke-hell);
+  font-size: .72rem; font-weight: var(--gewicht-titel); padding: 3px 9px; border-radius: var(--radius-pille); background: var(--marke-lighter); color: var(--text-marke-hell);
 }
 .duell-uebersicht-frage-text { font-family: var(--font-titel); font-weight: var(--gewicht-stark); margin: 0; }
 .duell-uebersicht .duell-zurueck { margin-top: 16px; }

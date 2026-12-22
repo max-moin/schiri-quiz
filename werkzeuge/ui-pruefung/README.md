@@ -2,7 +2,8 @@
 
 Prüft jede Seite der Website (alle `*.html` im Hauptordner) automatisch auf
 Barrierefreiheit und Layout – in zwei Breiten (Handy 390 px, Laptop 1280 px)
-und zwei Datenzuständen (abgemeldet / angemeldet mit Beispieldaten).
+und den Datenzuständen aus `zustaende.py`, jeweils im hellen und im dunklen
+Farbschema des Geräts (seit 22.12.2026).
 
 **Die echte Datenbank wird nie angefasst.** Alle Supabase-Aufrufe werden im
 Browser abgefangen und aus `zustaende.py` beantwortet; alle anderen fremden
@@ -23,7 +24,7 @@ Im Hauptordner der Website:
 python3 werkzeuge/ui-pruefung/pruefen.py
 ```
 
-Dauert ca. 2 Minuten. Danach liegt in
+Dauert mit beiden Farbschemata etwa 15 Minuten. Danach liegt in
 `werkzeuge/ui-pruefung/ergebnis/<Datum_Uhrzeit>/`:
 
 - `bericht.md` – alle Befunde in Worten, je Seite
@@ -39,6 +40,7 @@ Nützliche Schalter:
 | `--seiten quiz.html,termine.html` | nur diese Seiten |
 | `--breiten 390` | nur Handybreite |
 | `--zustaende angemeldet` | nur ein Datenzustand |
+| `--farbschema dunkel` | nur Dunkelmodus (Standard: `hell,dunkel`) |
 | `--ohne-bilder` | keine Bildschirmfotos (schneller) |
 | `--streng` | Exit-Code 1 bei Befunden (für automatische Prüfungen) |
 

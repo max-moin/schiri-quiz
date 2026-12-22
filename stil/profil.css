@@ -87,7 +87,7 @@
   display: block;
   font-weight: 600;
   font-size: .85rem;
-  color: var(--marke-hell);
+  color: var(--text-marke-hell);
   margin-bottom: 6px;
 }
 
@@ -105,7 +105,7 @@
   padding: 11px 13px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   margin-bottom: 14px;
 }
 
@@ -204,7 +204,7 @@
 }
 .profil-fenster .anfrage-beschaffung legend {
   margin-bottom: 8px;
-  color: var(--marke-hell);
+  color: var(--text-marke-hell);
   font-size: .85rem;
   font-weight: 700;
 }
@@ -244,7 +244,7 @@
 .profil-fenster .ausruestungs-farbwahl { display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr)); gap: 7px; }
 .profil-fenster .ausruestungs-farbe { position: relative; display: grid; justify-items: center; gap: 3px; min-width: 0; cursor: pointer; }
 .profil-fenster .ausruestungs-farbe input { position: absolute; width: 1px; height: 1px; min-height: 0; opacity: 0; }
-.profil-fenster .ausruestungs-farbe span { position: relative; display: grid; place-items: center; width: 44px; height: 44px; box-sizing: border-box; border: 2px solid var(--muted); border-radius: 50%; background: var(--ausruestungs-farbe, var(--marke-lighter)); color: var(--marke); font-size: 1.25rem; font-weight: 800; }
+.profil-fenster .ausruestungs-farbe span { position: relative; display: grid; place-items: center; width: 44px; height: 44px; box-sizing: border-box; border: 2px solid var(--muted); border-radius: 50%; background: var(--ausruestungs-farbe, var(--marke-lighter)); color: var(--text-marke); font-size: 1.25rem; font-weight: 800; }
 .profil-fenster .ausruestungs-farbe input:checked + span { border: 3px solid var(--marke-dunkel); box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--marke-dunkel); }
 .profil-fenster .ausruestungs-farbe input:checked + span::after { content: "✓"; position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; width: 20px; height: 20px; box-sizing: border-box; border: 2px solid var(--card); border-radius: 50%; background: var(--marke-dunkel); color: #fff; font-size: .7rem; font-weight: 800; line-height: 1; }
 .profil-fenster .ausruestungs-farbe input:checked ~ small { color: var(--text); font-weight: 800; }
@@ -282,17 +282,17 @@
   padding: 3px 9px; border-radius: 999px;
   white-space: nowrap; flex: none;
 }
-.profil-fenster .anfrage-status-badge.offen { background: var(--karte-gelb-hell); color: #92400e; }
+.profil-fenster .anfrage-status-badge.offen { background: var(--karte-gelb-hell); color: var(--text-gelb); }
 .profil-fenster .anfrage-status-badge.angenommen { background: var(--green-light); color: var(--green-dark); }
 .profil-fenster .anfrage-status-badge.abgelehnt { background: var(--red-hell); color: var(--red); }
-.profil-fenster .anfrage-status-badge.erledigt { background: #e0e7ff; color: #3730a3; }
+.profil-fenster .anfrage-status-badge.erledigt { background: var(--blau-hell); color: var(--text-blau); }
 
 .profil-fenster .anfrage-zeile-detail { font-size: .82rem; color: var(--muted); margin: 0; }
 
 .profil-fenster .anfrage-zeile-rechnung-button {
   display: inline-flex; align-items: center; gap: 6px;
   margin-top: 8px; min-height: 38px;
-  background: var(--karte-gelb-hell); color: #92400e;
+  background: var(--karte-gelb-hell); color: var(--text-gelb);
   padding: 7px 13px; font-size: .8rem;
 }
 .profil-fenster .anfrage-zeile-rechnung-status {

@@ -20,7 +20,7 @@
 .rk-phasenwahl button[aria-pressed=true] small { color:var(--text); }
 .rk-ansicht { display:flex; justify-content:flex-end; gap:6px; margin-top:14px; flex-wrap:wrap; }
 .rk-ansicht button { min-height:44px; padding:9px 14px; border-radius: var(--radius-steuer); background:var(--card); color:var(--text); border:1px solid var(--linie); font:inherit; font-size:.875rem; cursor:pointer; }
-.rk-ansicht button[aria-pressed=true] { border-color:var(--marke); background:var(--marke); color: var(--flaeche); font-weight:var(--gewicht-titel); }
+.rk-ansicht button[aria-pressed=true] { border-color:var(--marke); background:var(--marke); color: var(--weiss); font-weight:var(--gewicht-titel); }
 .rk-phase { padding:0; background:none; border:0; margin:var(--abstand-8) 0; scroll-margin-top:110px; }
 .rk-phase-spiel { background:none; }
 .rk-phase h2 span { font:var(--gewicht-betont) .8rem var(--font-text); margin-left:12px; color:var(--muted); }
@@ -56,7 +56,7 @@
 .rk-pfad { padding:12px; background:var(--flaeche-ruhig); border-radius: var(--radius-steuer); color:var(--text); }
 .rk-vorlagen { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0; }
 .rk-knopf { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:44px; padding:11px 15px; border-radius: var(--radius-steuer); border:1px solid var(--linie); background:var(--card); color:var(--text); font-weight:var(--gewicht-stark); text-decoration:none; }
-.rk-knopf-haupt { background:var(--marke); color: var(--flaeche); border-color:var(--marke); flex-wrap:wrap; }
+.rk-knopf-haupt { background:var(--marke); color: var(--weiss); border-color:var(--marke); flex-wrap:wrap; }
 .rk-knopf-haupt span { font-size:.8rem; font-weight:var(--gewicht-text); }
 .rk-kurzsatz { margin-bottom:0; }
 .rk-frist { background:var(--karte-gelb-hell); padding:13px; border-radius: var(--radius-steuer); color:var(--text); margin:16px 0 10px; }

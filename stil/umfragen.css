@@ -1,20 +1,23 @@
-.umfrage-seite { --um-blau:#0b527f; --um-tinte:#14283a; --um-grau:#4b6073; --um-rand:#cfdae4; margin:0; min-height:100vh; background:#e9eff5; color:var(--um-tinte); }
-.umfrage-kopf,.umfrage-fuss { display:flex; gap:.75rem; align-items:center; justify-content:space-between; padding:.9rem max(1rem,calc((100vw - 46rem)/2)); background:#14283a; color:white; }
+/* Eigene Farben der Umfrage (Nachtblau), dunkle Fassung am Ende (22.12.2026). */
+.umfrage-seite { --um-blau:#0b527f; --um-tinte:#14283a; --um-grau:#4b6073; --um-rand:#cfdae4; --um-grund:#e9eff5; --um-karte:#fff;
+  --um-tint:#dbeefb; --um-tint-leise:#e9f3fa; --um-tint-text:#0b4264; --um-bahn:#d5e1eb; --um-rand-stark:#adbdcb; --um-warn:#8b3410; --um-link:#0b527f;
+  margin:0; min-height:100vh; background:var(--um-grund); color:var(--um-tinte); }
+.umfrage-kopf,.umfrage-fuss { display:flex; gap:.75rem; align-items:center; justify-content:space-between; padding:.9rem max(1rem,calc((100vw - 46rem)/2)); background:#14283a; color:var(--weiss); }
 .umfrage-kopf a,.umfrage-fuss a { display:inline-flex; gap:.6rem; align-items:center; color:inherit; font-weight:var(--gewicht-stark); }
 .umfrage-kopf span { text-align:right; font-size:.875rem; color:#d5e6f4; }
-.umfrage-fuss { justify-content:center; flex-wrap:wrap; background:transparent; color:var(--um-blau); }
+.umfrage-fuss { justify-content:center; flex-wrap:wrap; background:transparent; color:var(--um-link); }
 #umfrage { max-width:48rem; margin:0 auto; padding:1.2rem 1rem; }
-.um-hero { color:var(--flaeche); background:linear-gradient(130deg,#14283a,#1a5071); border-radius:1.35rem; padding:clamp(1.15rem,4vw,2.25rem); }
+.um-hero { color:var(--weiss); background:linear-gradient(130deg,#14283a,#1a5071); border-radius:1.35rem; padding:clamp(1.15rem,4vw,2.25rem); }
 .um-hero h1 { margin:.4rem 0; font-size:clamp(1.8rem,5vw,2.7rem); line-height:1.08; letter-spacing:-.035em; }
 .um-hero p,.um-ende p { margin:.4rem 0 0; }
 .um-kicker,.um-ende-kopf { font-size:.875rem; font-weight:var(--gewicht-titel); }
 .um-kicker { color:#b6e0ff; }
-.um-hinweis { margin:.85rem 0; padding:.7rem .85rem; border-left:3px solid #88aec8; font-size:1rem; line-height:1.45; color:var(--um-grau); }
+.um-hinweis { margin:.85rem 0; padding:.7rem .85rem; border-left:3px solid var(--um-rand-stark); font-size:1rem; line-height:1.45; color:var(--um-grau); }
 .um-schritte { color:var(--um-grau); font-weight:var(--gewicht-stark); font-size:.875rem; display:flex; gap:1rem; align-items:center; margin:.85rem 0; }
 .um-schritte progress { flex:1; height:.55rem; min-width:0; accent-color:var(--um-blau); }
-.um-karte { margin:.9rem 0; padding:clamp(1rem,4vw,1.7rem); background:white; border:1px solid var(--um-rand); border-radius:1.15rem; box-shadow:0 .45rem 1.3rem #14283a0c; }
+.um-karte { margin:.9rem 0; padding:clamp(1rem,4vw,1.7rem); background:var(--um-karte); border:1px solid var(--um-rand); border-radius:1.15rem; box-shadow:0 .45rem 1.3rem #14283a0c; }
 .um-karte h2 { margin:.25rem 0; line-height:1.2; }
-.um-icon { display:inline-grid; place-items:center; background:#e9f3fa; border-radius:.8rem; width:2.65rem; height:2.65rem; }
+.um-icon { display:inline-grid; place-items:center; background:var(--um-tint-leise); border-radius:.8rem; width:2.65rem; height:2.65rem; }
 .um-erkl { color:var(--um-grau); margin:0 0 1.1rem; }
 .um-felder { display:grid; gap:1.15rem; }
 #umfrage .um-frage { min-width:0; margin:0; padding: .75rem .85rem .85rem; border:1px solid var(--um-rand); border-radius:.8rem; }
@@ -23,9 +26,9 @@
 .um-bedienung { display:block; margin:0 0 .65rem; color:var(--um-grau); font-size:.95rem; font-weight:var(--gewicht-betont); line-height:1.4; }
 .um-label .um-bedienung { margin:0 0 .2rem; }
 #umfrage button:not(.um-griff) { min-height:44px; border:1px solid var(--um-rand); border-radius:.7rem; padding:.55rem .85rem; font:inherit; color:inherit; background:var(--flaeche-ruhig); cursor:pointer; }
-#umfrage button[aria-pressed="true"] { background:#dbeefb; border-color:var(--um-blau); color:#0b4264; box-shadow:inset 0 0 0 1px var(--um-blau); }
-#umfrage button.um-primaer { background:var(--um-blau); color:white; border-color:var(--um-blau); }
-.um-teilnahmelink { display:inline-flex; align-items:center; min-height:44px; padding:.55rem .85rem; border-radius:.7rem; background:var(--um-blau); color:var(--flaeche); font-weight:var(--gewicht-titel); }
+#umfrage button[aria-pressed="true"] { background:var(--um-tint); border-color:var(--um-blau); color:var(--um-tint-text); box-shadow:inset 0 0 0 1px var(--um-blau); }
+#umfrage button.um-primaer { background:var(--um-blau); color:var(--weiss); border-color:var(--um-blau); }
+.um-teilnahmelink { display:inline-flex; align-items:center; min-height:44px; padding:.55rem .85rem; border-radius:.7rem; background:var(--um-blau); color:var(--weiss); font-weight:var(--gewicht-titel); }
 #umfrage button:focus-visible,#umfrage a:focus-visible,#umfrage textarea:focus-visible,#umfrage input:focus-visible { outline:3px solid #0b70af; outline-offset:3px; }
 #umfrage button:disabled { opacity:.6; cursor:wait; }
 .um-optionen,.um-aktionen,.um-ziele { display:flex; gap:.5rem; flex-wrap:wrap; }
@@ -34,9 +37,9 @@
 .um-tag { border:1px solid var(--um-rand); border-radius:.8rem; padding:.5rem .65rem; background:var(--flaeche-ruhig); }
 .um-tag-kopf,.um-tag-aktionen { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.35rem; }
 #umfrage .um-tag button { padding-inline:.6rem; background:var(--flaeche); }
-#umfrage .um-tag button[aria-pressed="true"],#umfrage .um-tag button[aria-expanded="true"] { background:#dbeefb; }
+#umfrage .um-tag button[aria-pressed="true"],#umfrage .um-tag button[aria-expanded="true"] { background:var(--um-tint); }
 .um-tag small { color:var(--um-grau); display:block; padding-top:.15rem; font-size:.875rem; }
-.um-sperrbahn { position:relative; margin-top:.3rem; height:.5rem; background:#d5e1eb; border-radius:1rem; overflow:hidden; }
+.um-sperrbahn { position:relative; margin-top:.3rem; height:.5rem; background:var(--um-bahn); border-radius:1rem; overflow:hidden; }
 .um-sperrbahn i { background:#a63d26; position:absolute; inset-block:0; }
 .um-sperrzeile { display:flex; align-items:end; gap:.45rem; flex-wrap:wrap; margin:.5rem 0; }
 .um-sperrzeile label { display:grid; gap:.2rem; font-size:.875rem; }
@@ -45,12 +48,12 @@
 .um-tag [data-hinzufuegen] { margin-top:.35rem; }
 .um-label { display:grid; gap:.4rem; color:var(--um-tinte); font-weight:var(--gewicht-stark); }
 .um-label textarea { width:100%; min-height:64px; border:1px solid var(--um-rand); border-radius:.7rem; background:var(--flaeche-ruhig); padding:.6rem; resize:vertical; font:inherit; font-weight:var(--gewicht-text); color:inherit; }
-.um-status { margin:.5rem 0; min-height:1.35rem; color:#8b3410; }
+.um-status { margin:.5rem 0; min-height:1.35rem; color:var(--um-warn); }
 .um-aktionen { justify-content:flex-end; }
 .um-tier { display:grid; gap:.35rem; }
-.um-lane { display:grid; grid-template-columns:8.3rem minmax(0,1fr); align-items:stretch; border:1px dashed #adbdcb; border-radius:.75rem; background:var(--flaeche-ruhig); min-height:56px; transition:background .15s,border-color .15s; }
-.um-lane.um-ziel { border:1px solid #0b527f; background:#dceffa; box-shadow:inset 0 0 0 1px #0b527f; }
-.um-lane-label { color:#213b4e; display:flex; flex-direction:column; justify-content:center; background:#e1e8ef; border-radius:.7rem 0 0 .7rem; padding:.35rem .6rem; line-height:1.15; }
+.um-lane { display:grid; grid-template-columns:8.3rem minmax(0,1fr); align-items:stretch; border:1px dashed var(--um-rand-stark); border-radius:.75rem; background:var(--flaeche-ruhig); min-height:56px; transition:background .15s,border-color .15s; }
+.um-lane.um-ziel { border:1px solid #0b527f; background:var(--um-tint); box-shadow:inset 0 0 0 1px #0b527f; }
+.um-lane-label { color:#14283a; display:flex; flex-direction:column; justify-content:center; background:#e1e8ef; border-radius:.7rem 0 0 .7rem; padding:.35rem .6rem; line-height:1.15; }
 .um-lane-label small { color:#354c60; font-size:.79rem; }
 .um-lane[data-lane="A"] .um-lane-label { background:#c8ecd9; }
 .um-lane[data-lane="B"] .um-lane-label { background:#dcf0d4; }
@@ -73,28 +76,28 @@
 #umfrage select:focus-visible { outline:3px solid #0b70af; outline-offset:3px; }
 .um-rail { height:46px; position:relative; margin:.5rem 0 0; touch-action:none; cursor:pointer; }
 .um-rail::before,.um-zeitband { position:absolute; height:.55rem; top:calc(50% - .275rem); border-radius:1rem; }
-.um-rail::before { content:""; background:#d5e1eb; width:100%; }
+.um-rail::before { content:""; background:var(--um-bahn); width:100%; }
 .um-zeitband { background:#2371a1; pointer-events:none; }
 .um-griff { position:absolute; width:44px; height:44px; border:0; padding:0; background:transparent; color:var(--um-blau); border-radius:50%; cursor:ew-resize; transform:translateX(-50%); touch-action:none; }
 .um-griff::after { content:""; position:absolute; inset:9px; border:3px solid currentColor; background:var(--flaeche); border-radius:50%; box-shadow:0 1px 3px #14283a40; }
-.um-griff-1::after { background:#d7eeff; }
+.um-griff-1::after { background:var(--um-tint); }
 [data-gleich] .um-griff-0::after { clip-path:inset(0 0 50%); }
 [data-gleich] .um-griff-1::after { clip-path:inset(50% 0 0); }
 .um-griff:focus-visible { z-index:2; }
 .um-ticks { display:flex; justify-content:space-between; gap:.2rem; font-variant-numeric:tabular-nums; font-size:.82rem; color:var(--um-grau); }
-.um-ende { background:#edf5fb; padding:.75rem; border-radius:.7rem; margin-top:1rem; }
+.um-ende { background:var(--um-tint-leise); padding:.75rem; border-radius:.7rem; margin-top:1rem; }
 .um-ende p { font-size:.93rem; }
-.um-ende-rail { margin:.55rem 0 .2rem; position:relative; border-radius:1rem; background:#d5e1eb; height:.55rem; overflow:hidden; }
+.um-ende-rail { margin:.55rem 0 .2rem; position:relative; border-radius:1rem; background:var(--um-bahn); height:.55rem; overflow:hidden; }
 .um-ende-rail span { position:absolute; top:0; height:100%; transition:left .12s ease-out,width .12s ease-out; }
 .um-ende-rail [data-startband] { background:#2371a1; }
 .um-ende-rail [data-puffer] { background:repeating-linear-gradient(120deg,#77a7c9 0 4px,#adcfe5 4px 8px); }
 .um-label input[type="range"] { width:100%; accent-color:var(--um-blau); }
 .um-skala { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); position:relative; gap:.2rem; }
-.um-skala::before { content:""; position:absolute; left:10%; right:10%; top:21px; height:3px; background:#c5d6e3; }
+.um-skala::before { content:""; position:absolute; left:10%; right:10%; top:21px; height:3px; background:var(--um-bahn); }
 .um-skala label { position:relative; cursor:pointer; display:grid; grid-template-rows:44px auto; justify-items:center; align-items:center; text-align:center; }
 .um-skala input { position:absolute; inset:0; width:100%; height:44px; margin:0; opacity:0; cursor:pointer; }
-.um-punkt { pointer-events:none; width:2rem; height:2rem; display:grid; place-items:center; border-radius:50%; border:2px solid #aebfcd; background:var(--flaeche); font-weight:var(--gewicht-titel); }
-.um-skala input:checked+.um-punkt { color:var(--flaeche); background:var(--um-blau); border-color:var(--um-blau); }
+.um-punkt { pointer-events:none; width:2rem; height:2rem; display:grid; place-items:center; border-radius:50%; border:2px solid var(--um-rand-stark); background:var(--flaeche); font-weight:var(--gewicht-titel); }
+.um-skala input:checked+.um-punkt { color:var(--weiss); background:var(--um-blau); border-color:var(--um-blau); }
 .um-skala input:focus-visible+.um-punkt { outline:3px solid var(--um-blau); outline-offset:3px; }
 .um-skalenlabel { font-size:.82rem; line-height:1.15; overflow-wrap:anywhere; }
 .um-na { display:flex; align-items:center; gap:.45rem; margin-top:.7rem; min-height:44px; color:var(--um-grau); }
@@ -107,7 +110,7 @@
   .um-skala { grid-template-columns:1fr; gap:.35rem; }
   .um-skala::before { display:none; }
   .um-skala label { display:flex; gap:.65rem; min-height:44px; text-align:left; padding:.3rem .55rem; border:1px solid var(--um-rand); border-radius:.65rem; background:var(--flaeche-ruhig); }
-  .um-skala label:has(input:checked) { border-color:var(--um-blau); background:#dbeefb; }
+  .um-skala label:has(input:checked) { border-color:var(--um-blau); background:var(--um-tint); }
   .um-skala input { height:100%; }
   .um-punkt { flex:0 0 2rem; }
   .um-skalenlabel { font-size:1rem; }
@@ -116,3 +119,10 @@
 }
 @media(max-width:390px) { .um-lane { grid-template-columns:6rem minmax(0,1fr); } .umfrage-kopf span { display:none; } #umfrage { padding-inline:.65rem; } }
 @media(prefers-reduced-motion:reduce) { .um-ende-rail span,.um-lane { transition:none; } }
+
+/* Dunkelmodus: Nachtblau als Grund, Karten etwas heller, Schrift hell.
+   Die farbigen Bahnbeschriftungen A bis E bleiben hell mit dunkler Schrift. */
+@media screen and (prefers-color-scheme: dark) {
+  .umfrage-seite { --um-blau:#1f6fa6; --um-tinte:#e3edf6; --um-grau:#a9bccd; --um-rand:#2a3b4c; --um-grund:#0c141c; --um-karte:#13202c;
+    --um-tint:#163552; --um-tint-leise:#14283b; --um-tint-text:#d3e8f8; --um-bahn:#26384a; --um-rand-stark:#3f5569; --um-warn:#f6b98f; --um-link:#8cc8f0; }
+}

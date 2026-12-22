@@ -11,6 +11,8 @@
 @font-face { font-family: "Poppins"; font-style: normal; font-weight: 800; font-display: swap; src: url("schriften/poppins-800-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 :root {
+  /* Hell und dunkel (22.12.2026), Begründung in stil/basis.css. */
+  color-scheme: light dark;
   --green: #16a34a;
   --green-dark: #15803d;
   --green-light: #dcfce7;
@@ -81,6 +83,69 @@
   --blau-dunkel: #1d4ed8;
   --red-hell: #fee2e2;
   --karte-gelb-hell: #fef9c3;
+  /* Farbrollen für hell und dunkel, wie in stil/basis.css. */
+  --weiss: #fff;             /* Schrift und Linien auf dunklen Flächen, bleibt weiß */
+  --schwarz: #111827;        /* Schiri-Figuren und Umrisse in Spielgrafiken, bleibt dunkel */
+  --text-marke: var(--marke);
+  --text-marke-dunkel: var(--marke-dunkel);
+  --text-marke-hell: var(--marke-hell);
+  --text-rot: #991b1b;
+  --text-gelb: #854d0e;
+  --text-gruen: #166534;
+  --text-blau: #1e40af;
+  --text-lila: #5b21b6;
+  --lila-hell: #ede9fe;
+  --rand-rot: #fecaca;
+  --rand-gelb: #fde68a;
+  --rand-gruen: #bbf7d0;
+  --rand-blau: #bfdbfe;
+  --rand-steuer: #cbd5e1;
+  --schatten-farbe: rgba(16, 24, 40, .12);
+}
+
+/* Dunkelmodus des Quiz: dieselben Werte wie in stil/basis.css, dazu die
+   Quiz-eigenen Tönungen. Nur Bildschirm, gedruckt wird hell. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --marke: #4b5563;
+    --marke-dunkel: #2b3542;
+    --marke-hell: #6b7280;
+    --marke-lighter: #232b36;
+    --green-dark: #4ade80;
+    --green-light: #14321f;
+    --green-lighter: #102619;
+    --amber-light: #3a2c10;
+    --red-light: #3d1a1c;
+    --red-hell: #3d1a1c;
+    --blue-light: #172a4d;
+    --blue-lighter: #121f38;
+    --blau-hell: #172a4d;
+    --karte-gelb-hell: #3a3112;
+    --bg-start: #0d1117;
+    --bg-end: #10151c;
+    --card-bg: #161c24;
+    --text: #e8ebef;
+    --muted: #a3acb9;
+    --border: #2c3542;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    --shadow-hover: 0 12px 28px rgba(0, 0, 0, .5);
+    --flaeche-ruhig: #1c232d;
+    --text-marke: #e5e7eb;
+    --text-marke-dunkel: #f3f4f6;
+    --text-marke-hell: #c4cad3;
+    --text-rot: #fca5a5;
+    --text-gelb: #fde68a;
+    --text-gruen: #86efac;
+    --text-blau: #bfdbfe;
+    --text-lila: #c4b5fd;
+    --lila-hell: #2a2147;
+    --rand-rot: #6b2a2d;
+    --rand-gelb: #5e4e17;
+    --rand-gruen: #1f5133;
+    --rand-blau: #24427a;
+    --rand-steuer: #3e4958;
+    --schatten-farbe: rgba(0, 0, 0, .5);
+  }
 }
 
 * { box-sizing: border-box; }
@@ -130,7 +195,7 @@ body {
   font-family: var(--font-titel);
   font-weight: var(--gewicht-titel);
   font-size: 1.5rem;
-  color: var(--flaeche);
+  color: var(--weiss);
   margin: 0 0 2px;
   letter-spacing: -0.01em;
 }
@@ -161,7 +226,7 @@ body {
   padding: 2px 8px;
   border-radius: var(--radius-pille);
   background: var(--flaeche);
-  color: var(--marke-dunkel);
+  color: var(--text-marke-dunkel);
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -308,7 +373,7 @@ button {
 }
 
 #start-button:disabled {
-  background: #cfd8d3;
+  background: var(--linie);
   cursor: not-allowed;
 }
 
@@ -549,10 +614,10 @@ button {
   flex-shrink: 0;
 }
 
-.anfrage-status-badge.offen { background: var(--amber-light); color: #92400e; }
+.anfrage-status-badge.offen { background: var(--amber-light); color: var(--text-gelb); }
 .anfrage-status-badge.angenommen { background: var(--green-light); color: var(--green-dark); }
 .anfrage-status-badge.abgelehnt { background: var(--red-light); color: var(--red); }
-.anfrage-status-badge.erledigt { background: #e0e7ff; color: #3730a3; }
+.anfrage-status-badge.erledigt { background: var(--blau-hell); color: var(--text-blau); }
 
 .anfrage-zeile-detail {
   font-size: 0.82rem;
@@ -577,7 +642,7 @@ button {
 }
 
 #rechnung-hochladen-button:disabled {
-  background: #cfd8d3;
+  background: var(--linie);
   cursor: not-allowed;
 }
 
@@ -617,7 +682,7 @@ button {
   gap: 6px;
   margin-top: 8px;
   background: var(--amber-light);
-  color: #92400e;
+  color: var(--text-gelb);
   border: none;
   border-radius: var(--radius-pille);
   padding: 7px 13px;
@@ -703,14 +768,14 @@ button {
   padding: 4px 10px;
   border-radius: var(--radius-pille);
   background: var(--marke-lighter);
-  color: var(--marke-hell);
+  color: var(--text-marke-hell);
   border: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .badge.schwierigkeit {
   background: var(--amber-light);
-  color: #92400e;
+  color: var(--text-gelb);
   letter-spacing: 1px;
 }
 
@@ -719,12 +784,12 @@ button {
    der Text steht immer mit dabei, sonst wäre der Typ für farbfehlsichtige
    Nutzer nicht unterscheidbar. */
 .badge.typ-video {
-  background: #ede9fe;
-  color: #5b21b6;
+  background: var(--lila-hell);
+  color: var(--text-lila);
 }
 .badge.typ-freitext {
   background: var(--blue-light);
-  color: var(--blue-dark);
+  color: var(--text-blau);
 }
 
 /* Fragen-Nummer: gibt jeder Frage eine feste, sichtbare Kennung ("F1"),
@@ -733,7 +798,7 @@ button {
    (07.08.2026, Max' Wunsch "jede Frage bekommt so eine eigene Rangnummer"). */
 .badge.frage-nummer {
   background: var(--text);
-  color: var(--flaeche);
+  color: var(--weiss);
   letter-spacing: 0.03em;
 }
 
@@ -783,7 +848,7 @@ button {
 
 .vorlesen-button:hover {
   background: var(--marke);
-  color: var(--flaeche);
+  color: var(--weiss);
   transform: scale(1.08);
 }
 
@@ -794,7 +859,7 @@ button {
 /* Aktiver Zustand während die Frage vorgelesen wird - Klick stoppt sie. */
 .vorlesen-button.spricht {
   background: var(--marke);
-  color: var(--flaeche);
+  color: var(--weiss);
 }
 
 /* ---------- Freitext-Fragen mit KI-Auswertung (10.07.2026) ---------- */
@@ -1012,7 +1077,7 @@ button {
 }
 
 .frage-karte .absenden-button:disabled {
-  background: #cfd8d3;
+  background: var(--linie);
   cursor: not-allowed;
 }
 
@@ -1066,12 +1131,12 @@ button {
 }
 
 .frage-karte.beantwortet.richtig-karte {
-  border-color: #86d9a2;
+  border-color: var(--rand-gruen);
   box-shadow: inset 4px 0 0 var(--green);
 }
 
 .frage-karte.beantwortet.falsch-karte {
-  border-color: #f3a3a3;
+  border-color: var(--rand-rot);
   box-shadow: inset 4px 0 0 var(--red);
 }
 
@@ -1119,7 +1184,7 @@ button {
 }
 
 .sammel-absenden-button:disabled {
-  background: #cbd5e1;
+  background: var(--linie);
   cursor: not-allowed;
 }
 
@@ -1713,7 +1778,7 @@ button {
   width: 100%;
   padding: 16px;
   cursor: pointer;
-  color: var(--flaeche);
+  color: var(--weiss);
   font-family: inherit;
 }
 
@@ -1964,7 +2029,7 @@ body.verlassen-dialog-offen {
   width: min(440px, 100%);
   border-radius: var(--radius-sm);
   background: linear-gradient(155deg, #17243a 0%, var(--marke-dunkel) 100%);
-  color: var(--flaeche);
+  color: var(--weiss);
   padding: 24px 22px;
   text-align: center;
 }
@@ -2004,13 +2069,13 @@ body.verlassen-dialog-offen {
 .verlassen-bleiben {
   border: 1px solid var(--marke);
   background: var(--marke);
-  color: var(--flaeche);
+  color: var(--weiss);
 }
 
 .verlassen-gehen {
   border: 1px solid rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.08);
-  color: var(--flaeche);
+  color: var(--weiss);
 }
 
 .verlassen-knopf:focus-visible {
@@ -2065,7 +2130,7 @@ body.verlassen-dialog-offen {
   min-height: 240px;
   border-radius: var(--radius-sm);
   background: linear-gradient(155deg, #17243a 0%, var(--marke-dunkel) 100%);
-  color: var(--flaeche);
+  color: var(--weiss);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2122,13 +2187,13 @@ body.verlassen-dialog-offen {
 .video-dialog-primaer-button {
   border: 1px solid var(--marke);
   background: var(--marke);
-  color: var(--flaeche);
+  color: var(--weiss);
 }
 
 .video-dialog-sekundaer-button {
   border: 1px solid rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.08);
-  color: var(--flaeche);
+  color: var(--weiss);
 }
 
 .video-gross-schliessen-button {
@@ -2190,13 +2255,13 @@ body.verlassen-dialog-offen {
 
 .gast-modus-hinweis {
   margin: 0 0 16px; padding: 16px 18px; border: 2px solid #b48116;
-  border-radius: var(--radius-karte); background: #fff7df; color: #543800;
+  border-radius: var(--radius-karte); background: var(--karte-gelb-hell); color: var(--text-gelb);
   line-height: 1.5;
 }
 
 .quiz-gastmodus .kopf { background: linear-gradient(125deg, #166534, #103b24); }
 .quiz-gastmodus .ball { display: none; }
-.quiz-serienzaehler { display: flex; align-items: center; justify-content: center; gap: 6px; width: fit-content; min-height: 44px; margin: 12px auto 0; padding: 6px 13px; border: 1px solid var(--marke-hell); border-radius: var(--radius-pille); background: #fff8e8; color: #593c0c; text-decoration: none; font-weight: var(--gewicht-titel); font-size: .9rem; }
+.quiz-serienzaehler { display: flex; align-items: center; justify-content: center; gap: 6px; width: fit-content; min-height: 44px; margin: 12px auto 0; padding: 6px 13px; border: 1px solid var(--marke-hell); border-radius: var(--radius-pille); background: var(--karte-gelb-hell); color: var(--text-gelb); text-decoration: none; font-weight: var(--gewicht-titel); font-size: .9rem; }
 .quiz-serienzaehler:focus-visible { outline: 3px solid var(--blau-dunkel); outline-offset: 3px; }
 .quiz-serienzaehler[hidden] { display: none !important; }
 .gast-modus-hinweis strong { display: block; font-size: 1rem; }
@@ -2362,11 +2427,11 @@ select:focus-visible,
    sachlich ungenau. Orange als eigene Stufe dazwischen. Gewertet wird die
    Antwort weiterhin als nicht bestanden. */
 .feedback.teilweise {
-  color: #92400e;
+  color: var(--text-gelb);
   background: var(--amber-light);
 }
 .freitext-ergebnis-kopf.teilweise {
-  color: #92400e;
+  color: var(--text-gelb);
 }
 
 /* ============================================================
@@ -2414,7 +2479,7 @@ select:focus-visible,
   border-radius: var(--radius-steuer);
   border: 1px solid rgba(255, 255, 255, .28);
   background: rgba(255, 255, 255, .12);
-  color: var(--flaeche);
+  color: var(--weiss);
   font-size: 1.4rem;
   line-height: 1;
   text-decoration: none;
@@ -2452,7 +2517,7 @@ select:focus-visible,
   border-radius: var(--radius-steuer);
   border: 1px solid rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.15);
-  color: var(--flaeche);
+  color: var(--weiss);
   font-size: 1.15rem;
   line-height: 1;
   cursor: pointer;
@@ -2563,7 +2628,7 @@ select:focus-visible,
   justify-content: center;
   background: var(--marke);
   border-color: var(--marke);
-  color: var(--flaeche);
+  color: var(--weiss);
   padding: 12px 16px;
   font-size: 0.92rem;
   margin-top: 4px;
@@ -2572,7 +2637,7 @@ select:focus-visible,
 #mitglied-weiter-button:hover {
   background: var(--marke-dunkel);
   border-color: var(--marke-dunkel);
-  color: var(--flaeche);
+  color: var(--weiss);
 }
 
 /* Startgrafik auf der Anmeldekarte (07.08.2026). Ersetzt das kleine
@@ -2675,7 +2740,7 @@ input.maskiert.sichtbar {
   min-height: 46px;
   padding: 10px 18px;
   font-size: 0.9rem;
-  color: var(--flaeche);
+  color: var(--weiss);
   background: rgba(15, 23, 42, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
@@ -2812,7 +2877,7 @@ input.maskiert.sichtbar {
    einmal in Worten, für alle, die Orange und Rot nicht unterscheiden.
    ============================================================ */
 .frage-karte.teilweise-karte {
-  border-color: #fcd34d;
+  border-color: var(--rand-gelb);
   box-shadow: inset 4px 0 0 var(--karte-orange);
   /* Bewusst NICHT ausgegraut wie die anderen beantworteten Karten - hier
      ist ja noch etwas zu tun. */
@@ -2825,18 +2890,18 @@ input.maskiert.sichtbar {
 
 .beantwortet-tag.teilweise {
   background: var(--amber-light);
-  color: #92400e;
+  color: var(--text-gelb);
 }
 
 .beantwortet-ergebnis.teilweise {
   background: var(--amber-light);
-  color: #92400e;
+  color: var(--text-gelb);
 }
 
 .freitext-ergaenzung {
   margin-top: 14px;
   padding: 14px;
-  border: 1px solid #fcd34d;
+  border: 1px solid var(--rand-gelb);
   border-radius: var(--radius-steuer);
   background: color-mix(in srgb, var(--amber-light) 45%, transparent);
 }
@@ -2850,7 +2915,7 @@ input.maskiert.sichtbar {
   margin: 0 0 6px;
   font-weight: var(--gewicht-stark);
   line-height: 1.45;
-  color: #92400e;
+  color: var(--text-gelb);
 }
 
 .freitext-ergaenzung-hinweis {
@@ -2870,7 +2935,7 @@ input.maskiert.sichtbar {
    immer nur ein Zwischenzustand. */
 .feedback.teilweise.richtig,
 .beantwortet-ergebnis.teilweise.richtig {
-  color: var(--green-dark, #166534);
+  color: var(--green-dark);
   background: var(--green-light, var(--green-light));
 }
 
@@ -2933,7 +2998,7 @@ input.maskiert.sichtbar {
 .frage-karte.falsch-karte .loesung-aktionen .warum-button,
 .frage-karte.teilweise-karte .loesung-aktionen .warum-button {
   background: var(--blue);
-  color: var(--flaeche);
+  color: var(--weiss);
 }
 
 .loesung-aktionen .warum-button:hover {
@@ -2963,7 +3028,7 @@ input.maskiert.sichtbar {
   font-family: inherit;
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--marke);
+  color: var(--text-marke);
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 }
@@ -3188,7 +3253,7 @@ body.melde-dialog-offen {
 }
 
 .melde-kategorie:has(.melde-kategorie-feld:checked) .melde-kategorie-symbol {
-  color: var(--blau-dunkel);
+  color: var(--text-blau);
 }
 
 /* Die Strafe als echte gelbe und rote Karte - der einzige Farbtupfer. */
@@ -3337,7 +3402,7 @@ body.melde-dialog-offen {
 .melde-knopf-senden {
   border: 1px solid var(--marke);
   background: var(--marke);
-  color: var(--flaeche);
+  color: var(--weiss);
 }
 
 .melde-knopf-senden:disabled {
@@ -3400,8 +3465,8 @@ div.pflicht-fehler:not(.zahl-eingabe-zeile) { outline: 2px solid var(--red); out
    offenen Bloecke rot (src/features/decision-answers.js). */
 .frage-karte .absenden-button.unvollstaendig,
 .frage-karte .absenden-button.unvollstaendig:hover {
-  background: #cfd8d3;
-  color: var(--flaeche);
+  background: var(--linie);
+  color: var(--weiss);
 }
 .entscheidung-form .pflicht-fehler {
   outline: 2px solid var(--red);

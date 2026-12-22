@@ -157,16 +157,20 @@ async def lauf(args, ziel):
     seiten = args.seiten or sorted(p.name for p in WURZEL.glob("*.html"))
     breiten = [int(b) for b in args.breiten.split(",")]
     zustaende = args.zustaende.split(",")
+    schemata = args.farbschema.split(",")
+    for s in schemata:
+        if s not in ("hell", "dunkel"):
+            sys.exit(f"Unbekanntes Farbschema '{s}'. Vorhanden: hell, dunkel")
     for z in zustaende:
         if z not in ZUSTAENDE:
             sys.exit(f"Unbekannter Zustand '{z}'. Vorhanden: {', '.join(ZUSTAENDE)}")
     ergebnisse = {}
     async with async_playwright() as p:
         browser = await p.chromium.launch()
-        for zname in zustaende:
-            zustand = ZUSTAENDE[zname]
-            for breite in breiten:
-                ctx = await browser.new_context(viewport={"width": breite, "height": 844 if breite < 700 else 900}, locale="de-DE")
+        for (zname, schema, breite) in [(z, s, b) for z in zustaende for s in schemata for b in breiten]:
+                zustand = ZUSTAENDE[zname]
+                ctx = await browser.new_context(viewport={"width": breite, "height": 844 if breite < 700 else 900}, locale="de-DE",
+                                                color_scheme="dark" if schema == "dunkel" else "light")
                 vorab = "window.__MOCK__ = " + json.dumps(zustand["rpc"], default=str) + ";"
                 if zustand["sitzung"]:
                     vorab += "sessionStorage.setItem('schiriQuizSession', " + json.dumps(json.dumps(zustand["sitzung"])) + ");"
@@ -191,10 +195,11 @@ async def lauf(args, ziel):
                     return await route.abort()
                 await ctx.route("**/*", weiche)
                 for seite in seiten:
-                    bild = None if args.ohne_bilder else ziel / "bilder" / f"{zname}-{breite}-{seite.replace('.html', '')}.png"
+                    bild = None if args.ohne_bilder else ziel / "bilder" / f"{zname}-{schema}-{breite}-{seite.replace('.html', '')}.png"
                     erg = await pruefe_seite(ctx, basis, seite, bild)
-                    ergebnisse[f"{seite}|{zname}|{breite}"] = befunde_aus(erg, breite)
-                    print(f"  {zname:11} {breite:>5}  {seite:28} {sum(len(v) for k, v in ergebnisse[f'{seite}|{zname}|{breite}'].items() if k in SCHWER)} Befunde")
+                    schluessel = f"{seite}|{zname} {schema}|{breite}"
+                    ergebnisse[schluessel] = befunde_aus(erg, breite)
+                    print(f"  {zname:11} {schema:6} {breite:>5}  {seite:28} {sum(len(v) for k, v in ergebnisse[schluessel].items() if k in SCHWER)} Befunde")
                 await ctx.close()
         await browser.close()
     server.shutdown()
@@ -259,6 +264,7 @@ def main():
     a.add_argument("--seiten", type=lambda s: [x.strip() for x in s.split(",") if x.strip()], help="Kommagetrennt; Standard: alle *.html")
     a.add_argument("--breiten", default="390,1280", help="Kommagetrennte Fensterbreiten in px (Standard 390,1280)")
     a.add_argument("--zustaende", default=",".join(ZUSTAENDE), help=f"Kommagetrennt aus: {', '.join(ZUSTAENDE)}")
+    a.add_argument("--farbschema", default="hell,dunkel", help="Kommagetrennt aus: hell, dunkel (Dunkelmodus des Geraets, seit 22.12.2026)")
     a.add_argument("--ohne-bilder", action="store_true", help="Keine Bildschirmfotos (schneller)")
     a.add_argument("--ziel", help="Ausgabeordner; Standard werkzeuge/ui-pruefung/ergebnis/<Zeitstempel>")
     a.add_argument("--streng", action="store_true", help="Exit-Code 1, sobald es Befunde gibt")

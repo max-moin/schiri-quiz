@@ -64,7 +64,7 @@ button.x-knopf:focus-visible {
    sichtbar ueber hellen wie dunklen Videobildern. */
 button.x-knopf.x-knopf--auf-dunkel {
   background: rgb(15 23 42 / .78);
-  color: var(--flaeche);
+  color: var(--weiss);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45);
   backdrop-filter: blur(6px);
 }

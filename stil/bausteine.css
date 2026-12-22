@@ -46,7 +46,7 @@ body { overflow-x: hidden; }
 
 .band-dunkel {
   background: var(--marke-dunkel);
-  color: var(--flaeche);
+  color: var(--weiss);
   position: relative;
   overflow: hidden;
 }
@@ -97,7 +97,7 @@ body { overflow-x: hidden; }
   letter-spacing: -.04em;
 }
 .zahl .b { font-size: .84rem; margin-top: 7px; line-height: 1.45; }
-.band-dunkel .zahl .z { color: var(--flaeche); }
+.band-dunkel .zahl .z { color: var(--weiss); }
 .band-dunkel .zahl .b { color: var(--text-auf-dunkel); }
 
 /* ---------- Wegstrecke (Schiri werden) ----------
@@ -116,7 +116,7 @@ body { overflow-x: hidden; }
   content: attr(data-nr);
   position: absolute; left: -46px; top: 0;
   width: 36px; height: 36px; border-radius: 50%;
-  background: var(--marke); color: var(--flaeche);
+  background: var(--marke); color: var(--weiss);
   display: grid; place-items: center;
   font-family: var(--font-titel); font-weight: var(--gewicht-titel); font-size: .92rem;
   box-shadow: 0 0 0 5px var(--bg-start);
@@ -128,7 +128,7 @@ body { overflow-x: hidden; }
 .weg-schritt .dauer {
   display: inline-block; margin-top: 8px;
   font-size: .78rem; font-weight: var(--gewicht-stark);
-  background: var(--marke-lighter); color: var(--marke-hell);
+  background: var(--marke-lighter); color: var(--text-marke-hell);
   padding: var(--abstand-1) var(--abstand-2); border-radius: var(--radius-marke);
 }
 
@@ -200,7 +200,7 @@ body { overflow-x: hidden; }
   align-items: center;
   gap: 9px;
   font-size: .9rem;
-  color: var(--marke-dunkel);
+  color: var(--text-marke-dunkel);
 }
 /* Schlaegt die 40 px aus stil/kopf-fuss.css - dieselbe Spezifitaet, aber
    spaeter eingebunden. Die Klasse "wappen" bleibt dran, damit seite.js das
@@ -266,12 +266,12 @@ body { overflow-x: hidden; }
 .segment button {
   font: inherit; font-size: .85rem; font-weight: var(--gewicht-stark);
   padding: 9px 20px; border-radius: var(--radius-pille);
-  border: 0; background: transparent; color: var(--marke-hell);
+  border: 0; background: transparent; color: var(--text-marke-hell);
   cursor: pointer; min-height: 40px;
   transition: background .15s, color .15s, box-shadow .15s;
 }
 .segment button[aria-pressed="true"] {
-  background: var(--card); color: var(--marke-dunkel);
+  background: var(--card); color: var(--text-marke-dunkel);
   box-shadow: var(--shadow);
 }
 
@@ -316,7 +316,7 @@ body { overflow-x: hidden; }
    um - sonst quetschen sich zwei 48-px-Knoepfe in eine Zeile von 320 px. */
 .aufruf-knoepfe { display: flex; gap: 10px; flex-wrap: wrap; }
 .knopf-weiss {
-  background: var(--flaeche); color: var(--marke-dunkel);
+  background: var(--flaeche); color: var(--text-marke-dunkel);
   border: 0; border-radius: var(--radius-steuer);
   padding: var(--abstand-3) var(--abstand-5);
   font: inherit; font-weight: var(--gewicht-stark); font-size: .95rem;
@@ -343,7 +343,7 @@ body { overflow-x: hidden; }
   color: var(--text);
   margin-top: 1px;
 }
-.hinweisbalken.ruhig .sym-wort { background: var(--marke-lighter); color: var(--marke-hell); }
+.hinweisbalken.ruhig .sym-wort { background: var(--marke-lighter); color: var(--text-marke-hell); }
 
 /* Ausgeblendete, aber im Dokument verbleibende Auflösung. "hidden" hätte
    sie aus dem Barrierefreiheitsbaum genommen - siehe Kommentar im Markup. */
@@ -354,7 +354,7 @@ body { overflow-x: hidden; }
 .ausruestungs-farbwahl { display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr)); gap: 7px; }
 .ausruestungs-farbe { position: relative; display: grid; justify-items: center; gap: 3px; min-width: 0; cursor: pointer; }
 .ausruestungs-farbe input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.ausruestungs-farbe span { display: grid; place-items: center; width: 38px; height: 38px; box-sizing: border-box; border: 2px solid var(--border); border-radius: 50%; background: var(--ausruestungs-farbe, var(--marke-lighter)); color: var(--marke); font-size: 1.25rem; font-weight: 800; }
+.ausruestungs-farbe span { display: grid; place-items: center; width: 38px; height: 38px; box-sizing: border-box; border: 2px solid var(--border); border-radius: 50%; background: var(--ausruestungs-farbe, var(--marke-lighter)); color: var(--text-marke); font-size: 1.25rem; font-weight: 800; }
 .ausruestungs-farbe input:checked + span { border-color: var(--marke); box-shadow: 0 0 0 3px color-mix(in srgb, var(--marke) 22%, transparent); }
 .ausruestungs-farbe input:focus-visible + span { outline: 3px solid var(--marke-hell); outline-offset: 2px; }
 .ausruestungs-farbe small { max-width: 100%; overflow: hidden; color: var(--muted); font-size: .64rem; text-overflow: ellipsis; }
