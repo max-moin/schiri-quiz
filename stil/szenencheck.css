@@ -15,8 +15,8 @@
 .sc-inhalt h1,.sc-inhalt h2{line-height:1.16;margin:.3rem 0 .75rem}
 .sc-inhalt p{margin:.5rem 0 1rem}
 .sc-meta{color:#375c51;font-size:.88rem;font-weight:var(--gewicht-titel);letter-spacing:.025em}
-.sc-inhalt button{font:inherit;cursor:pointer;padding:.6rem .9rem;border:1px solid var(--marke-hell);border-radius:.65rem;color:#164638;background:var(--flaeche-ruhig);min-height:44px}
-.sc-inhalt button:disabled{opacity:.52;cursor:default}
+.sc-inhalt button:not(.video-einbettung *, .x-knopf){font:inherit;cursor:pointer;padding:.6rem .9rem;border:1px solid var(--marke-hell);border-radius:.65rem;color:#164638;background:var(--flaeche-ruhig);min-height:44px}
+.sc-inhalt button:not(.video-einbettung *, .x-knopf):disabled{opacity:.52;cursor:default}
 .sc-inhalt .sc-primaer{background:#205b4b;border-color:#205b4b;color:var(--flaeche);font-weight:var(--gewicht-titel)}
 .sc-inhalt input[type=password],.sc-inhalt textarea{display:block;font:inherit;padding:.6rem;border:1px solid var(--marke-hell);border-radius:.55rem;color:inherit;background:var(--flaeche);margin:.35rem 0 .9rem;box-sizing:border-box}
 .sc-inhalt input[type=password]{width:min(100%,15rem)}
@@ -79,6 +79,8 @@
 .sc-detailraster{display:grid;gap:.9rem;align-items:start;margin-top:.55rem}
 .sc-detailclip,.sc-ergebnis{min-width:0}
 .sc-detailclip .sc-video{overflow:hidden;background:radial-gradient(ellipse at 30% 0%,#305746,#192923 72%)}
+/* Geladener Videospieler bringt Vorschaubild und "Hilfe zum Video" selbst mit (22.12.2026). */
+.sc-detailclip .sc-video:has(.video-einbettung){display:block;aspect-ratio:auto;overflow:visible;background:none}
 .sc-ergebnis{background:var(--sc-papier);border:1px solid var(--sc-linie);border-radius:1rem;padding:clamp(.65rem,2vw,1rem)}
 .sc-ergebnis>header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.35rem;margin-bottom:.6rem}
 .sc-ergebnis>header span{font-size:.75rem;color:#285643;background:var(--sc-mint);border-radius:10rem;padding:.16rem .55rem}
@@ -221,7 +223,7 @@ body.sc-spiel-offen{overflow:hidden}
   .sc-raum .video-spieler-buehne{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 60px;grid-template-rows:minmax(0,1fr);align-items:center;gap:6px}
   .sc-raum .video-spieler-halter{min-height:0;width:min(100%,calc((100dvh - 12px)*16/9));grid-area:1/1}
   .sc-raum .video-bedienleiste{grid-area:1/2;align-self:end;flex-direction:column;flex-wrap:nowrap;padding:0 0 6px;gap:6px}
-  .sc-raum .video-gross-schliessen-button{right:max(72px,calc(env(safe-area-inset-right) + 66px));top:max(6px,env(safe-area-inset-top))}
+  .sc-raum .video-gross-schliessen-button{right:14px;top:max(6px,env(safe-area-inset-top))} /* ueber der Knopfspalte, nicht auf dem Video */
   .sc-raum .video-gross-overlay .video-button-beschriftung{display:none}
   .sc-spiel-video:has(.sc-privat-bedienung){flex-direction:row;align-items:stretch;gap:8px}
   .sc-privat-bedienung{flex-direction:column;justify-content:center;gap:5px;padding-top:0}

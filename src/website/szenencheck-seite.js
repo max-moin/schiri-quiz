@@ -84,7 +84,7 @@ function szenenAuswertung(sc, nachricht) {
       <div class="sc-video" data-video><button type="button" data-action="video">${sc.privat ? "▶ Clip ansehen" : "▶ YouTube-Clip laden"}</button></div>
       ${sc.privat ? "" : `<p class="sc-rueckblick-sub">${formatZeit(sc.start)}–${formatZeit(sc.ende)} · YouTube</p>`}
       ${sc.kontext || sc.feld || quelle ? `<details class="sc-rueckblick-detail"><summary>Einordnung</summary>${sc.kontext ? `<p>${escape(sc.kontext)}</p>` : ""}${sc.feld ? `<p>${escape(sc.feld)}</p>` : ""}${quelle ? `<p><a href="${escape(quelle)}" target="_blank" rel="noopener noreferrer">Quelle ↗</a></p>` : ""}</details>` : ""}
-    </div><section class="sc-ergebnis"><header><h2 class="sc-ergebnis-titel">Abstimmung</h2><span>${daten.gesamt} Abgaben</span></header>
+    </div><section class="sc-ergebnis"><header><h2 class="sc-ergebnis-titel">Abstimmung</h2><span>${daten.gesamt} ${daten.gesamt === 1 ? "Abgabe" : "Abgaben"}</span></header>
       ${gruppen || '<p class="sc-rueckblick-sub">Keine Abgaben.</p>'}
       <p class="sc-eigene-antwort"><span>Deine Antwort</span><strong>${escape(antwortText(eigene))}</strong></p>
       ${einzel.length ? `<details class="sc-rueckblick-detail"><summary>Namen · eigener Verein</summary><ul>${einzel.map(row => `<li><strong>${escape(row.name)}</strong><span>${escape(antwortText({...row.antwort,text:undefined}))}</span></li>`).join("")}</ul></details>` : ""}

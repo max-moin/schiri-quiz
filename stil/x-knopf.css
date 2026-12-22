@@ -15,6 +15,11 @@
 button.x-knopf {
   display: inline-grid;
   place-items: center;
+  /* Eine einzige Zelle: uebrig gebliebener Text (×, ✕) darf keine
+     zweite Rasterzeile erzeugen und das X aus der Mitte schieben. */
+  grid-template: 100% / 100%;
+  grid-auto-rows: 0;
+  grid-auto-columns: 0;
   flex: 0 0 44px;
   width: 44px;
   height: 44px;
