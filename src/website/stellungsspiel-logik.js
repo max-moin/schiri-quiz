@@ -129,21 +129,22 @@ function konterszene(s, r, z, ballBahn, torwartRaus) {
   const A = [], V = [];
   for (let i = 0; i < 11; i++) { A.push([]); V.push([]); }
   const vorn = [z(-1, 4), z(-3, 3)], weit = [z(10, 16), z(12, 18)], twX = z(101, 103.5);
+  const oben = ballBahn[0][1] < 34 ? 1 : -1;          // Seite einmal festlegen, sonst springen Läufer
   ballBahn.forEach((b, k) => {
     const t = k / 2;
     V[0].push(torwartRaus ? [mix(84, 89, t), 34 + (b[1] - 34) * .2] : [twX, 34 + (b[1] - 34) * .15]);
     [3, 4].forEach((i, j) => V[i].push([Math.min(b[0] + mix(17, 9, t) + j * 2, 99), breite(34 + (j ? 6 : -6) + (b[1] - 34) * .4)]));
     for (const i of [1, 2, 5, 6, 7, 8, 9, 10]) {
       if (i === verfolger) { V[i].push([b[0] - mix(7, 2.5, t), b[1] + (b[1] < 34 ? 2 : -2)]); continue; }
-      V[i].push([b[0] - zurueck[i] * (1 - .15 * t), breite(mix(yV[i], b[1], .2))]);
+      V[i].push([b[0] - zurueck[i] * (1 - .08 * t), breite(mix(yV[i], b[1], .2))]);
     }
     const linie = linieVon(V.map(v => v[k]));
     A[0].push([z(12, 16), 34]);
     A[9].push([b[0] - 1.2, b[1]]);                         // Ballführer
     const lauf = (dx, seite) => [Math.min(b[0] + dx, linie - .6), breite(b[1] + seite)];
-    A[8].push(lauf(vorn[0], b[1] < 34 ? weit[0] : -weit[0]));
-    A[6].push(lauf(vorn[1], b[1] < 34 ? weit[1] + 10 : -weit[1] - 10));
-    A[10].push([b[0] - mix(12, 9, t), breite(b[1] + (b[1] < 34 ? 8 : -8))]);
+    A[8].push(lauf(vorn[0], oben * weit[0]));
+    A[6].push(lauf(vorn[1], oben * (weit[1] + 10)));
+    A[10].push([b[0] - mix(12, 9, t), breite(b[1] + oben * 8)]);
     A[5].push([b[0] - 18, breite(34 + (b[1] - 34) * .3 + 4)]);
     A[7].push([b[0] - 22, breite(34 + (b[1] - 34) * .3 - 6)]);
     [[1, 58], [2, 10], [3, 40], [4, 28]].forEach(([i, y]) => A[i].push([klemme(ballBahn[0][0] - 24 + 6 * t + (i > 2 ? -6 : 0), 10, 50), y]));
@@ -188,20 +189,26 @@ function erzeugeSzene(seed) {
     lauf(oben ? 6 : 10, [z(94, 98), nah(z(40, 46))]);
   } else if (art === "Konter") {
     const torwartRaus = r() < .25;
-    konterszene(s, r, z, bahn([z(66, 80), z(14, 54)], z(16, 22), z(-4, 4)), torwartRaus);
+    konterszene(s, r, z, bahn([z(66, 80), z(14, 54)], z(14, 19), z(-4, 4)), torwartRaus);
     s.torwartRaus = torwartRaus;
   } else if (art === "Rudel") {
-    // Pass kommt an, der Angreifer wird gefoult, Spieler beider Teams laufen zusammen.
+    // Erste Hälfte: normales Spiel, der Pass kommt am Foulort an. Dort wird
+    // gefoult (Mitte der Szene), das Spiel steht. Zweite Hälfte: Nur wer in der
+    // Nähe ist, läuft zum Foulort (höchstens 10 Meter, also normales Sprinttempo),
+    // alle anderen bleiben stehen (Max' Rückmeldung vom 22.12.).
     const ort = [z(35, 82), z(14, 54)];
-    laufszene(s, r, z, bahn([ort[0] + 1.5, ort[1] + 1], z(8, 14), z(-6, 6)));
-    const opfer = s.fuehrer, taeter = naechster(s.abw.map(b => b[2]), ort);
-    s.ang[opfer][2] = [ort[0] - .6, ort[1]];
-    s.abw[taeter][2] = [ort[0] + 1, ort[1] - .8];
+    const lauf = [z(5, 9), z(-4, 4)];
+    laufszene(s, r, z, [[ort[0] - lauf[0], ort[1] - lauf[1]], ort, [ort[0] + 1.2, ort[1] + .8]]);
+    const opfer = s.fuehrer;
+    const taeter = naechster(s.abw.map(b => b[1]), ort);
+    s.ang[opfer][1] = [ort[0] - .6, ort[1]]; s.ang[opfer][2] = [ort[0] - .6, ort[1] + .3];
+    s.abw[taeter][1] = [ort[0] + .9, ort[1] - .7]; s.abw[taeter][2] = [ort[0] + 1, ort[1] - .8];
     fest(s.abw[taeter]);
+    for (const b of [...s.ang, ...s.abw]) if (b !== s.ang[opfer] && b !== s.abw[taeter]) b[2] = [...b[1]];
     const hin = (liste, ohne, n) => {
-      const nah = liste.map((b, i) => [abst(b[1], ort), i]).filter(([, i]) => !ohne.includes(i)).sort((a, b) => a[0] - b[0]).slice(0, n);
-      for (const [, i] of nah) {
-        const u = einheit(ort, liste[i][1]), d = Math.min(z(2.6, 4.2), abst(liste[i][1], ort) * .7);
+      const nah = liste.map((b, i) => [abst(b[1], ort), i]).filter(([d, i]) => !ohne.includes(i) && d < 15).sort((a, b) => a[0] - b[0]).slice(0, n);
+      for (const [d0, i] of nah) {
+        const u = einheit(ort, liste[i][1]), d = Math.max(Math.min(z(2.6, 4.2), d0 * .7), d0 - 10);
         liste[i][2] = [ort[0] + u[0] * d, ort[1] + u[1] * d];
       }
     };

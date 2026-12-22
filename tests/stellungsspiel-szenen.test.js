@@ -64,7 +64,7 @@ test("die Mannschaft am Ball läuft Richtung gegnerisches Tor", () => {
 test("im Rudel laufen die Nahen zum Foulort, keiner davon weg", () => {
   for (const s of szenen.filter((s) => s.art === "Rudel")) {
     const zum = [...s.ang, ...s.abw].filter((b) => abst(b[2], s.ort) < 6 && abst(b[1], s.ort) > abst(b[2], s.ort) + 1);
-    assert.ok(zum.length >= 4, `${s.seed}: nur ${zum.length} laufen zum Rudel`);
+    assert.ok(zum.length >= 3, `${s.seed}: nur ${zum.length} laufen zum Rudel`);
     for (const b of [...s.ang, ...s.abw].filter((b) => !b.fest)) {
       if (abst(b[2], s.ort) < 12) assert.ok(abst(b[2], s.ort) <= abst(b[1], s.ort) + .5, `${s.seed}: läuft vom Rudel weg`);
     }
@@ -131,4 +131,20 @@ test("verdeckte Sicht auf den Ball kostet deutlich Punkte", () => {
     }
   }
   assert.ok(faelle > 20 && schlechter === faelle, `${schlechter} von ${faelle} verdeckten Stellen unter 70 Punkten`);
+});
+
+test("niemand rennt unrealistisch schnell (höchstens 12 Meter je halbe Szene)", () => {
+  // Eine Szene dauert etwa drei Sekunden; 12 Meter in anderthalb Sekunden sind Sprinttempo.
+  for (const s of szenen) for (const b of [...s.ang, ...s.abw]) {
+    assert.ok(abst(b[0], b[1]) <= 12 && abst(b[1], b[2]) <= 12, `${s.seed} ${s.art}: Spieler zu schnell`);
+  }
+});
+
+test("im Rudel steht das Spiel nach dem Foul: nur Spieler in der Nähe laufen noch", () => {
+  for (const s of szenen.filter((s) => s.art === "Rudel")) {
+    assert.ok(abst(s.ball[1], s.ort) < .1, `${s.seed}: Foul nicht in der Mitte der Szene`);
+    for (const b of [...s.ang, ...s.abw]) {
+      if (abst(b[1], b[2]) > .5) assert.ok(abst(b[2], s.ort) < 6, `${s.seed}: Spieler weit weg läuft nach dem Foul weiter`);
+    }
+  }
 });

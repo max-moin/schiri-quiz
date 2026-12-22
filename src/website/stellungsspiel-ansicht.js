@@ -15,9 +15,12 @@
 //  Bedienung (22.12.2026): Der Schiri wird gesetzt, indem man irgendwo aufs
 //  Feld tippt, und verschoben, indem man irgendwo im Feld zieht (der Punkt
 //  folgt dem Finger relativ und halb so schnell, man muss ihn nicht treffen). Die Assistenten
-//  zieht man an ihrer Seitenlinie oder an der Zugfläche hinter der Torlinie,
-//  wo der Finger den Assistenten nicht verdeckt. Solange gestellt wird, scrollt
-//  das Feld die Seite nicht.
+//  zieht man an ihrer Seitenlinie, am besten auf der freien Hälfte (gestrichelt),
+//  wo der Finger den Assistenten nicht verdeckt.
+//
+//  Abspielen und Stellen laufen im Vollbild (Max, 22.12.): Auf der Seite würde
+//  jedes Wischen zum Scrollen den Schiri mitbewegen. Nach dem Prüfen schließt
+//  das Vollbild, die Auflösung steht wieder auf der normalen, scrollbaren Seite.
 // ============================================================
 import {Q, DIAGONALE, erzeugeSzene, bewerte, karte, bewerteAssistent, deckungsschatten, mix, klemme} from "./stellungsspiel-logik.js";
 
@@ -43,8 +46,10 @@ const GERUEST = `
       <div class="tp-pillen" data-st="pillen"></div>
     </div>
     <div class="tp-hud-zahl"><strong data-st="punkte">0</strong><span>Punkte</span></div>
+    <button type="button" class="x-knopf x-knopf--auf-dunkel" data-st="zu" aria-label="Szene schließen" hidden>×</button>
   </div>
   <ol class="tp-schritte" data-st="schritte" aria-label="Fortschritt der Runde">${"<li></li>".repeat(RUNDE)}</ol>
+  <p class="tp-anweisung" data-st="anweisung" aria-live="polite"></p>
   <div class="tp-feld">
     <svg data-st="platz" role="img" aria-label="Spielfeld von oben. Gelb greift an, Weiß verteidigt, der Schiri ist schwarz.">
       <defs>
@@ -53,7 +58,7 @@ const GERUEST = `
         <pattern id="tp-streifen" width="21" height="68" patternUnits="userSpaceOnUse"><rect class="tp-rasen" width="10.5" height="68" /><rect class="tp-rasen-streifen" x="10.5" width="10.5" height="68" /></pattern>
       </defs>
       <g data-st="welt">
-        <rect class="tp-rasen-rand" x="-14" y="-8" width="133" height="84" />
+        <rect class="tp-rasen-rand" x="-5" y="-8" width="115" height="84" />
         <rect x="0" y="0" width="105" height="68" fill="url(#tp-streifen)" />
         <g data-st="karte"></g>
         <g class="tp-linien">
@@ -74,11 +79,11 @@ const GERUEST = `
         <g data-st="assistenten"></g>
       </g>
     </svg>
+    <button type="button" class="tp-start" data-st="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg><span data-st="start-text">Szene abspielen</span></button>
   </div>
-  <p class="tp-anweisung" data-st="anweisung" aria-live="polite"></p>
-  <div class="tp-aktionen">
-    <button type="button" class="tp-knopf" data-st="haupt">Szene abspielen</button>
-    <button type="button" class="tp-knopf-neben" data-st="neben" hidden>Nochmal ansehen</button>
+  <div class="tp-aktionen" data-st="aktionen" hidden>
+    <button type="button" class="tp-knopf-neben" data-st="neben">Nochmal ansehen</button>
+    <button type="button" class="tp-knopf" data-st="haupt">Stellung prüfen</button>
   </div>
 </section>
 
@@ -158,10 +163,10 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
 
   function ausrichten() {
     if (hochkant.matches) {
-      platz.setAttribute("viewBox", "-8 -14 84 133");
+      platz.setAttribute("viewBox", "-8 -5 84 115");
       welt.setAttribute("transform", "matrix(0 -1 1 0 0 105)");
     } else {
-      platz.setAttribute("viewBox", "-14 -8 133 84");
+      platz.setAttribute("viewBox", "-5 -8 115 84");
       welt.removeAttribute("transform");
     }
     wurzel.classList.toggle("tp-hochkant", hochkant.matches);
@@ -181,7 +186,7 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
   function ladeSzene() {
     cancelAnimationFrame(st.anim);
     st.szene = erzeugeSzene(st.seeds[st.nr]);
-    Object.assign(st, {schiri: null, ar1: 26, ar2: 79, phase: "start", ergebnis: null, t: 0});
+    Object.assign(st, {schiri: null, ar1: 26, ar2: 79, phase: "start", ergebnis: null, t: 0, spielt: false});
     $("auswertung").hidden = true;
     for (const n of ["karte", "loesung", "pfeile", "schiri"]) $(n).replaceChildren();
     zeichne(0); zeichneAssistenten(); oberflaeche();
@@ -241,9 +246,11 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     }
   }
 
-  // Zugflächen der Assistenten (Feldkoordinaten, ungedreht): der Streifen an
-  // ihrer Seitenlinie und die Fläche hinter der Torlinie ihrer Hälfte.
-  const ZONEN = {ar1: [[-14, -8, 52.5, 0], [-14, -8, 0, 30]], ar2: [[52.5, 68, 119, 76], [105, 38, 119, 76]]};
+  // Zugflächen der Assistenten (Feldkoordinaten, ungedreht): der ganze Streifen
+  // neben ihrer Seitenlinie. Auf der freien Hälfte, wo der Assistent nie steht,
+  // zeigt eine gestrichelte Schiene, dass man dort ziehen kann.
+  const ZONEN = {ar1: [-5, -8, 110, 0], ar2: [-5, 68, 110, 76]};
+  const SCHIENE = {ar1: [[55, -2.6], [103, -2.6]], ar2: [[2, 70.6], [50, 70.6]]};
   const rechteck = ([x0, y0, x1, y1]) => {
     const [a, b] = [T([x0, y0]), T([x1, y1])];
     return {x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), width: Math.abs(a[0] - b[0]), height: Math.abs(a[1] - b[1])};
@@ -253,15 +260,9 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     g.replaceChildren();
     if (!st.szene || st.szene.allein || st.phase !== "stellen") return;
     for (const k of ["ar1", "ar2"]) {
-      for (const z of ZONEN[k]) el("rect", {...rechteck(z), class: "tp-ar-zone", "data-ar": k}, g);
-      // Sichtbarer Griff hinter der Torlinie: Schiene mit Pfeilen in Laufrichtung,
-      // etwas nach innen gerückt, damit der Daumen nicht an den Bildschirmrand muss.
-      const hinten = ZONEN[k][1], mx = (hinten[0] + hinten[2]) / 2, my = k === "ar1" ? 5 : 63;
-      el("rect", {...rechteck([mx - 6, my - 3, mx + 6, my + 3]), rx: 3, class: "tp-griff", "data-ar": k}, g);
-      const [ax, ay] = T([mx, my]), r = T([mx + 1, my]), u = [r[0] - ax, r[1] - ay];
-      const spitze = (sg) => `M${ax + u[0] * sg * 1.6 - u[1] * 1.1} ${ay + u[1] * sg * 1.6 + u[0] * 1.1}L${ax + u[0] * sg * 3.2} ${ay + u[1] * sg * 3.2}L${ax + u[0] * sg * 1.6 + u[1] * 1.1} ${ay + u[1] * sg * 1.6 - u[0] * 1.1}`;
-      el("path", {d: spitze(1) + spitze(-1), class: "tp-griff-pfeil"}, g);
-      el("circle", {cx: ax, cy: ay, r: .9, class: k === "ar1" ? "tp-fahne-rot" : "tp-fahne-gelb", "data-ar": k}, g);
+      el("rect", {...rechteck(ZONEN[k]), class: "tp-ar-zone", "data-ar": k}, g);
+      const [a, e] = SCHIENE[k].map(T);
+      el("line", {x1: a[0], y1: a[1], x2: e[0], y2: e[1], class: "tp-schiene " + (k === "ar1" ? "tp-schiene-rot" : "tp-schiene-gelb"), "data-ar": k}, g);
     }
   }
 
@@ -290,19 +291,41 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     }
   }
 
+  function vollbild(an) {
+    wurzel.classList.toggle("tp-vollbild", an);
+    document.documentElement.classList.toggle("tp-vollbild-offen", an);
+    const spiel = wurzel.querySelector(".tp-spiel");
+    if (an) { spiel.setAttribute("role", "dialog"); spiel.setAttribute("aria-modal", "true"); }
+    else { spiel.removeAttribute("role"); spiel.removeAttribute("aria-modal"); }
+    $("zu").hidden = !an;
+    if (an) $("zu").focus({preventScroll: true});
+  }
+
+  // Erstes Abspielen und "Nochmal ansehen" beim Stellen: im Vollbild.
+  // Nach dem Prüfen läuft die Szene auf der Seite, die Auflösung bleibt danach stehen.
   function abspielen() {
     cancelAnimationFrame(st.anim);
+    const nachher = st.phase === "geprueft";
     for (const n of ["karte", "loesung", "pfeile"]) $(n).replaceChildren();
-    $("auswertung").hidden = true;
-    st.phase = "laeuft"; oberflaeche();
+    if (!nachher) { $("auswertung").hidden = true; vollbild(true); st.phase = "laeuft"; }
+    st.spielt = true; oberflaeche();
     const dauer = ruhig() ? 1 : 3000, start = performance.now();
     const schritt = (jetzt) => {
       const t = Math.min(1, (jetzt - start) / dauer);
       zeichne(t);
-      if (t < 1) st.anim = requestAnimationFrame(schritt);
-      else { st.phase = "stellen"; zeichnePfeile(); oberflaeche(); }
+      if (t < 1) { st.anim = requestAnimationFrame(schritt); return; }
+      st.spielt = false;
+      if (nachher) zeigeKarte(bewerte(st.szene, st.schiri), karte(st.szene, 1).zellen);
+      else st.phase = "stellen";
+      zeichnePfeile(); oberflaeche();
     };
     st.anim = requestAnimationFrame(schritt);
+  }
+
+  function schliessen() {
+    if (!wurzel.classList.contains("tp-vollbild")) return;
+    vollbild(false); ladeSzene();
+    $("start").focus({preventScroll: true});
   }
 
   function regelZeile(r) {
@@ -334,6 +357,7 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     const ar2 = s.allein ? null : bewerteAssistent(st.ar2, s.ar2);
     const summe = s.allein ? b.punkte : Math.round(b.punkte * .6 + ar1 * .2 + ar2 * .2);
     st.punkte[st.nr] = summe; st.phase = "geprueft";
+    vollbild(false);
     st.ergebnis = {szene: s.seed, art: s.art, x: st.schiri[0], y: st.schiri[1], punkte: b.punkte};
     zeigeKarte(b, raster.zellen); zeichneSchiri(); oberflaeche();
 
@@ -364,6 +388,7 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     $("warum-titel").textContent = `Warum? ${erfuellt} von ${regeln.length} Regeln erfüllt`;
     rueckmeldungZuruecksetzen();
     $("auswertung").hidden = false;
+    wurzel.scrollIntoView({block: "start", behavior: "auto"});
   }
 
   // ---------- Rückmeldung ----------
@@ -436,26 +461,26 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
 
     wurzel.classList.toggle("tp-stellen", st.phase === "stellen");
     zeichneGriffe();
-    const haupt = $("haupt"), neben = $("neben");
-    neben.hidden = st.phase === "start" || st.phase === "laeuft";
-    haupt.disabled = st.phase === "laeuft";
-    // Nach dem Prüfen führt der Weg über die Einschätzung unten, nicht direkt zur nächsten Szene.
-    haupt.hidden = st.phase === "geprueft";
-    haupt.dataset.aktion = {start: "abspielen", laeuft: "abspielen", stellen: "pruefen", geprueft: "weiter"}[st.phase];
-    haupt.textContent = {
-      start: "Szene abspielen", laeuft: "Szene läuft …", stellen: "Stellung prüfen",
-      geprueft: letzte ? "Neue Runde starten" : "Nächste Szene",
-    }[st.phase];
+    // Knopfleiste nur im Vollbild; auf der Seite liegt der Abspielknopf auf dem Feld.
+    // Nach dem Prüfen führt der Weg über die Einschätzung unten.
+    const imVollbild = st.phase === "laeuft" || st.phase === "stellen";
+    $("aktionen").hidden = !imVollbild;
+    $("haupt").disabled = st.phase === "laeuft";
+    $("neben").disabled = st.phase === "laeuft";
+    $("haupt").textContent = st.phase === "laeuft" ? "Szene läuft …" : "Stellung prüfen";
+    $("start").hidden = imVollbild || st.spielt;
+    $("start").classList.toggle("tp-start-klein", st.phase === "geprueft");
+    $("start-text").textContent = st.phase === "geprueft" ? "Nochmal ansehen" : "Szene abspielen";
 
     $("anweisung").textContent = {
       start: s.art === "Rudel" ? "Ein Pass, dann ein Foul. Schau dir an, wer zum Foulort läuft."
         : s.allein ? "Schau dir an, wohin der Ball läuft. Danach tippst du, wo der Schiri steht. Die Assistenten zeigen hier nur Aus an."
         : "Schau dir an, wohin der Ball läuft. Danach setzt du den Schiri und ziehst die beiden Fähnchen auf die richtige Höhe.",
       laeuft: "Die Szene läuft …",
-      stellen: st.schiri ? (s.allein ? "Zum Verschieben irgendwo im Feld ziehen. Passt es? Dann prüfen." : "Fähnchen am Rand neben dem Feld ziehen, dann prüfen.")
+      stellen: st.schiri ? (s.allein ? "Zum Verschieben irgendwo im Feld ziehen. Passt es? Dann prüfen." : "Fähnchen auf die richtige Höhe ziehen, auch über die gestrichelte Linie am Rand. Dann prüfen.")
         : s.art === "Rudel" ? "Die Spieler laufen zusammen. Wo stehst du jetzt? Tippe aufs Feld."
           : (LAUFEND.includes(s.art) ? "Wo stehst du in diesem Moment? Tippe aufs Feld." : "Wo stehst du jetzt? Tippe aufs Feld."),
-      geprueft: (letzte ? `Runde geschafft: ${summe} von ${RUNDE * 100} Punkten. ` : "") + "Gelb zeigt, wo alle Regeln erfüllt sind. Passt das? Darunter gibst du deine Einschätzung ab.",
+      geprueft: (letzte ? `Runde geschafft: ${summe} von ${RUNDE * 100} Punkten. ` : "") + "Gelb zeigt, wo alle Regeln erfüllt sind. Passt das? Unter dem Feld gibst du deine Einschätzung ab.",
     }[st.phase];
   }
 
@@ -522,14 +547,13 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
   $("weiter").addEventListener("click", weiter);
   $("ueberspringen").addEventListener("click", weiter);
   $("haupt").addEventListener("click", () => {
-    const aktion = $("haupt").dataset.aktion;
-    if (aktion === "abspielen") abspielen();
-    else if (aktion === "pruefen") {
-      if (!st.schiri) { $("anweisung").textContent = "Tippe zuerst aufs Feld, wo der Schiri stehen soll."; return; }
-      pruefen();
-    } else weiter();
+    if (!st.schiri) { $("anweisung").textContent = "Tippe zuerst aufs Feld, wo der Schiri stehen soll."; return; }
+    pruefen();
   });
   $("neben").addEventListener("click", abspielen);
+  $("start").addEventListener("click", abspielen);
+  $("zu").addEventListener("click", schliessen);
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") schliessen(); });   // greift nur im Vollbild
   hochkant.addEventListener("change", ausrichten);
 
   ausrichten();
