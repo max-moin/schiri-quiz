@@ -100,7 +100,9 @@
 
 /* ---------- Spielfeld ---------- */
 .tp-feld { overflow: hidden; border-radius: var(--radius-karte); }
-.tp-feld svg { display: block; width: 100%; height: auto; touch-action: manipulation; cursor: crosshair; user-select: none; }
+.tp-feld svg { display: block; width: 100%; height: auto; touch-action: manipulation; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* Beim Stellen zieht der Finger Schiri und Fahnen, die Seite scrollt nicht mit. */
+.tp-stellen .tp-feld svg { touch-action: none; }
 .tp-rasen { fill: var(--rasen); }
 .tp-rasen-streifen { fill: var(--rasen-streifen); }
 .tp-rasen-rand { fill: var(--rasen-rand); }
@@ -108,21 +110,25 @@
 .tp-punkte { fill: var(--flaeche); opacity: .85; }
 .tp-spieler { stroke-width: .3; }
 .tp-ang { fill: var(--karte-gelb); stroke: var(--marke-dunkel); }
-.tp-abw { fill: var(--marke-dunkel); stroke: var(--flaeche); }
+.tp-abw { fill: var(--flaeche); stroke: var(--marke-dunkel); }
 .tp-nummer { font-size: 1.8px; font-weight: var(--gewicht-titel); pointer-events: none; }
 .tp-nummer.tp-ang { fill: var(--marke-dunkel); stroke: none; }
-.tp-nummer.tp-abw { fill: var(--flaeche); stroke: none; }
+.tp-nummer.tp-abw { fill: var(--marke-dunkel); stroke: none; }
 .tp-ball { fill: var(--flaeche); stroke: var(--marke-dunkel); stroke-width: .25; }
 .tp-pfeil { stroke: var(--flaeche); stroke-width: .3; opacity: .7; }
 .tp-spitze { fill: var(--flaeche); }
-.tp-schiri-hof { fill: var(--red); opacity: .25; }
-.tp-schiri { fill: var(--red); stroke: var(--flaeche); stroke-width: .45; }
+/* Schiri schwarz wie auf dem Platz (Rot gehört den Karten), Abwehr weiß. */
+.tp-schiri-hof { fill: var(--marke-dunkel); opacity: .3; }
+.tp-schiri { fill: var(--marke-dunkel); stroke: var(--flaeche); stroke-width: .45; }
 .tp-schiri-text { fill: var(--flaeche); font-size: 2.2px; font-weight: var(--gewicht-titel); pointer-events: none; }
 .tp-ar { cursor: grab; }
 .tp-ar:active { cursor: grabbing; }
 .tp-ar:focus-visible { outline: none; }
 .tp-ar:focus-visible .tp-ar-flaeche { stroke: var(--karte-gelb); stroke-width: .35; }
-.tp-ar-flaeche { fill: transparent; }
+.tp-ar-flaeche, .tp-ar-zone { fill: transparent; cursor: grab; }
+.tp-griff { fill: var(--flaeche); fill-opacity: .14; stroke: var(--flaeche); stroke-width: .25; stroke-opacity: .6; cursor: grab; }
+.tp-griff-pfeil { fill: none; stroke: var(--flaeche); stroke-width: .35; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.tp-schatten { fill: var(--marke-dunkel); opacity: .3; }
 .tp-ar-stab { stroke: var(--flaeche); stroke-width: .3; }
 .tp-ar-person { fill: var(--marke-dunkel); stroke: var(--flaeche); stroke-width: .3; }
 .tp-ar-person.tp-grau { fill: var(--text-leise); }
@@ -165,6 +171,7 @@
 .tp-legende .tp-legende-diag, .tp-legende .tp-legende-ar { height: 0; border-radius: 0; }
 .tp-legende-diag { border-top: 2px dashed var(--marke-hell); }
 .tp-legende-ar { border-top: 2px dashed var(--karte-gelb); }
+.tp-legende-schatten { background: var(--marke-dunkel); opacity: .45; }
 .tp-widerspruch { grid-column: 1 / -1; margin: 0; padding: var(--abstand-3); border-radius: var(--radius-steuer); background: var(--karte-gelb-hell); line-height: 1.5; }
 
 /* ---------- Rückmeldung: ein Tipp genügt ---------- */

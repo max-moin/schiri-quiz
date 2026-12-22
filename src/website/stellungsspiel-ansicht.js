@@ -11,8 +11,15 @@
 //  nach oben) und wird dadurch fast doppelt so groß. Gerechnet wird immer
 //  in Feldkoordinaten mit Angriff nach rechts; T() dreht gespiegelte
 //  Szenen, die Gruppe "welt" dreht nur die Anzeige.
+//
+//  Bedienung (22.12.2026): Der Schiri wird gesetzt, indem man irgendwo aufs
+//  Feld tippt, und verschoben, indem man irgendwo im Feld zieht (der Punkt
+//  folgt dem Finger relativ und halb so schnell, man muss ihn nicht treffen). Die Assistenten
+//  zieht man an ihrer Seitenlinie oder an der Zugfläche hinter der Torlinie,
+//  wo der Finger den Assistenten nicht verdeckt. Solange gestellt wird, scrollt
+//  das Feld die Seite nicht.
 // ============================================================
-import {Q, DIAGONALE, erzeugeSzene, bewerte, karte, bewerteAssistent, mix, klemme} from "./stellungsspiel-logik.js";
+import {Q, DIAGONALE, erzeugeSzene, bewerte, karte, bewerteAssistent, deckungsschatten, mix, klemme} from "./stellungsspiel-logik.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const RUNDE = 5;
@@ -39,13 +46,14 @@ const GERUEST = `
   </div>
   <ol class="tp-schritte" data-st="schritte" aria-label="Fortschritt der Runde">${"<li></li>".repeat(RUNDE)}</ol>
   <div class="tp-feld">
-    <svg data-st="platz" role="img" aria-label="Spielfeld von oben. Gelb greift an, Dunkel verteidigt.">
+    <svg data-st="platz" role="img" aria-label="Spielfeld von oben. Gelb greift an, Weiß verteidigt, der Schiri ist schwarz.">
       <defs>
         <marker id="tp-spitze" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="tp-spitze" d="M0 0L10 5L0 10z" /></marker>
+        <clipPath id="tp-feldrand"><rect width="105" height="68" /></clipPath>
         <pattern id="tp-streifen" width="21" height="68" patternUnits="userSpaceOnUse"><rect class="tp-rasen" width="10.5" height="68" /><rect class="tp-rasen-streifen" x="10.5" width="10.5" height="68" /></pattern>
       </defs>
       <g data-st="welt">
-        <rect class="tp-rasen-rand" x="-4" y="-7" width="113" height="82" />
+        <rect class="tp-rasen-rand" x="-14" y="-8" width="133" height="84" />
         <rect x="0" y="0" width="105" height="68" fill="url(#tp-streifen)" />
         <g data-st="karte"></g>
         <g class="tp-linien">
@@ -59,6 +67,7 @@ const GERUEST = `
         </g>
         <g class="tp-punkte"><circle cx="11" cy="34" r=".4" /><circle cx="94" cy="34" r=".4" /><circle cx="52.5" cy="34" r=".4" /></g>
         <g data-st="loesung"></g>
+        <g data-st="griffe"></g>
         <g data-st="pfeile"></g>
         <g data-st="spieler"></g>
         <g data-st="schiri"></g>
@@ -83,6 +92,7 @@ const GERUEST = `
     <ul class="tp-legende">
       <li><i class="tp-legende-gut"></i>Alle Regeln erfüllt</li>
       <li><i class="tp-legende-knapp"></i>Knapp daneben</li>
+      <li data-st="legende-schatten"><i class="tp-legende-schatten"></i>Deckungsschatten</li>
       <li data-st="legende-diag"><i class="tp-legende-diag"></i>Diagonale</li>
       <li data-st="legende-ar"><i class="tp-legende-ar"></i>Richtige Höhe der Assistenten</li>
     </ul>
@@ -137,9 +147,10 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     if (eltern) eltern.appendChild(e);
     return e;
   };
-  // Schrift bleibt auch im gedrehten Feld waagerecht.
+  // Schrift bleibt auch im gedrehten Feld waagerecht. Mittig über dy (Hälfte
+  // der Versalhöhe) statt dominant-baseline: Das setzt Safari nicht verlässlich.
   const text = (x, y, inhalt, klasse, eltern) => {
-    const e = el("text", {x, y, class: klasse, "text-anchor": "middle", "dominant-baseline": "central"}, eltern);
+    const e = el("text", {x, y, dy: ".36em", class: klasse, "text-anchor": "middle"}, eltern);
     if (hochkant.matches) e.setAttribute("transform", `rotate(90 ${x} ${y})`);
     e.textContent = inhalt;
     return e;
@@ -147,15 +158,15 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
 
   function ausrichten() {
     if (hochkant.matches) {
-      platz.setAttribute("viewBox", "-7 -4 82 113");
+      platz.setAttribute("viewBox", "-8 -14 84 133");
       welt.setAttribute("transform", "matrix(0 -1 1 0 0 105)");
     } else {
-      platz.setAttribute("viewBox", "-4 -7 113 82");
+      platz.setAttribute("viewBox", "-14 -8 133 84");
       welt.removeAttribute("transform");
     }
     wurzel.classList.toggle("tp-hochkant", hochkant.matches);
     if (!st.szene) return;
-    zeichne(st.t); zeichneAssistenten(); zeichneSchiri();
+    zeichne(st.t); zeichneAssistenten(); zeichneSchiri(); zeichneGriffe();
     if (st.phase === "stellen" || st.phase === "geprueft") zeichnePfeile();
     if (st.phase === "geprueft") zeigeKarte(bewerte(st.szene, st.schiri), karte(st.szene, 1).zellen);
   }
@@ -183,7 +194,7 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     const male = (liste, klasse) => liste.forEach((b, i) => {
       const [x, y] = T(lage(b, t));
       el("circle", {cx: x, cy: y, r: 1.7, class: "tp-spieler " + klasse}, g);
-      text(x, y + .1, i + 1, "tp-nummer " + klasse, g);
+      text(x, y, i + 1, "tp-nummer " + klasse, g);
     });
     male(s.ang, "tp-ang");
     male(s.abw, "tp-abw");
@@ -197,8 +208,9 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     for (const b of [...st.szene.ang, ...st.szene.abw]) {
       const a = T(b[1]), e = T(b[2]);
       const dx = e[0] - a[0], dy = e[1] - a[1], l = Math.hypot(dx, dy);
-      if (l < 1) continue;
-      el("line", {x1: e[0], y1: e[1], x2: e[0] + dx / l * 5, y2: e[1] + dy / l * 5, class: "tp-pfeil", "marker-end": "url(#tp-spitze)"}, g);
+      if (l < .8) continue;
+      const lang = Math.min(klemme(l * 1.2, 2, 6), st.szene.pfeilMax ?? 6);   // schneller = länger
+      el("line", {x1: e[0], y1: e[1], x2: e[0] + dx / l * lang, y2: e[1] + dy / l * lang, class: "tp-pfeil", "marker-end": "url(#tp-spitze)"}, g);
     }
   }
 
@@ -209,7 +221,7 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     const [x, y] = T(st.schiri);
     el("circle", {cx: x, cy: y, r: 3.4, class: "tp-schiri-hof"}, g);
     el("circle", {cx: x, cy: y, r: 2, class: "tp-schiri"}, g);
-    text(x, y + .1, "S", "tp-schiri-text", g);
+    text(x, y, "S", "tp-schiri-text", g);
   }
 
   // ar1 läuft (ungedreht) oben und hat die rote Fahne, ar2 unten mit gelber Fahne.
@@ -222,10 +234,34 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
       const grp = el("g", allein ? {"aria-hidden": "true"}
         : {class: "tp-ar", tabindex: 0, role: "slider", "aria-label": `Assistent mit ${k === "ar1" ? "roter" : "gelber"} Fahne verschieben`,
           "aria-valuemin": 0, "aria-valuemax": 105, "aria-valuenow": Math.round(st[k]), "data-ar": k}, g);
-      el("rect", {x: x - 5, y: y - 3.4, width: 10, height: 6.8, class: "tp-ar-flaeche"}, grp);
+      el("rect", {x: x - 6, y: y - 4, width: 12, height: 8, class: "tp-ar-flaeche"}, grp);
       el("line", {x1: x, y1: y - 2, x2: x, y2: y + 2, class: "tp-ar-stab"}, grp);
       el("path", {d: `M${x} ${y - 2}h2.4l-.6 1.1.6 1.1H${x}z`, class: allein ? "tp-fahne-grau" : (k === "ar1" ? "tp-fahne-rot" : "tp-fahne-gelb")}, grp);
       el("circle", {cx: x, cy: y + 1.6, r: 1.2, class: allein ? "tp-ar-person tp-grau" : "tp-ar-person"}, grp);
+    }
+  }
+
+  // Zugflächen der Assistenten (Feldkoordinaten, ungedreht): der Streifen an
+  // ihrer Seitenlinie und die Fläche hinter der Torlinie ihrer Hälfte.
+  const ZONEN = {ar1: [[-14, -8, 52.5, 0], [-14, -8, 0, 30]], ar2: [[52.5, 68, 119, 76], [105, 38, 119, 76]]};
+  const rechteck = ([x0, y0, x1, y1]) => {
+    const [a, b] = [T([x0, y0]), T([x1, y1])];
+    return {x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), width: Math.abs(a[0] - b[0]), height: Math.abs(a[1] - b[1])};
+  };
+  function zeichneGriffe() {
+    const g = $("griffe");
+    g.replaceChildren();
+    if (!st.szene || st.szene.allein || st.phase !== "stellen") return;
+    for (const k of ["ar1", "ar2"]) {
+      for (const z of ZONEN[k]) el("rect", {...rechteck(z), class: "tp-ar-zone", "data-ar": k}, g);
+      // Sichtbarer Griff hinter der Torlinie: Schiene mit Pfeilen in Laufrichtung,
+      // etwas nach innen gerückt, damit der Daumen nicht an den Bildschirmrand muss.
+      const hinten = ZONEN[k][1], mx = (hinten[0] + hinten[2]) / 2, my = k === "ar1" ? 5 : 63;
+      el("rect", {...rechteck([mx - 6, my - 3, mx + 6, my + 3]), rx: 3, class: "tp-griff", "data-ar": k}, g);
+      const [ax, ay] = T([mx, my]), r = T([mx + 1, my]), u = [r[0] - ax, r[1] - ay];
+      const spitze = (sg) => `M${ax + u[0] * sg * 1.6 - u[1] * 1.1} ${ay + u[1] * sg * 1.6 + u[0] * 1.1}L${ax + u[0] * sg * 3.2} ${ay + u[1] * sg * 3.2}L${ax + u[0] * sg * 1.6 + u[1] * 1.1} ${ay + u[1] * sg * 1.6 - u[0] * 1.1}`;
+      el("path", {d: spitze(1) + spitze(-1), class: "tp-griff-pfeil"}, g);
+      el("circle", {cx: ax, cy: ay, r: .9, class: k === "ar1" ? "tp-fahne-rot" : "tp-fahne-gelb", "data-ar": k}, g);
     }
   }
 
@@ -242,6 +278,11 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     if (!st.szene.allein) for (const k of ["ar1", "ar2"]) {
       const [x] = T([st.szene[k], 0]);
       el("line", {x1: x, y1: 0, x2: x, y2: 68, class: "tp-arlinie"}, l);
+    }
+    if (b.liste.some((r) => r.id === "sicht")) {
+      // Eine Gruppe mit gemeinsamer Deckkraft: Überlappende Keile werden nicht dunkler.
+      const schatten = el("g", {"clip-path": "url(#tp-feldrand)", class: "tp-schatten"}, l);
+      for (const keil of deckungsschatten(st.szene, 30, 25)) el("path", {d: "M" + keil.map((q) => T(q).join(" ")).join("L") + "z"}, schatten);
     }
     if (b.liste.some((r) => r.id === "diagonale")) {
       const [a, e] = DIAGONALE.map(T);
@@ -310,6 +351,7 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
       return li;
     }));
     $("legende-diag").hidden = !b.liste.some((r) => r.id === "diagonale");
+    $("legende-schatten").hidden = !b.liste.some((r) => r.id === "sicht");
     $("legende-ar").hidden = s.allein;
     $("widerspruch").hidden = raster.best.punkte >= 85;
     const regeln = b.liste.map(regelZeile);
@@ -392,6 +434,8 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
       li.dataset.zustand = st.punkte[i] != null ? "fertig" : i === st.nr ? "jetzt" : "offen";
     });
 
+    wurzel.classList.toggle("tp-stellen", st.phase === "stellen");
+    zeichneGriffe();
     const haupt = $("haupt"), neben = $("neben");
     neben.hidden = st.phase === "start" || st.phase === "laeuft";
     haupt.disabled = st.phase === "laeuft";
@@ -404,11 +448,13 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     }[st.phase];
 
     $("anweisung").textContent = {
-      start: s.allein ? "Schau dir an, wohin der Ball läuft. Danach tippst du, wo der Schiri steht. Die Assistenten zeigen hier nur Aus an."
+      start: s.art === "Rudel" ? "Ein Pass, dann ein Foul. Schau dir an, wer zum Foulort läuft."
+        : s.allein ? "Schau dir an, wohin der Ball läuft. Danach tippst du, wo der Schiri steht. Die Assistenten zeigen hier nur Aus an."
         : "Schau dir an, wohin der Ball läuft. Danach setzt du den Schiri und ziehst die beiden Fähnchen auf die richtige Höhe.",
       laeuft: "Die Szene läuft …",
-      stellen: st.schiri ? (s.allein ? "Passt es? Dann prüfen." : "Fähnchen auf die richtige Höhe ziehen, dann prüfen.")
-        : (LAUFEND.includes(s.art) ? "Wo stehst du in diesem Moment? Tippe aufs Feld." : "Wo stehst du jetzt? Tippe aufs Feld."),
+      stellen: st.schiri ? (s.allein ? "Zum Verschieben irgendwo im Feld ziehen. Passt es? Dann prüfen." : "Fähnchen am Rand neben dem Feld ziehen, dann prüfen.")
+        : s.art === "Rudel" ? "Die Spieler laufen zusammen. Wo stehst du jetzt? Tippe aufs Feld."
+          : (LAUFEND.includes(s.art) ? "Wo stehst du in diesem Moment? Tippe aufs Feld." : "Wo stehst du jetzt? Tippe aufs Feld."),
       geprueft: (letzte ? `Runde geschafft: ${summe} von ${RUNDE * 100} Punkten. ` : "") + "Gelb zeigt, wo alle Regeln erfüllt sind. Passt das? Darunter gibst du deine Einschätzung ab.",
     }[st.phase];
   }
@@ -421,21 +467,42 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
   };
   // Grenzen in Feldkoordinaten: jeder Assistent bleibt in seiner Hälfte.
   const GRENZEN = {ar1: [0, 52.5], ar2: [52.5, 105]};
+  const imFeld = (q) => [klemme(q[0], 0, 105), klemme(q[1], 0, 68)];
+  // ziehe: {art: "ar1" | "ar2" | "schiri", start, wert, bewegt}. Alles relativ
+  // zum Aufsetzpunkt; ein Tippen ohne Ziehen setzt den Schiri dorthin.
+  // Übersetzung 2:1 (Max, 22.12.): Ein Zentimeter Fingerweg bewegt Schiri und
+  // Fahnen nur einen halben Zentimeter, damit man sie genauer setzen kann.
+  const FEIN = .5;
   let ziehe = null;
   platz.addEventListener("pointerdown", (ev) => {
-    if (st.phase !== "stellen") return;
-    const ar = ev.target.closest(".tp-ar");
-    if (ar) { ziehe = ar.dataset.ar; platz.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
-    const p = punktImFeld(ev);
-    if (p.x < 0 || p.x > 105 || p.y < 0 || p.y > 68) return;
-    st.schiri = T([p.x, p.y]); zeichneSchiri(); oberflaeche();
+    if (st.phase !== "stellen" || ziehe) return;
+    const p = punktImFeld(ev), start = T([p.x, p.y]);
+    const ar = st.szene.allein ? null : ev.target.closest("[data-ar]");
+    const drinnen = p.x >= 0 && p.x <= 105 && p.y >= 0 && p.y <= 68;
+    if (ar) ziehe = {art: ar.dataset.ar, start, wert: st[ar.dataset.ar]};
+    else if (st.schiri || drinnen) {
+      if (!st.schiri) { st.schiri = start; zeichneSchiri(); oberflaeche(); }
+      ziehe = {art: "schiri", start, wert: [...st.schiri], tippen: drinnen ? start : null};
+    } else return;
+    ziehe.id = ev.pointerId;
+    platz.setPointerCapture(ev.pointerId);
+    ev.preventDefault();
   });
   platz.addEventListener("pointermove", (ev) => {
-    if (!ziehe) return;
-    st[ziehe] = klemme(T([punktImFeld(ev).x, 0])[0], ...GRENZEN[ziehe]);
+    if (!ziehe || ev.pointerId !== ziehe.id) return;
+    const p = punktImFeld(ev), jetzt = T([p.x, p.y]);
+    const d = [jetzt[0] - ziehe.start[0], jetzt[1] - ziehe.start[1]];
+    if (!ziehe.bewegt && Math.hypot(...d) < 1.5) return;     // kleine Zitterer zählen als Tippen
+    ziehe.bewegt = true;
+    if (ziehe.art === "schiri") { st.schiri = imFeld([ziehe.wert[0] + d[0] * FEIN, ziehe.wert[1] + d[1] * FEIN]); zeichneSchiri(); return; }
+    st[ziehe.art] = klemme(ziehe.wert + d[0] * FEIN, ...GRENZEN[ziehe.art]);
     zeichneAssistenten();
   });
-  const loslassen = () => { ziehe = null; };
+  const loslassen = (ev) => {
+    if (!ziehe || ev.pointerId !== ziehe.id) return;
+    if (ziehe.art === "schiri" && !ziehe.bewegt && ziehe.tippen && ev.type === "pointerup") { st.schiri = ziehe.tippen; zeichneSchiri(); }
+    ziehe = null;
+  };
   platz.addEventListener("pointerup", loslassen);
   platz.addEventListener("pointercancel", loslassen);
   platz.addEventListener("keydown", (ev) => {

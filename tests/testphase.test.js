@@ -8,13 +8,16 @@ const lies = (pfad) => readFileSync(new URL("../" + pfad, import.meta.url), "utf
 
 // ---------- Stellungsspiel ----------
 
-test("Max' Prüfszenen behalten ihre gute Fläche (Rückmeldung vom 20.12.)", () => {
-  // 400725 Eckstoß: eingerückt an der Strafraumecke, nicht an der Torlinie.
-  const ecke = karte(erzeugeSzene(400725), 1).best;
+test("Eckstoß und laufendes Spiel behalten ihre gute Fläche (Rückmeldung vom 20.12.)", () => {
+  // Die Szenennummern von damals zeigen seit dem neuen Generator (22.12.) andere
+  // Szenen; geprüft wird deshalb der Grundsatz an den nächsten passenden Szenen.
+  const suche = (art, ab) => { for (let n = ab; ; n++) { const s = erzeugeSzene(n); if (s.art === art) return s; } };
+  // Eckstoß: eingerückt an der Strafraumecke, nicht an der Torlinie.
+  const ecke = karte(suche("Eckstoß", 400725), 1).best;
   assert.ok(ecke.punkte >= 85);
   assert.ok(ecke.p[0] >= 80 && ecke.p[0] <= 93, "Eckstoß: bester Punkt zu weit weg vom Strafraum");
-  // 400738: nie an der Seitenlinie (Zone 1 nur in kritischen Lagen).
-  const s = erzeugeSzene(400738), best = karte(s, 1).best;
+  // Laufendes Spiel: nie an der Seitenlinie (Zone 1 nur in kritischen Lagen).
+  const s = suche("Angriff", 400738), best = karte(s, 1).best;
   assert.ok(best.p[1] > 9 && best.p[1] < 59, "Stellung klebt an der Seitenlinie");
   // Ein Punkt direkt an der Seitenlinie ist schlechter als der beste.
   assert.ok(bewerte(s, [best.p[0], 1]).punkte < best.punkte);

@@ -36,3 +36,8 @@ Seiteneinsicht (Winkel), Abstand im Band, nicht in Passlinien, nicht zentral
 vor dem Strafraum, Spiel zwischen Schiri und Assistent, Assistent auf Höhe des
 vorletzten Verteidigers, Eckstoß nicht auf der Grundlinie, Szenen ohne
 Assistenten. Jede Bewertung zeigt die Begründung mit Fundstelle.
+
+Seit 22.12.2026 zusätzlich: Deckungsschatten (wer hinter einem Spieler steht,
+sieht den Ball nicht; Lehrbrief 116 und 61), elf gegen elf aus einer
+Grundordnung, die sich mit dem Ball verschiebt, und Rudel nur noch selten
+(nach Pass und Foul, die Spieler laufen sichtbar zum Foulort).

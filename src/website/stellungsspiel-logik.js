@@ -10,7 +10,7 @@
 //  mit diesem Stand gespeichert.
 // ============================================================
 
-export const REGELSTAND = "2026-12-21";
+export const REGELSTAND = "2026-12-22";
 
 // Stellungsspiel: Szenen erzeugen und Positionen nach DFB-Grundsätzen bewerten.
 // Gerechnet wird immer so, als greife das Team nach rechts an (Tor bei x = 105).
@@ -44,9 +44,113 @@ const Q = {
 const DIAGONALE = [[16.5, 54], [88.5, 14]];
 
 // ---------- Szenen ----------
-// Spielerbahn: drei Punkte (Start, Mitte, Ende).
+// Seit 22.12.2026: Beide Mannschaften spielen mit elf Spielern aus einer
+// Grundordnung heraus (Ballbesitz 4-2-3-1, gegen den Ball 4-4-2), die sich mit
+// dem Ball verschiebt. Laufwege entstehen, indem die Ordnung zu drei
+// Zeitpunkten (Start, Mitte, Ende) zum jeweiligen Ballort gerechnet wird.
+// Dadurch laufen Verteidiger mit dem Ball mit statt von ihm weg, und kein
+// Sechser steht am eigenen Strafraum, wenn der Ball vorn ist (Max' Rückmeldung
+// vom 22.12.). Index 0 ist immer der Torwart; die Anzeige nummeriert 1 bis 11.
 const bahn = (ende, dx, dy) => { const s = [ende[0] - dx, ende[1] - dy]; return [s, [mix(s[0], ende[0], .5), mix(s[1], ende[1], .5) + dy * .2], ende]; };
-const steht = p => [p, p, p];
+const steht = p => [[...p], [...p], [...p]];
+const fest = b => { b.fest = true; return b; };
+
+// [Linie, y in der Grundordnung]. Linie 0 Tor, 1 Innenverteidiger,
+// 1.5 Außenverteidiger, 2 Mittelfeld, 3 offensives Mittelfeld/Flügel, 4 Sturm.
+const ORD_ANG = [[0, 34], [1.5, 60], [1.5, 8], [1, 42], [1, 26], [2, 40], [3, 62], [2, 28], [4, 34], [3, 34], [3, 6]];
+const ORD_ABW = [[0, 34], [1.5, 8], [1.5, 60], [1, 26], [1, 42], [2, 27], [2, 7], [2, 41], [4, 40], [4, 28], [2, 61]];
+
+// Gegen den Ball: kompakter Block zwischen Ball und eigenem Tor (rechts).
+function abwehrOrdnung(b) {
+  const XL = klemme(b[0] + 13, 58, 99.5);
+  return ORD_ABW.map(([l, y]) => {
+    if (l === 0) return [klemme(103.5 - Math.max(0, 85 - XL) * .45, 88, 103.5), klemme(34 + (b[1] - 34) * .15, 30, 38)];
+    const x = l < 2 ? XL : l === 2 ? XL - 11 : XL - 23;
+    return [x, klemme(34 + (y - 34) * .8 + (b[1] - 34) * .45, 3, 65)];
+  });
+}
+
+// Abseitslinie: vorletzter Verteidiger (Torwart zählt mit).
+const linieVon = pos => pos.map(p => p[0]).sort((a, b) => b - a)[1];
+
+// Im Ballbesitz: breit, nach vorn gestaffelt, Angreifer höchstens bis zur Abseitslinie.
+function angriffsOrdnung(b, linie) {
+  const cap = Math.max(linie - .6, b[0]);
+  return ORD_ANG.map(([l, y]) => {
+    if (l === 0) return [klemme(3 + (b[0] - 35) * .3, 3, 22), 34 + (b[1] - 34) * .1];
+    const breit = Math.abs(y - 34) > 20;
+    const [dx, lo, hi] = {1: [-30, 12, 60], 1.5: [-18, 16, 80], 2: [-12, 22, 78], 3: [breit ? 4 : -2, 30, 104], 4: [10, 40, 104]}[l];
+    return [Math.min(klemme(b[0] + dx, lo, hi), cap), klemme(y + (b[1] - 34) * (l === 3 && breit ? .25 : .45), 3, 65)];
+  });
+}
+
+const naechster = (pos, ziel, ohne = [0]) => pos.reduce((best, p, i) => ohne.includes(i) || (best >= 0 && abst(pos[best], ziel) <= abst(p, ziel)) ? best : i, -1);
+const einheit = (a, b) => { const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...d) || 1; return [d[0] / l, d[1] / l]; };
+const TOR = [105, 34];
+
+// Laufendes Spiel: Ordnung zu drei Zeitpunkten, dazu Ballführer, Pressing und Tiefenläufe.
+function laufszene(s, r, z, ballBahn) {
+  const zeiten = [0, .5, 1];
+  const richtung = einheit(ballBahn[0], ballBahn[2]);
+  const abwEnde = abwehrOrdnung(ballBahn[2]);
+  const fuehrer = naechster(angriffsOrdnung(ballBahn[2], linieVon(abwEnde)), ballBahn[2]);
+  const presser = naechster(abwEnde, ballBahn[2]);
+  const sicherer = naechster(abwEnde, ballBahn[2], [0, presser]);
+  const wackel = () => [z(-1.8, 1.8), z(-1.8, 1.8)];
+  const wA = ORD_ANG.map(wackel), wV = ORD_ABW.map(wackel);
+  const laeufe = ORD_ANG.map(([l]) => l >= 3 ? z(0, 6) : 0);   // Tiefenläufe der Offensive
+  const A = ORD_ANG.map(() => []), V = ORD_ABW.map(() => []);
+  zeiten.forEach((t, k) => {
+    const b = ballBahn[k], abw = abwehrOrdnung(b), linie = linieVon(abw);
+    const torseite = einheit(b, TOR);
+    abw.forEach((p, i) => {
+      let q = [p[0] + wV[i][0], p[1] + wV[i][1]];
+      if (i === presser) { const ziel = [b[0] + torseite[0] * 2.4, b[1] + torseite[1] * 2.4]; const w = [.45, .8, 1][k]; q = [mix(q[0], ziel[0], w), mix(q[1], ziel[1], w)]; }
+      if (i === sicherer) { const ziel = [b[0] + torseite[0] * 8, b[1] + torseite[1] * 8]; q = [mix(q[0], ziel[0], .55), mix(q[1], ziel[1], .55)]; }
+      V[i].push(q);
+    });
+    angriffsOrdnung(b, linie).forEach((p, i) => {
+      if (i === fuehrer) { A[i].push([b[0] - richtung[0] * 1.2, b[1] - richtung[1] * 1.2]); return; }
+      A[i].push([Math.min(p[0] + wA[i][0] + laeufe[i] * t, Math.max(linie - .6, b[0])), p[1] + wA[i][1]]);
+    });
+  });
+  fest(A[fuehrer]);
+  s.ang = A; s.abw = V; s.ball = ballBahn; s.fuehrer = fuehrer;
+}
+
+// Konter: Der Gegner war aufgerückt. Zwei Innenverteidiger sichern vor dem Tor
+// und weichen zurück, der Rest läuft von hinten nach (Richtung eigenes Tor,
+// also auch Richtung Ball). Die Angreifer sprinten mit.
+function konterszene(s, r, z, ballBahn, torwartRaus) {
+  const breite = by => klemme(by, 6, 62);
+  const zurueck = [0, z(4, 8), z(12, 22), 0, 0, z(14, 24), z(22, 32), z(10, 18), z(28, 38), z(26, 36), z(20, 30)];
+  const verfolger = ballBahn[2][1] < 34 ? 1 : 2;              // Außenverteidiger auf Ballseite
+  const yV = [34, 12, 56, 30, 40, 30, 10, 42, 44, 26, 58].map(y => y + z(-4, 4));
+  const A = [], V = [];
+  for (let i = 0; i < 11; i++) { A.push([]); V.push([]); }
+  const vorn = [z(-1, 4), z(-3, 3)], weit = [z(10, 16), z(12, 18)], twX = z(101, 103.5);
+  ballBahn.forEach((b, k) => {
+    const t = k / 2;
+    V[0].push(torwartRaus ? [mix(84, 89, t), 34 + (b[1] - 34) * .2] : [twX, 34 + (b[1] - 34) * .15]);
+    [3, 4].forEach((i, j) => V[i].push([Math.min(b[0] + mix(17, 9, t) + j * 2, 99), breite(34 + (j ? 6 : -6) + (b[1] - 34) * .4)]));
+    for (const i of [1, 2, 5, 6, 7, 8, 9, 10]) {
+      if (i === verfolger) { V[i].push([b[0] - mix(7, 2.5, t), b[1] + (b[1] < 34 ? 2 : -2)]); continue; }
+      V[i].push([b[0] - zurueck[i] * (1 - .15 * t), breite(mix(yV[i], b[1], .2))]);
+    }
+    const linie = linieVon(V.map(v => v[k]));
+    A[0].push([z(12, 16), 34]);
+    A[9].push([b[0] - 1.2, b[1]]);                         // Ballführer
+    const lauf = (dx, seite) => [Math.min(b[0] + dx, linie - .6), breite(b[1] + seite)];
+    A[8].push(lauf(vorn[0], b[1] < 34 ? weit[0] : -weit[0]));
+    A[6].push(lauf(vorn[1], b[1] < 34 ? weit[1] + 10 : -weit[1] - 10));
+    A[10].push([b[0] - mix(12, 9, t), breite(b[1] + (b[1] < 34 ? 8 : -8))]);
+    A[5].push([b[0] - 18, breite(34 + (b[1] - 34) * .3 + 4)]);
+    A[7].push([b[0] - 22, breite(34 + (b[1] - 34) * .3 - 6)]);
+    [[1, 58], [2, 10], [3, 40], [4, 28]].forEach(([i, y]) => A[i].push([klemme(ballBahn[0][0] - 24 + 6 * t + (i > 2 ? -6 : 0), 10, 50), y]));
+  });
+  fest(A[9]);
+  s.ang = A; s.abw = V; s.ball = ballBahn; s.fuehrer = 9;
+}
 
 // Assistentenhöhe nach Regel 11. ar1 läuft in der linken Hälfte, ar2 in der rechten.
 // Torwart zählt mit. Steht kein vorletzter Verteidiger in der Hälfte: Mittellinie.
@@ -58,95 +162,79 @@ function assistentenHoehe(ang, abw, ball) {
   return {ar1, ar2};
 }
 
+// Szenenarten: laufendes Spiel häufig, Rudel selten (1 von 16).
 const ARTEN = ["Aufbau", "Angriff", "Konter", "Flügel", "Rudel", "Eckstoß", "Freistoß", "Strafstoß"];
+const ABFOLGE = ["Aufbau", "Angriff", "Flügel", "Konter", "Freistoß", "Angriff", "Aufbau", "Flügel", "Eckstoß", "Angriff", "Konter", "Flügel", "Strafstoß", "Aufbau", "Freistoß", "Rudel"];
 
 function erzeugeSzene(seed) {
   const r = zufall(seed), z = (a, b) => a + r() * (b - a);
-  const art = ARTEN[seed % ARTEN.length];
+  const art = ABFOLGE[seed % ABFOLGE.length];
   const allein = r() < .35;                  // ohne neutrale Assistenten
   const dreh = r() < .5;
-  const s = {seed, art, allein, dreh, ang: [], abw: [], ball: null, zusatz: []};
-  const A = s.ang, V = s.abw;
+  const s = {seed, art, allein, dreh, ang: [], abw: [], ball: null};
 
-  if (art === "Aufbau") {
-    const bx = z(28, 50), by = z(10, 58);
-    A.push(steht([z(2, 5), 34]));
-    A.push(bahn([bx - 1, by], z(3, 7), z(-3, 3)));
-    [[bx - z(8, 14), klemme(by + z(10, 18), 5, 63)], [bx - z(8, 14), klemme(by - z(10, 18), 5, 63)],
-     [bx + z(8, 16), klemme(by + z(-6, 6), 5, 63)], [bx + z(14, 22), klemme(68 - by + z(-6, 6), 5, 63)],
-     [z(60, 70), z(12, 56)]].forEach(p => A.push(bahn(p, z(2, 6), z(-3, 3))));
-    V.push(steht([z(100, 103), 34]));
-    const kette = z(62, 72);
-    [14, 27, 41, 54].forEach(y => V.push(bahn([kette + z(-2, 2), y + (by - 34) * .3], z(-3, 1), 0)));
-    [-1, 1].forEach(sg => V.push(bahn([bx + z(9, 15), klemme(by + sg * z(5, 12), 4, 64)], z(-2, 2), z(-2, 2))));
-    s.ball = bahn([bx, by], z(3, 7), z(-3, 3));
-  } else if (art === "Angriff" || art === "Konter" || art === "Flügel") {
-    let bx, by;
-    if (art === "Angriff") { bx = z(62, 90); by = z(8, 60); }
-    if (art === "Konter") { bx = z(58, 80); by = z(12, 56); }
-    if (art === "Flügel") { bx = z(94, 102.5); by = r() < .5 ? z(2.5, 7) : z(61, 65.5); }
-    const torwartRaus = art !== "Flügel" && r() < .25;
-    const linie = art === "Konter" ? klemme(bx + z(-2, 3), 60, 92) : klemme(bx + z(2, 12), 66, 99);
-    const lauf = art === "Konter" ? z(14, 22) : z(4, 10);
-    A.push(steht([z(1.5, 4), 34]));
-    A.push(bahn([bx - 1.2, by], lauf, z(-3, 3)));
-    if (art === "Konter") {
-      V.push(steht([torwartRaus ? z(84, 90) : z(100, 103.5), 34 + z(-6, 6)]));
-      V.push(bahn([bx - z(.5, 2.5), by + (by < 34 ? 1.6 : -1.6)], lauf * z(.85, 1), z(-2, 2)));  // Verfolger
-      V.push(bahn([bx + z(8, 16), klemme(34 + z(-10, 10), 6, 62)], z(6, 10), 0));
-      [z(40, 55), z(35, 50)].forEach(x => V.push(bahn([x, z(10, 58)], z(8, 14), z(-3, 3))));
-      A.push(bahn([bx - z(10, 20), klemme(68 - by + z(-8, 8), 6, 62)], z(14, 20), z(-3, 3)));
-      A.push(bahn([z(40, 50), z(15, 53)], z(4, 8), 0));
-    } else {
-      V.push(steht([torwartRaus ? z(82, 90) : z(100, 103.5), 34 + (by - 34) * .15]));
-      const versch = (by - 34) * .35;
-      [14, 27, 41, 54].forEach(y => V.push(bahn([linie + z(-1.8, 1.8), klemme(y + versch + z(-2, 2), 3, 65)], z(2, 6), z(-2, 2))));
-      [-1, 1].forEach(sg => V.push(bahn([Math.min(bx + z(1, 7), 103), klemme(by + sg * z(4, 10), 2, 66)], z(1, 4), z(-2, 2))));
-      const ziele = art === "Flügel"
-        ? [[z(92, 99), z(28, 40)], [z(88, 95), z(22, 46)], [z(80, 87), 34 + z(-10, 10)]]
-        : [[linie + z(-4, 2.5), klemme(by - 18, 4, 64)], [linie + z(-4, 2.5), 34 + z(-6, 6)], [linie + z(-4, 2.5), klemme(by + 18, 4, 64)]];
-      ziele.forEach(p => A.push(bahn(p, z(4, 10), z(-3, 3))));
-      [-1, 1].forEach(sg => A.push(bahn([bx - z(9, 20), klemme(by + sg * z(8, 14), 4, 64)], z(3, 8), z(-3, 3))));
-      A.push(bahn([z(40, 58), 34 + z(-12, 12)], z(3, 6), 0));
-    }
-    s.ball = bahn([bx, by], lauf, z(-3, 3));
+  if (art === "Aufbau" || art === "Angriff") {
+    const ende = art === "Aufbau" ? [z(28, 48), z(10, 58)] : [z(64, 86), z(10, 58)];
+    laufszene(s, r, z, bahn(ende, z(4, 10), z(-5, 5)));
+  } else if (art === "Flügel") {
+    const oben = r() < .5, by = oben ? z(3, 7) : z(61, 65);
+    const ende = [z(95, 101), by];
+    laufszene(s, r, z, bahn(ende, z(5, 10), oben ? z(-2, 0) : z(0, 2)));
+    // Flanke kommt: Stürmer, Zehner und der ballferne Flügel laufen in den Strafraum.
+    const lauf = (i, ziel) => { if (i === s.fuehrer) return; const b = s.ang[i]; b[0] = [Math.min(b[0][0], ziel[0] - z(2, 6)), b[0][1]]; b[1] = [mix(b[0][0], ziel[0], .5), mix(b[0][1], ziel[1], .5)]; b[2] = ziel; };
+    const nah = y => oben ? y : 68 - y;
+    lauf(8, [z(96, 99), nah(z(28, 33))]);
+    lauf(9, [z(89, 93), nah(z(34, 40))]);
+    lauf(oben ? 6 : 10, [z(94, 98), nah(z(40, 46))]);
+  } else if (art === "Konter") {
+    const torwartRaus = r() < .25;
+    konterszene(s, r, z, bahn([z(66, 80), z(14, 54)], z(16, 22), z(-4, 4)), torwartRaus);
     s.torwartRaus = torwartRaus;
   } else if (art === "Rudel") {
-    const ox = z(30, 85), oy = z(12, 56);
-    A.push(steht([z(1.5, 4), 34])); V.push(steht([z(100, 103.5), 34]));
-    for (let i = 0; i < 3; i++) A.push(bahn([ox + z(-2.5, 2.5), oy + z(-2.5, 2.5)], z(-8, 8), z(-6, 6)));
-    for (let i = 0; i < 3; i++) V.push(bahn([ox + z(-2.5, 2.5), oy + z(-2.5, 2.5)], z(-8, 8), z(-6, 6)));
-    for (let i = 0; i < 4; i++) A.push(steht([z(15, 90), z(5, 63)]));
-    for (let i = 0; i < 4; i++) V.push(steht([z(15, 95), z(5, 63)]));
-    s.ball = steht([ox + z(-4, 4), oy + z(-4, 4)]);
-    s.ort = [ox, oy];
+    // Pass kommt an, der Angreifer wird gefoult, Spieler beider Teams laufen zusammen.
+    const ort = [z(35, 82), z(14, 54)];
+    laufszene(s, r, z, bahn([ort[0] + 1.5, ort[1] + 1], z(8, 14), z(-6, 6)));
+    const opfer = s.fuehrer, taeter = naechster(s.abw.map(b => b[2]), ort);
+    s.ang[opfer][2] = [ort[0] - .6, ort[1]];
+    s.abw[taeter][2] = [ort[0] + 1, ort[1] - .8];
+    fest(s.abw[taeter]);
+    const hin = (liste, ohne, n) => {
+      const nah = liste.map((b, i) => [abst(b[1], ort), i]).filter(([, i]) => !ohne.includes(i)).sort((a, b) => a[0] - b[0]).slice(0, n);
+      for (const [, i] of nah) {
+        const u = einheit(ort, liste[i][1]), d = Math.min(z(2.6, 4.2), abst(liste[i][1], ort) * .7);
+        liste[i][2] = [ort[0] + u[0] * d, ort[1] + u[1] * d];
+      }
+    };
+    hin(s.ang, [0, opfer], 3);
+    hin(s.abw, [0, taeter], 3);
+    s.ort = ort; s.pfeilMax = 2.5;
   } else if (art === "Eckstoß") {
     const unten = r() < .5, cy = unten ? 67.6 : .4;
-    A.push(steht([z(10, 25), 34]));
-    A.push(steht([104.4, cy]));
-    [[z(97, 101), z(28, 33)], [z(94, 99), z(34, 40)], [z(92, 97), z(24, 30)], [z(89, 93), z(36, 44)], [z(86, 89), 34 + z(-5, 5)], [z(70, 80), z(15, 53)], [z(50, 56), 34 + z(-10, 10)]].forEach(p => A.push(bahn(p, z(-3, 3), z(-3, 3))));
-    V.push(steht([103.5, 34 + (unten ? 2 : -2)]));
-    [[z(98, 102), z(29, 34)], [z(96, 100), z(34, 39)], [z(93, 98), z(26, 31)], [z(91, 95), z(37, 43)], [z(88, 92), 34 + z(-4, 4)], [103, unten ? 37.5 : 30.5], [z(80, 87), z(20, 48)], [z(75, 85), z(15, 53)], [z(60, 70), 34 + z(-10, 10)]].forEach(p => V.push(bahn(p, z(-2, 2), z(-2, 2))));
+    s.ang.push(steht([z(10, 25), 34]));
+    s.ang.push(fest(steht([104.4, cy])));
+    [[z(97, 101), z(28, 33)], [z(94, 99), z(34, 40)], [z(92, 97), z(24, 30)], [z(89, 93), z(36, 44)], [z(86, 89), 34 + z(-5, 5)], [z(70, 80), z(15, 53)], [z(50, 56), 34 + z(-10, 10)], [z(40, 50), z(18, 28)], [z(40, 50), z(40, 50)]].forEach(p => s.ang.push(bahn(p, z(-3, 3), z(-3, 3))));
+    s.abw.push(steht([103.5, 34 + (unten ? 2 : -2)]));
+    [[z(98, 102), z(29, 34)], [z(96, 100), z(34, 39)], [z(93, 98), z(26, 31)], [z(91, 95), z(37, 43)], [z(88, 92), 34 + z(-4, 4)], [103, unten ? 37.5 : 30.5], [z(80, 87), z(20, 48)], [z(75, 85), z(15, 53)], [z(60, 70), 34 + z(-10, 10)], [z(62, 72), 34 + z(-12, 12)]].forEach(p => s.abw.push(bahn(p, z(-2, 2), z(-2, 2))));
     s.ball = steht([104.5, unten ? 67.5 : .5]);
     s.eckeUnten = unten;
   } else if (art === "Freistoß") {
     const bx = z(72, 84), by = z(18, 50);
     const zum = [105 - bx, 34 - by], l = Math.hypot(...zum), e = [zum[0] / l, zum[1] / l];
-    A.push(steht([z(10, 25), 34]));
-    A.push(steht([bx - 1.2, by]));
-    [[z(88, 96), z(20, 30)], [z(88, 96), z(38, 48)], [z(86, 92), 34 + z(-4, 4)], [bx - z(6, 12), by + z(-10, 10)], [z(55, 65), z(15, 53)]].forEach(p => A.push(steht(p)));
-    V.push(steht([z(101, 103.5), 34]));
+    s.ang.push(steht([z(10, 25), 34]));
+    s.ang.push(fest(steht([bx - 1.2, by])));
+    [[z(88, 96), z(20, 30)], [z(88, 96), z(38, 48)], [z(86, 92), 34 + z(-4, 4)], [bx - z(6, 12), by + z(-10, 10)], [z(55, 65), z(15, 53)], [z(90, 96), 34 + z(-8, 8)], [z(80, 86), by < 34 ? z(48, 56) : z(12, 20)], [z(45, 55), z(18, 30)], [z(45, 55), z(38, 50)]].forEach(p => s.ang.push(steht(p)));
+    s.abw.push(steht([z(101, 103.5), 34]));
     const mauer = [bx + e[0] * 9.15, by + e[1] * 9.15];
-    for (let i = -1.5; i <= 1.5; i++) V.push(steht([mauer[0] - e[1] * i * .9, mauer[1] + e[0] * i * .9]));
-    [[z(90, 95), z(22, 30)], [z(90, 95), z(38, 46)], [z(92, 97), 34 + z(-3, 3)], [z(80, 87), z(10, 58)]].forEach(p => V.push(steht(p)));
+    for (let i = -1.5; i <= 1.5; i++) s.abw.push(fest(steht([mauer[0] - e[1] * i * .9, mauer[1] + e[0] * i * .9])));
+    [[z(90, 95), z(22, 30)], [z(90, 95), z(38, 46)], [z(92, 97), 34 + z(-3, 3)], [z(80, 87), z(10, 58)], [z(62, 70), z(20, 48)], [z(90, 96), by < 34 ? z(44, 52) : z(16, 24)]].forEach(p => s.abw.push(steht(p)));
     s.ball = steht([bx, by]);
     s.mauer = mauer; s.richtungTor = e;
   } else { // Strafstoß
-    A.push(steht([z(10, 25), 34]));
-    A.push(steht([92.2, 34]));
-    [[z(84, 88), z(22, 30)], [z(84, 88), z(38, 46)], [z(82, 87), 34 + z(-3, 3)], [z(70, 80), z(15, 53)]].forEach(p => A.push(steht(p)));
-    V.push(steht([105, 34]));
-    [[z(84, 88), z(20, 26)], [z(84, 88), z(42, 48)], [z(82, 87.5), z(28, 32)], [z(82, 87.5), z(36, 40)], [z(70, 80), z(15, 53)]].forEach(p => V.push(steht(p)));
+    s.ang.push(steht([z(10, 25), 34]));
+    s.ang.push(fest(steht([92.2, 34])));
+    [[z(84, 88), z(22, 30)], [z(84, 88), z(38, 46)], [z(82, 87), 34 + z(-3, 3)], [z(70, 80), z(15, 53)], [z(80, 84), z(12, 18)], [z(80, 84), z(50, 56)], [z(45, 55), z(20, 30)], [z(45, 55), z(38, 48)], [z(55, 62), 34 + z(-6, 6)]].forEach(p => s.ang.push(steht(p)));
+    s.abw.push(fest(steht([105, 34])));
+    [[z(84, 88), z(20, 26)], [z(84, 88), z(42, 48)], [z(82, 87.5), z(28, 32)], [z(82, 87.5), z(36, 40)], [z(70, 80), z(15, 53)], [z(80, 84), z(10, 16)], [z(80, 84), z(52, 58)], [z(62, 70), z(18, 30)], [z(62, 70), z(38, 50)], [z(72, 78), 34 + z(-8, 8)]].forEach(p => s.abw.push(steht(p)));
     s.ball = steht([94, 34]);
   }
   fertig(s);
@@ -155,7 +243,29 @@ function erzeugeSzene(seed) {
 
 const ende = liste => liste.map(b => b[2]);
 
+// Spieler halten mindestens zwei Meter Abstand (Ausnahmen: Mauer, Ballführer,
+// Foul im Rudel) und bleiben im Feld. Verschoben wird die ganze Bahn, damit
+// der Laufweg erhalten bleibt.
+function auseinander(s) {
+  const alle = [...s.ang, ...s.abw];
+  const schiebe = (b, dx, dy) => { for (const p of b) { p[0] += dx; p[1] += dy; } };
+  for (let runde = 0; runde < 8; runde++) {
+    for (let i = 0; i < alle.length; i++) for (let j = i + 1; j < alle.length; j++) {
+      const a = alle[i], b = alle[j];
+      if (a.fest && b.fest) continue;
+      const d = abst(a[2], b[2]);
+      if (d >= 2) continue;
+      const u = d > .01 ? [(b[2][0] - a[2][0]) / d, (b[2][1] - a[2][1]) / d] : [0, 1];
+      const fa = a.fest ? 0 : b.fest ? 1 : .5, fb = 1 - fa, n = 2 - d;
+      schiebe(a, -u[0] * n * fa, -u[1] * n * fa);
+      schiebe(b, u[0] * n * fb, u[1] * n * fb);
+    }
+    for (const b of alle) if (!b.fest) for (const p of b) { p[0] = klemme(p[0], .8, 104.2); p[1] = klemme(p[1], .8, 67.2); }
+  }
+}
+
 function fertig(s) {
+  auseinander(s);
   const ball = s.ball[2];
   Object.assign(s, assistentenHoehe(ende(s.ang), ende(s.abw), ball));
   if (s.art === "Strafstoß") s.ar2 = 105;          // auf der Torlinie
@@ -164,10 +274,63 @@ function fertig(s) {
   const [b0, , b2] = s.ball;
   const d = [b2[0] - b0[0], b2[1] - b0[1]], l = Math.hypot(...d);
   s.richtung = l > 2 ? [d[0] / l, d[1] / l] : [1, 0];
-  s.bewegt = l > 2;
+  s.bewegt = l > 2 && s.art !== "Rudel";
   // Vorletzter Verteidiger (für allein: Abseits selbst erlaufen)
   const xs = ende(s.abw).map(p => p[0]).sort((a, b) => b - a);
   s.abseitslinie = Math.max(xs[1], ball[0]);
+}
+
+// ---------- Deckungsschatten ----------
+// Ein Spieler verdeckt die Sicht, wenn er nah an der Linie vom Schiri zum Ziel
+// steht. Die Breite wächst mit dem Abstand zum Ziel: Direkt am Ball verdeckt
+// ein Körper wenig, weiter weg ein breiterer Streifen (der Schiri sieht dann
+// nur noch einen Teil des Geschehens). Rechnung und gezeichnete Schattenkeile
+// nutzen dieselbe Formel.
+const sichtBreite = d => Math.min(.9, .35 + .04 * d);
+
+function verdeckt(p, ziel, spieler, frei = 1) {
+  return spieler.some(q => {
+    const d = abst(q, ziel);
+    if (d <= frei || abst(q, p) < 1) return false;
+    const v = [ziel[0] - p[0], ziel[1] - p[1]], w = [q[0] - p[0], q[1] - p[1]], ll = v[0] * v[0] + v[1] * v[1] || 1;
+    const t = (w[0] * v[0] + w[1] * v[1]) / ll;
+    return t > .03 && t < .97 && aufSegment(q, p, ziel) < sichtBreite(d);
+  });
+}
+
+// Das Geschehen am Ball: bis zu drei Spieler im Umkreis von 7 Metern.
+const geschehen = (s, spieler) => {
+  const nah = spieler.filter(q => abst(q, s.ball[2]) < 7).sort((a, b) => abst(a, s.ball[2]) - abst(b, s.ball[2])).slice(0, 3);
+  return nah.map(q => ({p: q, frei: .5, gew: .5 / nah.length}));
+};
+
+function sichtRegel(s, p, ziele, worauf = "Ball") {
+  const spieler = [...ende(s.ang), ...ende(s.abw)];
+  const haupt = verdeckt(p, ziele[0].p, spieler, ziele[0].frei);
+  const rest = ziele.slice(1).filter(z => verdeckt(p, z.p, spieler, z.frei)).reduce((a, z) => a + z.gew, 0) / (ziele.slice(1).reduce((a, z) => a + z.gew, 0) || 1);
+  // Ball verdeckt: harter Fehler. Nur ein Teil des Geschehens verdeckt: kostet
+  // Punkte, kippt aber nicht die Wertung (oft gibt es keine ganz freie Stelle).
+  const wert = haupt ? Math.round(30 - 15 * rest) : Math.round(100 - 40 * rest);
+  return {id: "sicht", weich: !haupt, name: worauf === "Ball" ? "Freie Sicht auf Ball und Geschehen" : `Freie Sicht auf ${worauf === "Mauer" ? "Ball und Mauer" : "das Rudel"}`, gew: 20, wert,
+    text: haupt ? `Ein Spieler steht genau zwischen dir und ${worauf === "Foulort" ? "dem Rudel" : "dem Ball"}: Du stehst in seinem Deckungsschatten (dunkle Keile im Feld). Ein paar Schritte zur Seite, und du siehst wieder alles.`
+      : rest > 0 ? (worauf === "Mauer" ? "Den Ball siehst du, aber die Mauer ist teilweise verdeckt. Etwas seitlicher siehst du beides." : "Den Ball siehst du, aber ein Spieler verdeckt dir einen Teil des Geschehens am Ball. Etwas seitlicher siehst du mehr.")
+        : "Zwischen dir und dem Geschehen steht niemand. Es gibt oft mehrere gute Stellen: Entscheidend ist, dass kein Spieler die Sicht verdeckt.",
+    quelle: Q.lb116 + "; " + Q.lb61 + "; " + Q.praxis, art: "dfb"};
+}
+
+// Schattenkeile für die Auflösung: Von hier aus verdeckt ein Spieler den Ball.
+function deckungsschatten(s, weite = 40, bis = 35) {
+  const ball = s.ball[2], keile = [];
+  for (const q of [...ende(s.ang), ...ende(s.abw)]) {
+    const d = abst(q, ball);
+    if (d <= 1 || d > bis) continue;
+    const h = Math.asin(sichtBreite(d) / d), u = [(q[0] - ball[0]) / d, (q[1] - ball[1]) / d];
+    const dreh = w => [u[0] * Math.cos(w) - u[1] * Math.sin(w), u[0] * Math.sin(w) + u[1] * Math.cos(w)];
+    const innen = Math.sqrt(d * d - sichtBreite(d) ** 2), aussen = d + weite;
+    const [l, r] = [dreh(h), dreh(-h)];
+    keile.push([[ball[0] + l[0] * innen, ball[1] + l[1] * innen], [ball[0] + l[0] * aussen, ball[1] + l[1] * aussen], [ball[0] + r[0] * aussen, ball[1] + r[1] * aussen], [ball[0] + r[0] * innen, ball[1] + r[1] * innen]]);
+  }
+  return keile;
 }
 
 // ---------- Bewertung ----------
@@ -197,6 +360,7 @@ function regeln(s, p) {
   if (s.art === "Rudel") {
     out.push({id: "rudel", name: "Sofort hin", gew: 90, wert: rampe(dB, -1, 0, 6, 18),
       text: "Bei Rudelbildung verlässt du die Diagonale und bist schnell und nah vor Ort, um zu beruhigen. Bis 6 Meter gilt als nah.", quelle: Q.lb69 + "; " + Q.kreis, art: "zahl", zahl: "bis 6 Meter"});
+    out.push(sichtRegel(s, p, [{p: s.ort, frei: 1.5, gew: 1}], "Foulort"));
     return out;
   }
 
@@ -229,6 +393,7 @@ function regeln(s, p) {
       text: "Auf Höhe zwischen Ball und Mauer: Du siehst die Ausführung, den Abstand der Mauer und den Raum dahinter.", quelle: Q.kvf + "; " + Q.lb109, art: "dfb"});
     out.push({id: "fs-seite", name: "Seitlich, nicht in der Schussbahn", gew: 45, wert: Math.min(rampe(Math.abs(quer), 1.5, 5, 13, 22), s.allein ? 100 : weg),
       text: s.allein ? "Seitlich versetzt, nicht in der Schussbahn. Ohne Assistenten musst du danach auch Abseits selbst sehen." : "Seitlich versetzt auf der Seite weg vom Assistenten: Er hat die Abseitslinie, du den Rest.", quelle: Q.kvf + "; " + Q.lb109, art: "zahl", zahl: "5 bis 13 Meter neben der Schusslinie"});
+    out.push(sichtRegel(s, p, [{p: ball, frei: 1, gew: .6}, {p: s.mauer, frei: 2.2, gew: .4}], "Mauer"));
     return out;
   }
 
@@ -240,20 +405,7 @@ function regeln(s, p) {
     text: dB > 18 ? "Zu weit weg: Aus der Entfernung wirkt eine Entscheidung nicht glaubwürdig, und Details im Zweikampf gehen verloren." : dB < 10 ? "Sehr nah: Der Blick wird eng (nur Füße, kein Oberkörper), und du stehst schnell im Weg." : "Nah genug für Präsenz und Akzeptanz, weit genug für den Überblick.",
     quelle: Q.lb116 + "; " + Q.lb69, art: "zahl", zahl: "10 bis 18 Meter zum Ball"});
 
-  // Freie Sicht auf Ball und Zweikampf: kein Spieler direkt auf der Sichtlinie.
-  // Ziele: der Ball und die zwei Spieler am Ball (der Zweikampf). Wer selbst
-  // direkt am Ziel steht, gehört zum Pulk und zählt nicht als Verdeckung.
-  const ziele = [ball, ...spieler.filter(q => abst(q, ball) < 4).sort((a, b) => abst(a, ball) - abst(b, ball)).slice(0, 2)];
-  const verdecktVon = zl => spieler.some(q => {
-    if (q === zl || abst(q, zl) < 2.5 || abst(q, p) < 1.5) return false;
-    const v = [zl[0] - p[0], zl[1] - p[1]], w = [q[0] - p[0], q[1] - p[1]], ll = v[0] * v[0] + v[1] * v[1] || 1;
-    const t = (w[0] * v[0] + w[1] * v[1]) / ll;
-    return t > .08 && t < .92 && aufSegment(q, p, zl) < 1.1;
-  });
-  const anteilVerdeckt = ziele.filter(verdecktVon).length / ziele.length;
-  out.push({id: "sicht", name: "Freie Sicht auf Ball und Zweikampf", gew: 18, wert: anteilVerdeckt === 0 ? 100 : anteilVerdeckt < .5 ? 65 : 25,
-    text: anteilVerdeckt === 0 ? "Zwischen dir und dem Zweikampf steht niemand." : "Zwischen dir und dem Zweikampf steht ein Spieler. Ein paar Schritte zur Seite und du siehst wieder alles.",
-    quelle: Q.lb116 + "; " + Q.lb61, art: "dfb"});
+  out.push(sichtRegel(s, p, [{p: ball, frei: 1, gew: .5}, ...geschehen(s, spieler)]));
 
   // Ohne Assistenten im letzten Drittel geht die Abseitslinie vor: Dann darf
   // man auch neben oder leicht vor dem Ball stehen.
@@ -287,7 +439,7 @@ function regeln(s, p) {
     text: tiefe > 2 ? "Du stehst tiefer als die Abwehr, also zwischen Abwehr und Torwart. Dort bist du im Weg, siehst das Spiel von vorn und ein Konter läuft dir in den Rücken." : "Du bleibst auf Höhe der Abwehr oder dahinter und hast das Spiel vor dir.",
     quelle: Q.lb61 + "; " + Q.lb116, art: "zahl", zahl: "höchstens 2 Meter tiefer als der vorletzte Verteidiger"});
 
-  const passziele = ende(s.ang).slice(2).filter(q => abst(q, ball) < 38);
+  const passziele = ende(s.ang).filter((q, i) => i > 0 && i !== s.fuehrer && abst(q, ball) < 30).sort((a, b) => abst(a, ball) - abst(b, ball)).slice(0, 4);
   const pass = passziele.length ? Math.min(...passziele.map(q => aufSegment(p, ball, q))) : 99;
   out.push({id: "pass", name: "Nicht in Passwegen", gew: 12, wert: rampe(pass, 1, 3.5, 999, 1e9),
     text: "Nicht zwischen Ball und anspielbaren Mitspielern stehen, sonst störst du den Spielaufbau oder wirst angeschossen.", quelle: Q.lb69, art: "dfb"});
@@ -360,4 +512,4 @@ function karte(s, schritt = 1) {
 
 function bewerteAssistent(ist, soll) { return Math.round(Math.max(0, 100 - Math.abs(ist - soll) * 9)); }
 
-export {Q, DIAGONALE, ARTEN, erzeugeSzene, regeln, bewerte, karte, bewerteAssistent, mix, klemme};
+export {Q, DIAGONALE, ARTEN, erzeugeSzene, regeln, bewerte, karte, bewerteAssistent, deckungsschatten, mix, klemme};

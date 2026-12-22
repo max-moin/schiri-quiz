@@ -1,0 +1,134 @@
+// Stimmige Szenen im Stellungsspiel (Max' Rückmeldung vom 22.12.2026):
+// Verteidiger laufen nicht vom Ball weg, die Mannschaft am Ball läuft Richtung
+// gegnerisches Tor, niemand steht zufällig weit weg vom Geschehen, und beim
+// Abspielen bewegt sich der Ball.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { erzeugeSzene, bewerte, regeln, deckungsschatten } from "../src/website/stellungsspiel-logik.js";
+
+const LAUFEND = ["Aufbau", "Angriff", "Konter", "Flügel"];
+const abst = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const SEEDS = Array.from({ length: 1600 }, (_, i) => 20000 + i * 7);
+const szenen = SEEDS.map(erzeugeSzene);
+
+test("jede Szene hat elf gegen elf, alle im Feld", () => {
+  for (const s of szenen) {
+    assert.equal(s.ang.length, 11, `${s.seed} ${s.art}`);
+    assert.equal(s.abw.length, 11, `${s.seed} ${s.art}`);
+    for (const b of [...s.ang, ...s.abw]) for (const [x, y] of b) {
+      assert.ok(x >= 0 && x <= 105 && y >= 0 && y <= 68, `${s.seed} ${s.art}: Spieler außerhalb (${x}, ${y})`);
+    }
+  }
+});
+
+test("der Ball bewegt sich im laufenden Spiel und im Rudel, und jemand führt ihn", () => {
+  for (const s of szenen.filter((s) => LAUFEND.includes(s.art) || s.art === "Rudel")) {
+    assert.ok(abst(s.ball[0], s.ball[2]) >= 3, `${s.seed} ${s.art}: Ball steht`);
+    if (s.art === "Rudel") continue;
+    const naechster = Math.min(...s.ang.map((b) => abst(b[2], s.ball[2])));
+    assert.ok(naechster < 2, `${s.seed} ${s.art}: kein Angreifer am Ball`);
+  }
+});
+
+// Ein Verteidiger in Ballnähe, der sich bewegt, läuft zum Ball, geht mit dem
+// Ball mit oder zieht sich torseitig vor dem Ball zum eigenen Tor zurück.
+// Vom Ball weg läuft keiner.
+function laeuftVomBallWeg(b, ball, ballBahn) {
+  const v = [b[2][0] - b[1][0], b[2][1] - b[1][1]], lv = Math.hypot(...v);
+  if (lv < .8 || abst(b[2], ball) > 20) return false;
+  const w = [ball[0] - b[2][0], ball[1] - b[2][1]], lw = Math.hypot(...w) || 1;
+  const zumBall = (v[0] * w[0] + v[1] * w[1]) / (lv * lw);
+  const zurueckVorDemBall = v[0] > 0 && b[2][0] > ball[0];
+  // Wer in dieselbe Richtung läuft wie der Ball, geht mit dem Spiel mit.
+  const bv = [ballBahn[2][0] - ballBahn[1][0], ballBahn[2][1] - ballBahn[1][1]], lb = Math.hypot(...bv);
+  const mitDemBall = lb > .5 && (v[0] * bv[0] + v[1] * bv[1]) / (lv * lb) > .8;
+  return zumBall < -.2 && !zurueckVorDemBall && !mitDemBall;
+}
+
+test("Verteidiger in Ballnähe laufen nicht vom Ball weg", () => {
+  for (const s of szenen.filter((s) => LAUFEND.includes(s.art) || s.art === "Rudel")) {
+    // Ausgenommen der Foulspieler im Rudel: Er steht am Foulort, also am Ball.
+    const weg = s.abw.filter((b) => !b.fest && laeuftVomBallWeg(b, s.ball[2], s.ball));
+    assert.equal(weg.length, 0, `${s.seed} ${s.art}: ${weg.length} Verteidiger laufen vom Ball weg`);
+  }
+});
+
+test("die Mannschaft am Ball läuft Richtung gegnerisches Tor", () => {
+  for (const s of szenen.filter((s) => LAUFEND.includes(s.art))) {
+    const laufen = s.ang.slice(1).map((b) => b[2][0] - b[1][0]).filter((dx, i) => Math.hypot(dx, s.ang[i + 1][2][1] - s.ang[i + 1][1][1]) > .8);
+    const vor = laufen.filter((dx) => dx > -.3).length;
+    assert.ok(vor >= laufen.length * .8, `${s.seed} ${s.art}: nur ${vor} von ${laufen.length} laufen nach vorn`);
+  }
+});
+
+test("im Rudel laufen die Nahen zum Foulort, keiner davon weg", () => {
+  for (const s of szenen.filter((s) => s.art === "Rudel")) {
+    const zum = [...s.ang, ...s.abw].filter((b) => abst(b[2], s.ort) < 6 && abst(b[1], s.ort) > abst(b[2], s.ort) + 1);
+    assert.ok(zum.length >= 4, `${s.seed}: nur ${zum.length} laufen zum Rudel`);
+    for (const b of [...s.ang, ...s.abw].filter((b) => !b.fest)) {
+      if (abst(b[2], s.ort) < 12) assert.ok(abst(b[2], s.ort) <= abst(b[1], s.ort) + .5, `${s.seed}: läuft vom Rudel weg`);
+    }
+  }
+});
+
+test("Aufstellungen sind geordnet, keiner steht zufällig weit weg", () => {
+  for (const s of szenen.filter((s) => LAUFEND.includes(s.art))) {
+    const ball = s.ball[2];
+    for (const b of s.ang.slice(1)) assert.ok(b[2][0] >= ball[0] - 50, `${s.seed} ${s.art}: Angreifer ${Math.round(ball[0] - b[2][0])} m hinter dem Ball`);
+    for (const b of s.abw.slice(1)) assert.ok(b[2][0] >= ball[0] - 40, `${s.seed} ${s.art}: Verteidiger weit vorn im Mittelfeld`);
+    if (s.art !== "Konter") {
+      // Abwehrkette steht tiefer (näher am eigenen Tor) als das Mittelfeld.
+      const kette = s.abw.slice(1, 5).reduce((a, b) => a + b[2][0], 0) / 4;
+      const mitte = [5, 6, 7, 10].reduce((a, i) => a + s.abw[i][2][0], 0) / 4;
+      assert.ok(kette > mitte + 4, `${s.seed} ${s.art}: Kette nicht hinter dem Mittelfeld`);
+    }
+    // Der Torwart der verteidigenden Mannschaft steht am tiefsten.
+    assert.ok(s.abw.slice(1).every((b) => b[2][0] < s.abw[0][2][0] + .5) || s.torwartRaus, `${s.seed}: Torwart vor seiner Abwehr`);
+  }
+});
+
+test("Spieler stehen nicht aufeinander", () => {
+  for (const s of szenen) {
+    const alle = [...s.ang, ...s.abw].filter((b) => !b.fest);
+    for (let i = 0; i < alle.length; i++) for (let j = i + 1; j < alle.length; j++) {
+      assert.ok(abst(alle[i][2], alle[j][2]) > 1.6, `${s.seed} ${s.art}: zwei Spieler übereinander`);
+    }
+  }
+});
+
+test("Rudel bleibt selten", () => {
+  const rudel = szenen.filter((s) => s.art === "Rudel").length;
+  assert.ok(rudel / szenen.length < .1, `${rudel} Rudel-Szenen`);
+});
+
+// ---------- Deckungsschatten ----------
+
+test("direkt hinter einem Spieler ist die Sicht auf den Ball verdeckt", () => {
+  const s = szenen.find((s) => s.art === "Angriff" && !s.allein);
+  const ball = s.ball[2];
+  // Ein Spieler 8 bis 20 Meter vom Ball, nicht der Ballführer.
+  const q = [...s.ang, ...s.abw].map((b) => b[2]).find((p) => abst(p, ball) > 8 && abst(p, ball) < 20);
+  const u = [(q[0] - ball[0]) / abst(q, ball), (q[1] - ball[1]) / abst(q, ball)];
+  const dahinter = [q[0] + u[0] * 4, q[1] + u[1] * 4];
+  const sicht = regeln(s, dahinter).find((r) => r.id === "sicht");
+  assert.ok(sicht.wert < 50, `Sicht hinter Spieler noch ${sicht.wert}`);
+  const daneben = [q[0] + u[0] * 4 - u[1] * 4, q[1] + u[1] * 4 + u[0] * 4];
+  assert.ok(regeln(s, daneben).find((r) => r.id === "sicht").wert > sicht.wert, "seitlich daneben ist die Sicht nicht besser");
+  // Die Anzeige bekommt für diesen Spieler einen Schattenkeil.
+  assert.ok(deckungsschatten(s).length > 0);
+});
+
+test("verdeckte Sicht auf den Ball kostet deutlich Punkte", () => {
+  let schlechter = 0, faelle = 0;
+  for (const s of szenen.filter((s) => s.art === "Angriff").slice(0, 40)) {
+    const ball = s.ball[2];
+    for (const q of [...s.ang, ...s.abw].map((b) => b[2]).filter((p) => abst(p, ball) > 9 && abst(p, ball) < 16)) {
+      const u = [(q[0] - ball[0]) / abst(q, ball), (q[1] - ball[1]) / abst(q, ball)];
+      const dahinter = [q[0] + u[0] * 3.5, q[1] + u[1] * 3.5];
+      if (regeln(s, dahinter).find((r) => r.id === "sicht").wert >= 50) continue;
+      faelle += 1;
+      if (bewerte(s, dahinter).punkte < 70) schlechter += 1;
+    }
+  }
+  assert.ok(faelle > 20 && schlechter === faelle, `${schlechter} von ${faelle} verdeckten Stellen unter 70 Punkten`);
+});
