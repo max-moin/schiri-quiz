@@ -123,7 +123,6 @@ test("Treff-Idee und ausfuehrlicher Fragenvorschlag liegen in einem gemeinsamen 
   assert.match(melden, /Treff mitgestalten/);
   assert.match(melden, /gruppe === gruppe/);
   assert.match(melden, /href = "frage-vorschlagen\.html"/);
-  assert.match(melden, /art === "treff"/);
 });
 
 test("die einzelne Fragenvorschlag-Kachel ist aus dem Quizmenue entfernt", () => {

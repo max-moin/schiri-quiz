@@ -135,13 +135,7 @@ body {
   letter-spacing: -0.01em;
 }
 
-.subtitle {
-  color: rgba(255, 255, 255, 0.85);
-  margin: 0;
-  font-size: 0.92rem;
-}
 
-.subtitle[hidden] { display: none; }
 
 .fortschritt-wrap {
   margin-top: 18px;
@@ -471,7 +465,6 @@ button {
   color: var(--red);
   flex: none;
 }
-#anfrage-positionen-leer { margin: 0; color: var(--muted); font-size: .84rem; }
 
 .anfrage-beschaffung {
   min-width: 0;
@@ -1130,11 +1123,6 @@ button {
   cursor: not-allowed;
 }
 
-.sammel-absenden-hinweis {
-  color: var(--muted);
-  font-size: 0.82rem;
-  margin: 8px 0 0;
-}
 
 /* ---------- Fertig-Karte ---------- */
 
@@ -2325,12 +2313,6 @@ body.verlassen-dialog-offen {
    Für Schiedsrichter, die die Seite zum ersten Mal sehen (und beim Vorführen
    im Team), ist das unnötig abweisend. Ein kurzer Einleitungssatz erklärt
    deshalb den nächsten Schritt, ohne die Startkarte mit Werbetext zu füllen. */
-.login-einleitung {
-  margin: 0 0 20px;
-  font-size: 0.92rem;
-  line-height: 1.5;
-  color: var(--muted);
-}
 
 /* ============================================================
    Barrierefreiheit / WCAG-Grundlagen (07.08.2026, Max' Wunsch)

@@ -30,7 +30,6 @@
 #umfrage button:disabled { opacity:.6; cursor:wait; }
 .um-optionen,.um-aktionen,.um-ziele { display:flex; gap:.5rem; flex-wrap:wrap; }
 .um-neutral { margin:.5rem 0 0; }
-.um-kalender-info { color:var(--um-grau); margin:0 0 .75rem; line-height:1.45; }
 .um-kalender { display:grid; gap:.5rem; }
 .um-tag { border:1px solid var(--um-rand); border-radius:.8rem; padding:.5rem .65rem; background:var(--flaeche-ruhig); }
 .um-tag-kopf,.um-tag-aktionen { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.35rem; }

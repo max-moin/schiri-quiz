@@ -26,7 +26,6 @@ import { mediumHtml, verdrahteMedium, zahlEingabeHtml, formatZahl, erstelleDuell
 
 const root = document.getElementById("duellBereich");
 const kopfTitel = document.getElementById("duell-kopf-titel");
-const kopfUntertitel = document.getElementById("duell-kopf-untertitel");
 const kopfFortschritt = document.getElementById("duell-kopf-fortschritt");
 const kopfFortschrittText = document.getElementById("duell-kopf-fortschritt-text");
 const kopfCode = document.getElementById("duell-kopf-code");
@@ -84,9 +83,8 @@ function lesenSitzung() {
   try { return JSON.parse(sessionStorage.getItem(SPEICHER_SITZUNG)); } catch { return null; }
 }
 
-function setzeKopf({ titel = "Quiz-Duell", untertitel = "Fünf frühere Wochenfragen – direkt gegeneinander.", position = null, gesamt = 5 } = {}) {
+function setzeKopf({ titel = "Quiz-Duell", position = null, gesamt = 5 } = {}) {
   kopfTitel.textContent = titel;
-  kopfUntertitel.textContent = untertitel;
   const imSpiel = Number.isInteger(position);
   kopfFortschritt.hidden = !imSpiel;
   if (!imSpiel) return;
@@ -177,7 +175,6 @@ async function baueLetzteDuelleHtml(person) {
       </article>`;
     }).join("");
     return `<section class="card duell-letzte-duelle"><h2>Deine Duelle</h2>
-      <p class="duell-kleingedruckt">Tipp auf ein Duell, um dort weiterzumachen oder die Auswertung zu sehen.</p>
       <div class="duell-liste">${zeilen}</div></section>`;
   }
   const lokal = leseLetzteDuelle();
@@ -186,7 +183,6 @@ async function baueLetzteDuelleHtml(person) {
     <span class="duell-liste-code">${esc(d.code)}</span>
     <span class="duell-liste-info">${esc(relativeZeit(d.zuletztGesehenAm))}</span></button>`).join("");
   return `<section class="card duell-letzte-duelle"><h2>Zuletzt gespielt</h2>
-    <p class="duell-kleingedruckt">Tipp auf ein Duell, um dort weiterzumachen.</p>
     <div class="duell-liste">${zeilen}</div></section>`;
 }
 
@@ -274,13 +270,12 @@ function verdrahteBeitreten(person) {
 function einladungsAnsicht(code) {
   stoppeWarteUhr();
   const person = anmeldung?.lesen();
-  setzeKopf({ untertitel: "Du wurdest zu einem Duell eingeladen." });
+  setzeKopf();
   // 26.09.2026: Kein zweiter Zurueck-Knopf mehr ("← Modi") - der Kopf
   // fuehrt mit "Quiz" bereits zu genau derselben Seite.
   root.innerHTML = `    <section class="card duell-karte duell-karte-haupt">
       <span class="duell-symbol">✉️</span>
       <h2>Du bist eingeladen</h2>
-      <p>Jemand hat ein Duell eröffnet und dir den Link geschickt. Trag deinen Namen ein – dann spielt ihr dieselben fünf Fragen.</p>
       ${beitretenFormularHtml(person, code)}
     </section>
     <p class="duell-anderer-weg">
@@ -306,20 +301,13 @@ async function startAnsicht() {
     <section class="card duell-karte duell-karte-haupt">
       <span class="duell-symbol">⚔️</span>
       <h2>Neues Duell eröffnen</h2>
-      <p>So läuft es ab:</p>
-      <ol class="duell-ablauf">
-        <li>Du eröffnest ein Duell und bist zunächst allein darin.</li>
-        <li>Du schickst den Link weiter – zum Beispiel per WhatsApp.</li>
-        <li>Sobald jemand beigetreten ist, startest du die Runde.</li>
-      </ol>
       ${person
-        ? '<button class="duell-haupt" data-erstellen>Duell eröffnen</button><p class="duell-kleingedruckt">Höchstens drei offene Duelle gleichzeitig.</p>'
-        : '<button class="duell-haupt" data-login>Als Vereinsmitglied anmelden</button><p class="duell-kleingedruckt">Eröffnen können nur angemeldete Vereinsmitglieder. Beitreten geht auch ohne Anmeldung.</p>'}
+        ? '<button class="duell-haupt" data-erstellen>Duell eröffnen</button>'
+        : '<button class="duell-haupt" data-login>Als Vereinsmitglied anmelden</button>'}
     </section>
     <section class="card duell-karte duell-karte-zweit">
       <span class="duell-symbol">🔑</span>
       <h2>Einem Duell beitreten</h2>
-      <p>Hat dir jemand einen Code oder einen Link geschickt? Dann kommst du hier hinein.</p>
       ${beitretenFormularHtml(person, "")}
     </section>`;
 
@@ -368,7 +356,7 @@ function stoppeWarteUhr() {
 
 function warteraumAnsicht(neu = false) {
   stoppeWarteUhr();
-  setzeKopf({ untertitel: "Warteraum – erst teilen, dann starten." });
+  setzeKopf();
   const url = duellAdresse(sitzung.code);
   root.innerHTML = `<div class="historie-kopf">
       <button type="button" class="sekundaer-button duell-zurueck" data-zurueck>← Meine Duelle</button>
@@ -378,11 +366,6 @@ function warteraumAnsicht(neu = false) {
       <h2>${neu ? "Dein Duell ist eröffnet" : "Warteraum"}</h2>
       <p class="duell-code-label">Code des Duells</p>
       <strong class="duell-code-wert">${esc(sitzung.code)}</strong>
-      <ol class="duell-ablauf">
-        <li>Schick den Link an die Person, gegen die du spielen willst.</li>
-        <li>Warte, bis sie unten in der Liste auftaucht.</li>
-        <li>Dann startest du die Runde.</li>
-      </ol>
       <div class="duell-aktionen">
         <button type="button" data-teilen>Link teilen</button>
       </div>
@@ -727,7 +710,7 @@ function setzePillen(vergleichsBlock, reaktionenListe) {
 // ---------- Auswertungsscreen (Teil D) + Ablauf ----------
 
 async function uebersichtAnsicht(weiterspielenErlaubt) {
-  setzeKopf({ untertitel: "Runde für Runde: eure Antworten im direkten Vergleich." });
+  setzeKopf();
   root.innerHTML = `<p class="duell-lade-hinweis">Auswertung wird geladen …</p>`;
   try {
     const verlauf = await api.verlauf(sitzung.zugang);

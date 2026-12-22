@@ -28,8 +28,7 @@ const ticks = bis => raster(zeiten.min,bis).filter(m => m % 60 === 0).map(m=>`<s
 const sperrzeitText = ([von,bis]) => `${formatZeit(von)}–${formatZeit(bis)}`;
 function wochenkalender(ganztags) {
   const uhrzeiten = raster(zeiten.min,abendEnde);
-  return box("Deine Woche · 17:00 bis 22:00 Uhr", "Erforderlich: Sperrzeiten eintragen oder unten bestätigen, dass kein Tag komplett ausfällt.", `<p class="um-kalender-info">Beispiel: Dienstag nur bis 20 Uhr verfügbar? Tippe bei Dienstag auf „Uhrzeiten“ und sperre 20:00–22:00 Uhr.</p>
-    <div class="um-ticks" aria-hidden="true">${ticks(abendEnde)}</div>
+  return box("Deine Woche · 17:00 bis 22:00 Uhr", "Pflicht: Zeiten sperren oder unten bestätigen.", `<div class="um-ticks" aria-hidden="true">${ticks(abendEnde)}</div>
     <div class="um-kalender">${tage.map((tag,i)=>{
       const block = !!ganztags?.includes(tag), sperren=antwort.sperrzeiten[tag] || [];
       const offen = !block && bearbeiteteTage.has(tag), gueltig=sperren.filter(([a,b])=>a!==null && b!==null && a<b);
@@ -54,7 +53,7 @@ function wochenkalender(ganztags) {
 }
 function haupt() {
   const badge = vorschau ? "Vorschau · nichts wird gespeichert" : "Vereinsinterne Umfrage";
-  const oben = `<div class="um-hero"><span class="um-kicker">${badge}</span><h1>Schiri-Stimmungsbild</h1><p>Deine Woche, unsere Treffen und was wir im Verein besser machen können.</p></div>`;
+  const oben = `<div class="um-hero"><span class="um-kicker">${badge}</span><h1>Schiri-Stimmungsbild</h1></div>`;
   if (alteVorschau) {
     root.innerHTML = oben + '<section class="um-karte"><h2>Dieser Link war nur zum Testen</h2><p>Was du in der Testvorschau eingegeben hast, wurde nicht als Antwort gespeichert. Nutze den Teilnahmelink und melde dich mit deinem Vereinszugang an.</p><a class="um-teilnahmelink" href="./umfragen.html">Zur echten Umfrage</a></section>';
     return;
@@ -76,10 +75,10 @@ function haupt() {
   }
   const abschnitt = abschnitte[seite];
   const schritte = nurZeiten ? terminSchritte : abschnitte.length;
-  root.innerHTML = oben + `<p class="um-hinweis">${vorschau ? "In dieser Vorschau verlässt keine Antwort deinen Browser." : nurZeiten ? "Du änderst nur deine Terminangaben. Alle anderen Antworten bleiben unverändert." : "Max sieht deinen Namen und deine Antworten. Der Vorstand erhält nur zusammengefasste Zahlen, keine Namen oder Freitexte. Nach der einmaligen Abgabe kannst du nur deine Terminangaben ändern."}</p>
+  root.innerHTML = oben + `<p class="um-hinweis">${vorschau ? "In dieser Vorschau verlässt keine Antwort deinen Browser." : nurZeiten ? "Du änderst nur deine Terminangaben. Alle anderen Antworten bleiben unverändert." : "Max sieht Namen und Antworten, der Vorstand nur Summen. Nach der Abgabe kannst du nur noch Termine ändern."}</p>
     <nav class="um-schritte" aria-label="Fragebogen-Fortschritt"><span>Abschnitt ${seite+1} von ${schritte}</span><progress max="${schritte}" value="${seite+1}" aria-label="Fortschritt"></progress></nav>
     <section class="um-karte"><span class="um-icon" aria-hidden="true">${abschnitt.icon}</span>
-    <h2 tabindex="-1">${abschnitt.titel}</h2><p class="um-erkl">${seite === 1 ? "Ordne die Tage ein, an denen du Zeit hast. Gleichstände sind erlaubt." : abschnitt.info}</p>
+    <h2 tabindex="-1">${abschnitt.titel}</h2>${abschnitt.info ? `<p class="um-erkl">${abschnitt.info}</p>` : ""}
     <div class="um-felder">${abschnitt.felder.filter(f => !nurZeiten || f.typ !== "text").map(feld).join("")}</div>
     <p class="um-status" role="status" data-status></p>
     <div class="um-aktionen">${seite > 0 ? button("Zurück","zurueck") : ""}${nurZeiten ? button("Abbrechen","zeiten-verwerfen") : ""}${seite === schritte-1 ? (nurZeiten ? button("Zeiten speichern","zeiten-speichern","um-primaer") : button(vorschau ? "Vorschau abschließen" : "Verbindlich abgeben","abgeben","um-primaer")) : button("Weiter","weiter","um-primaer")}</div></section>`;

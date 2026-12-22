@@ -120,7 +120,7 @@ test("dauerhafte Anmeldung gibt es nur nach ausdrücklicher Gerätewahl", () => 
   assert.match(anmeldung, /if \(geraetMerken\) merkeGeraet\(stand\)/);
   assert.match(anmeldung, /vergissGeraet\(\)/);
   assert.match(dialog, /data-feld="merken"/);
-  assert.match(dialog, /nur auf deinem eigenen Gerät verwenden/);
+  assert.match(dialog, /nur auf eigenem Gerät/);
   assert.match(quiz, /id="geraet-merken"/);
 });
 

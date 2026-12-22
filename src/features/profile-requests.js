@@ -105,7 +105,6 @@
     const anfragePositionHinzufuegen = document.getElementById("anfrage-position-hinzufuegen");
     const anfrageBearbeitenAbbrechen = document.getElementById("anfrage-position-bearbeiten-abbrechen");
     const anfragePositionenListe = document.getElementById("anfrage-positionen-liste");
-    const anfragePositionenLeer = document.getElementById("anfrage-positionen-leer");
     const anfragePositionenAnzahl = document.getElementById("anfrage-positionen-anzahl");
     const anfrageFormularHinweis = document.getElementById("anfrage-formular-hinweis");
     const anfrageAbsendenButton = document.getElementById("anfrage-absenden-button");
@@ -204,7 +203,6 @@
       anfragePositionenListe.replaceChildren();
       anfragePositionenAnzahl.textContent = anfragePositionen.length
         ? `${anfragePositionen.length} ${anfragePositionen.length === 1 ? "Stück" : "Stücke"}` : "Noch kein Stück";
-      anfragePositionenLeer.hidden = anfragePositionen.length > 0;
       anfrageAbsendenButton.disabled = !anfragePositionen.length || bearbeitetePosition !== null;
       anfragePositionen.forEach((position, index) => {
         const zeile = document.createElement("li");

@@ -192,7 +192,7 @@ test("öffentliche Altlinks bieten keinen Probe-Fragebogen; nur lokal ist Vorsch
   const lokal=rendere("127.0.0.1","?vorschau=1");
   assert.equal(lokal.logins,0);
   assert.match(lokal.html,/Vorschau · nichts wird gespeichert/);
-  assert.match(lokal.html,/Erforderlich: Sperrzeiten/);
+  assert.match(lokal.html,/Pflicht: Zeiten sperren/);
 });
 test("Vercel-Route nutzt den vorhandenen Dispatcher und antwortet privat statt zu cachen", async () => {
   const cfg=JSON.parse(readFileSync(new URL("../vercel.json",import.meta.url),"utf8"));

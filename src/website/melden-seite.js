@@ -181,23 +181,14 @@ async function ladeUmfrageStatus() {
 function zeichneAnmeldeAufforderung() {
   bereich.replaceChildren();
   bereich.append(
-    el("h1", "seiten-titel", TITEL()),
-    absatz("seiten-unter", anliegenAnsicht()
-      ? "Regelfall, Vorfall oder Gesprächswunsch: Es kommt nur beim Schiedsrichter-Obmann an."
-      : "Umfragen, Themen für den Treff, Quizfragen und Feedback zur Website.")
+    el("h1", "seiten-titel", TITEL())
   );
 
   const karte = el("div", "melden-karte");
   karte.append(
     el("h2", null, "Dafür brauchst du deine Anmeldung"),
-    absatz(null, anliegenAnsicht()
-      ? "Für Regelfälle, Vorfälle und Gesprächswünsche brauchst du deine Anmeldung."
-      : "Für Treff-Themen und Quizfragen brauchst du deine Anmeldung. Website-Feedback kannst du auch ohne Anmeldung senden."),
-    absatz("melden-hinweis-leise",
-      "Auch eine anonyme Meldung braucht sie. Gespeichert wird deine Kennung "
-      + "dabei trotzdem nicht: Bei einer anonymen Meldung verwirft der Server sie, "
-      + "bevor der Datensatz angelegt wird.")
   );
+  if (!anliegenAnsicht()) karte.append(absatz(null, "Website-Feedback geht auch ohne."));
 
   const knopf = el("button", "b-knopf melden-anmelden", "Anmelden");
   knopf.type = "button";
@@ -218,16 +209,13 @@ function zeichneAnmeldeAufforderung() {
 function zeichneGeruest() {
   bereich.replaceChildren();
   bereich.append(
-    el("h1", "seiten-titel", TITEL()),
-    absatz("seiten-unter", anliegenAnsicht()
-      ? "Es kommt nur beim Schiedsrichter-Obmann an."
-      : "Umfragen, Themen für den Treff, Quizfragen und Feedback zur Website.")
+    el("h1", "seiten-titel", TITEL())
   );
 
-  function baueAuswahlgruppe(titel, beschreibung, gruppe, mitFragenvorschlag = false) {
+  function baueAuswahlgruppe(titel, gruppe, mitFragenvorschlag = false) {
     const abschnitt = el("section", "melden-auswahlgruppe");
     const kopf = el("div", "melden-gruppenkopf");
-    kopf.append(el("h2", null, titel), absatz(null, beschreibung));
+    kopf.append(el("h2", null, titel));
     const liste = el("div", "melden-arten");
     liste.setAttribute("role", "group");
     liste.setAttribute("aria-label", titel);
@@ -239,8 +227,7 @@ function zeichneGeruest() {
       knopf.setAttribute("aria-pressed", "false");
       knopf.append(
         titelMitSymbol(eintrag.art, eintrag.titel),
-        el("span", "melden-art-frage", "„" + eintrag.frage + "“"),
-        el("span", "melden-art-text", eintrag.beschreibung)
+        el("span", "melden-art-frage", "„" + eintrag.frage + "“")
       );
       knopf.addEventListener("click", () => waehleArt(eintrag.art));
       liste.appendChild(knopf);
@@ -251,8 +238,7 @@ function zeichneGeruest() {
       link.href = "frage-vorschlagen.html";
       link.append(
         titelMitSymbol("quizfrage", "Quizfrage ausarbeiten"),
-        el("span", "melden-art-frage", "„Ich habe eine fertige Frage“"),
-        el("span", "melden-art-text", "Fragestellung, Lösung und Regelbeleg vollständig zur Prüfung einreichen.")
+        el("span", "melden-art-frage", "„Ich habe eine fertige Frage“")
       );
       liste.appendChild(link);
     }
@@ -261,16 +247,16 @@ function zeichneGeruest() {
   }
 
   if (anliegenAnsicht()) {
-    bereich.append(baueAuswahlgruppe("Worum geht es?", "Regelfall, Vorfall oder Gespräch. Auch anonym möglich, wo es passt.", "anliegen"));
+    bereich.append(baueAuswahlgruppe("Worum geht es?", "anliegen"));
   } else {
-    const verweis = absatz("melden-hinweis-leise", "Ein persönliches Anliegen, ein Vorfall oder eine Regelfrage an den Obmann? ");
+    const verweis = absatz("melden-hinweis-leise");
     const link = el("a", null, "Anliegen an den Obmann");
     link.href = "#anliegen";
     verweis.appendChild(link);
     bereich.append(
       baueUmfragenKachel(),
-      baueAuswahlgruppe("Treff mitgestalten", "Für eine kurze Idee reicht ein Satz. Eine fertige Quizfrage kannst du ausführlich ausarbeiten.", "mitgestalten", true),
-      baueAuswahlgruppe("Feedback zur Website", "Fehler gefunden oder eine Idee für diese Seite? Geht auch ohne Anmeldung.", "website"),
+      baueAuswahlgruppe("Treff mitgestalten", "mitgestalten", true),
+      baueAuswahlgruppe("Feedback zur Website", "website"),
       verweis
     );
   }
@@ -371,9 +357,7 @@ function baueAnonymBereich(art) {
   label.append(feld, el("span", null, "Anonym abgeben"));
   halter.appendChild(label);
   halter.appendChild(absatz("melden-hinweis-leise",
-    "Dann verwirft der Server deine Personenkennung, bevor die Meldung gespeichert "
-    + "wird – sie ist danach nicht wiederherstellbar. Das heißt auch: Der Obmann "
-    + "kann dir nicht antworten und nicht nachfragen."));
+    "Der Server verwirft deine Kennung, nicht wiederherstellbar. Der Obmann kann dann nicht antworten."));
   return halter;
 }
 
@@ -400,7 +384,7 @@ function zeichneFormular(art) {
   const anonym = person() ? baueAnonymBereich(art) : null;
   if (anonym) form.appendChild(anonym);
   if (art === "website" && !person()) {
-    form.appendChild(absatz("melden-hinweis-leise", "Ohne Anmeldung wird keine Personenkennung gespeichert. Einen Namen kannst du freiwillig im folgenden Feld angeben; dann ist der Inhalt nicht mehr namenlos. Bitte keine sensiblen Angaben."));
+    form.appendChild(absatz("melden-hinweis-leise", "Bitte keine sensiblen Angaben."));
     const label = el("label", "melden-beschriftung", "Name (freiwillig, nicht geprüft)");
     label.htmlFor = "gast-feedback-name";
     const name = el("input");
@@ -410,8 +394,7 @@ function zeichneFormular(art) {
     form.appendChild(nameFeld);
     form.querySelector('[data-feld="situation"]').maxLength = 3800;
   }
-  if (art === "gespraech") form.appendChild(absatz("melden-hinweis-leise", "Damit der Obmann dich ansprechen kann, wird dein Name mitgesendet."));
-  if (art === "treff") form.appendChild(absatz("melden-hinweis-leise", "Dein Vorschlag erscheint beim Obmann im Eingang und kann für den nächsten vereinsinternen Treff eingeplant werden."));
+  if (art === "gespraech") form.appendChild(absatz("melden-hinweis-leise", "Dein Name wird mitgesendet."));
 
   const meldung = absatz("melden-rueckmeldung");
   meldung.setAttribute("role", "status");
@@ -512,15 +495,13 @@ function zeigeDank(art, anonym) {
   karte.append(
     el("h2", null, "Angekommen."),
     absatz(null, anonym
-      ? "Danke für deinen Hinweis! Er liegt beim Schiedsrichter-Obmann. Es wurde keine Personenkennung gespeichert; eine direkte Antwort ist deshalb nicht möglich."
-      : "Deine Meldung liegt beim Schiedsrichter-Obmann. Er sieht deinen Namen "
-        + "und kann bei dir nachfragen.")
+      ? "Ohne Kennung gespeichert, deshalb ist keine Antwort möglich."
+      : "Der Obmann sieht deinen Namen und kann nachfragen.")
   );
 
   if (art === "vorfall") {
     karte.appendChild(absatz("melden-hinweis-leise",
-      "Ein Vorfall wird nie veröffentlicht und nie zur Quizfrage – das ist keine "
-      + "Absichtserklärung, sondern eine Bedingung in der Datenbank."));
+      "Ein Vorfall wird nie veröffentlicht."));
   }
 
   const nochmal = el("button", "b-knopf-neben melden-anmelden", "Noch etwas melden");

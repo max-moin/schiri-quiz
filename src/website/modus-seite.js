@@ -41,7 +41,6 @@ function wochenKachel(woche, angemeldet) {
         : unbekannt ? '' : fertig ? '<span class="modus-pille erledigt">Erledigt</span>'
         : `<span class="modus-pille">${offen} offen</span>`}
     </div>
-    ${!angemeldet ? '<p class="modus-text">Dein Wochenquiz im Verein. Melde dich mit deinen Zugangsdaten an.</p>' : ''}
     ${unbekannt || gesamt === 0 ? '' : `<div class="modus-balken" role="img" aria-label="${gesamt - offen} von ${gesamt} beantwortet"><span style="width:${anteil}%"></span></div><span class="modus-fuss">${gesamt - offen} von ${gesamt} beantwortet</span>`}
     <span class="modus-aktion">${wochenAktionsText({offen,gesamt,unbekannt,fertig,angemeldet})}<span aria-hidden="true">→</span></span>
   </a>`;
@@ -49,7 +48,7 @@ function wochenKachel(woche, angemeldet) {
 
 function uebenKachel(frei) {
   return frei
-    ? `<a class="modus-kachel" href="quiz.html#ueben"><div class="modus-kopf"><span class="modus-name">${symbol('ueben')}Üben</span><span class="modus-pille erledigt">Frei</span></div><p class="modus-text">Frühere Fragen wiederholen.</p></a>`
+    ? `<a class="modus-kachel" href="quiz.html#ueben"><div class="modus-kopf"><span class="modus-name">${symbol('ueben')}Üben</span><span class="modus-pille erledigt">Frei</span></div></a>`
     : `<div class="modus-kachel gesperrt" aria-disabled="true"><div class="modus-kopf"><span class="modus-name">${symbol('ueben')}Üben</span><span class="modus-pille">Noch gesperrt</span></div><p class="modus-text">Zuerst anmelden und die Wochenfragen abschließen.</p></div>`;
 }
 
@@ -59,22 +58,22 @@ function zeichne({woche, angemeldet}) {
     <section class="modus-abschnitt" aria-labelledby="tr-regelwissen"><h2 id="tr-regelwissen" class="modus-abschnitt-titel">Regelwissen</h2>
     <div class="modus-liste">
       ${wochenKachel(woche,angemeldet)}
-      <a class="modus-kachel" href="hausregeltest.html"><div class="modus-kopf"><span class="modus-name">${symbol('woche')}Hausregeltest</span></div><p class="modus-text">Aktuellen Test öffnen.</p></a>
+      <a class="modus-kachel" href="hausregeltest.html"><div class="modus-kopf"><span class="modus-name">${symbol('woche')}Hausregeltest</span></div></a>
       <div class="modus-weitere" data-tour-ueben-duell>${uebenKachel(angemeldet && fertig)}
-      <a class="modus-kachel" href="duell.html"><div class="modus-kopf"><span class="modus-name">${symbol('duell')}Quiz-Duell</span></div><p class="modus-text">Per Einladung gegeneinander spielen.</p></a>
+      <a class="modus-kachel" href="duell.html"><div class="modus-kopf"><span class="modus-name">${symbol('duell')}Quiz-Duell</span></div></a>
       </div>
     </div></section>
-    ${angemeldet ? '' : '<aside class="modus-gastalternative"><strong>Gästequiz · nur zum Ausprobieren</strong><p>Du hast keine Vereinskennung? Hier spielst du ohne Wochenwertung.</p><a href="quiz.html#gast">Gästequiz ausprobieren</a></aside>'}
+    ${angemeldet ? '' : '<aside class="modus-gastalternative"><strong>Gästequiz · nur zum Ausprobieren</strong><a href="quiz.html#gast">Gästequiz ausprobieren</a></aside>'}
     <section class="modus-abschnitt" aria-labelledby="tr-platz"><h2 id="tr-platz" class="modus-abschnitt-titel">Auf dem Platz</h2>
     <div class="modus-weitere">
-      <a class="modus-kachel" href="szenencheck.html"><div class="modus-kopf"><span class="modus-name">${symbol('duell')}Entscheiden</span></div><p class="modus-text">Spielszenen beurteilen und später vergleichen. Ohne Quizwertung.</p></a>
-      <a class="modus-kachel" href="testphase.html"><div class="modus-kopf"><span class="modus-name">${symbol('platz')}Stellungsspiel &amp; Blickfeld</span></div><p class="modus-text">Richtig stehen und das Spiel im Blick behalten.</p></a>
-      <a class="modus-kachel" href="beobachten.html"><div class="modus-kopf"><span class="modus-name">${symbol('notiz')}Beobachten</span></div><p class="modus-text">Spiele beobachten, Szenen notieren und mit dem Obmann nachbesprechen.</p></a>
+      <a class="modus-kachel" href="szenencheck.html"><div class="modus-kopf"><span class="modus-name">${symbol('duell')}Entscheiden</span></div></a>
+      <a class="modus-kachel" href="testphase.html"><div class="modus-kopf"><span class="modus-name">${symbol('platz')}Stellungsspiel &amp; Blickfeld</span></div></a>
+      <a class="modus-kachel" href="beobachten.html"><div class="modus-kopf"><span class="modus-name">${symbol('notiz')}Beobachten</span></div></a>
     </div></section>
     <section class="modus-abschnitt" aria-labelledby="tr-fortschritt"><h2 id="tr-fortschritt" class="modus-abschnitt-titel">Mein Fortschritt</h2>
     <div class="modus-weitere">
-      <a class="modus-kachel" href="meine-statistik.html"><div class="modus-kopf"><span class="modus-name">${symbol('verlauf')}Quiz-Statistik</span></div><p class="modus-text">Dein Verlauf über die Wochen.</p></a>
-      <a class="modus-kachel" href="sammlung.html"><div class="modus-kopf"><span class="modus-name">${symbol('woche')}Sammlung</span></div><p class="modus-text">Abzeichen, Wochenserie und Joker.</p></a>
+      <a class="modus-kachel" href="meine-statistik.html"><div class="modus-kopf"><span class="modus-name">${symbol('verlauf')}Quiz-Statistik</span></div></a>
+      <a class="modus-kachel" href="sammlung.html"><div class="modus-kopf"><span class="modus-name">${symbol('woche')}Sammlung</span></div></a>
     </div></section>
     <p class="modus-nachsatz"><a href="mitreden.html">Frage vorschlagen oder mitreden</a></p>`;
 }

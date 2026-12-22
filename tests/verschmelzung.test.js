@@ -119,11 +119,7 @@ test("das Quiz zeigt nur die Identitaet und keine Vereinsverwaltung", () => {
 test("der Quizkopf verschwendet vor dem Start keinen Platz fuer einen Werbetext", () => {
   const quiz = ohneHtmlKommentare(lies("quiz.html"));
   assert.doesNotMatch(quiz, /Kurz ein paar Regelfragen beantworten/);
-  assert.match(quiz, /id="kopf-untertitel" hidden/,
-    "der dynamische Ueben-Hinweis ist nicht platzsparend vorbereitet");
-  const historie = ohneJsKommentare(lies("src/features/history-mode.js"));
-  assert.match(historie, /kopfUntertitel\.hidden = false/,
-    "im Ueben-Modus wird der hilfreiche Untertitel nicht eingeblendet");
+  assert.doesNotMatch(quiz, /id="kopf-untertitel"/, "im Quizkopf steht wieder eine Erklaerzeile");
 });
 
 test("jede Vereinsseite laedt die Profil-Bausteine vor seite.js", () => {

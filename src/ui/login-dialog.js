@@ -78,7 +78,7 @@
 
         <label class="anmelde-merken">
           <input data-feld="merken" type="checkbox" />
-          <span><strong>Dieses Gerät merken</strong><small>30 Tage angemeldet bleiben – nur auf deinem eigenen Gerät verwenden.</small></span>
+          <span><strong>Dieses Gerät merken</strong><small>30 Tage, nur auf eigenem Gerät</small></span>
         </label>
 
         <button type="button" class="anmelde-haupt" data-anmelden disabled>Anmelden</button>
@@ -90,10 +90,9 @@
       <div class="anmelde-gast" data-gastbereich hidden>
         <p class="anmelde-trenner"><span>oder</span></p>
         <button type="button" class="anmelde-gastknopf" data-gast>Keine Zugangsdaten? Gästequiz ausprobieren</button>
-        <p class="anmelde-gasthinweis">Nur zum Ausprobieren &ndash; nicht deine Wochenfragen.</p>
       </div>
 
-      <p class="anmelde-hilfe">Deine PIN kennst nur du &ndash; frag beim Obmann nach, falls du sie noch nicht hast.</p>
+      <p class="anmelde-hilfe">PIN fehlt? Beim Obmann fragen.</p>
     </div>`;
 
   function erstelleLoginDialog({ anmeldung, maskierung }) {

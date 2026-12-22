@@ -26,11 +26,8 @@
     const historieScoreboardRichtig = document.getElementById("historie-scoreboard-richtig");
     const historieScoreboardGesamtHinweis = document.getElementById("historie-scoreboard-gesamt-hinweis");
     const kopf = document.getElementById("kopf");
-    const kopfUntertitel = document.getElementById("kopf-untertitel");
-    const kopfUntertitelOriginal = kopfUntertitel ? kopfUntertitel.textContent : "";
     const fortschrittWrap = document.getElementById("fortschritt-wrap");
     const fragenSchritt = document.getElementById("fragen-schritt");
-    const UEBEN_UNTERTITEL = "Übe hier so viele alte Fragen, wie du möchtest - ganz ohne Zeitdruck.";
 
     let historieAktuelleFrageId = null;
     let historieBasisGesamt = 0;
@@ -57,16 +54,12 @@
     // ============================================================
 
     // Betreten/Verlassen des "Üben"-Modus (11.07.2026, Update nach Max'
-    // Feedback): der Kopf bekommt eine eigene Farbe + einen eigenen Untertitel,
+    // Feedback): der Kopf bekommt eine eigene Farbe,
     // und die wöchentliche "X von Y beantwortet"-Leiste verschwindet - im
     // Üben-Modus weiß man ja per Definition schon, dass man "in dem Menü" ist,
     // da störte die Leiste laut Max nur noch.
     function betreteUebenModus() {
       if (kopf) kopf.classList.add("kopf-uebung");
-      if (kopfUntertitel) {
-        kopfUntertitel.textContent = UEBEN_UNTERTITEL;
-        kopfUntertitel.hidden = false;
-      }
       fortschrittWrap.hidden = true;
       fragenSchritt.hidden = true;
       historieSchritt.hidden = false;
@@ -82,10 +75,6 @@
       }
       stoppeVorlesen();
       if (kopf) kopf.classList.remove("kopf-uebung");
-      if (kopfUntertitel) {
-        kopfUntertitel.textContent = kopfUntertitelOriginal;
-        kopfUntertitel.hidden = !kopfUntertitelOriginal;
-      }
       // Die wöchentliche Fortschrittsleiste gehört nur ins normale Quiz - war sie
       // vorher (angemeldeter Zustand) sichtbar, kommt sie jetzt einfach wieder.
       fortschrittWrap.hidden = false;

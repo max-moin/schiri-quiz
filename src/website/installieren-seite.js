@@ -14,7 +14,6 @@ async function richteAnleitungenEin() {
   if (!system || !browser || !ziel) return;
   const vermutung = erkenneGeraet(navigator);
   system.value = vermutung.system; browser.value = vermutung.browser;
-  document.getElementById('installieren-erkennung').textContent = 'Für dein Gerät vorausgewählt. Du kannst die Auswahl jederzeit ändern.';
   function zeichne() {
     const weg = installationsweg(system.value,browser.value);
     const titel = document.createElement('h3'); titel.textContent=weg.titel;

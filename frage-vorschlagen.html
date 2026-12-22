@@ -38,7 +38,7 @@
            Rueckweg hatte; inzwischen setzt src/ui/wegweiser.js oben den
            Knopf "‹ Ideen & Feedback" - beide standen direkt untereinander. -->
       <div class="vorschlag-kopf">
-        <div><h1>Frage oder Szene vorschlagen</h1><p>Dein Vorschlag geht zur Prüfung an den Obmann.</p></div>
+        <div><h1>Frage oder Szene vorschlagen</h1></div>
         <button id="neuer-vorschlag" type="button" class="b-knopf-neben">Neuer Vorschlag</button>
       </div>
       <section class="vorschlag-layout">
@@ -77,10 +77,10 @@
           <fieldset class="herkunft-auswahl"><legend>Deine Kennzeichnung im Wochenquiz · freiwillig</legend>
             <label><input type="checkbox" id="herkunft-gruppe"> Die Frage als Beitrag aus unserer Schiri-Gruppe kennzeichnen</label>
             <label><input type="checkbox" id="herkunft-name" disabled> Zusätzlich meinen Namen bei der Frage anzeigen</label>
-            <p id="herkunft-hinweis">Ohne Häkchen erscheint keine Kennzeichnung. Dein Obmann sieht für die Prüfung weiterhin, von wem der Vorschlag stammt. Die Freigabe gilt nur für das Quiz deines Vereins. Zum späteren Entfernen der Kennzeichnung kannst du deinen Obmann ansprechen.</p>
+            <p id="herkunft-hinweis">Der Obmann sieht deinen Namen auch ohne Häkchen.</p>
           </fieldset>
           <h2>4. Regelnummer <span class="feld-marke">Optional</span></h2>
-          <label>Regelnummer<small class="feld-hinweis">Du weißt die Nummer nicht? Dann lass das Feld leer – der Obmann ergänzt sie bei der Prüfung.</small><input id="regelnummer" inputmode="numeric" placeholder="z. B. 12" /></label>
+          <label>Regelnummer<input id="regelnummer" inputmode="numeric" placeholder="z. B. 12" /></label>
           </fieldset>
           <p id="formular-meldung" class="vorschlag-meldung" aria-live="polite"></p>
           <div class="b-knopfreihe formular-aktionen"><button id="entwurf-speichern" type="button" class="b-knopf-neben">Als Entwurf speichern</button><button id="einreichen" type="submit" class="b-knopf">Zur Prüfung einreichen</button></div>
@@ -88,8 +88,6 @@
         <div id="vorschlag-erfolg" class="vorschlag-karte vorschlag-erfolg" hidden tabindex="-1">
           <p><span class="b-marke b-marke-gut">Eingereicht</span></p>
           <h2 id="vorschlag-erfolg-titel">Deine Frage liegt jetzt beim Obmann</h2>
-          <p>Du musst nichts weiter tun. Sobald der Obmann sie angenommen, abgelehnt oder eine Änderung erbeten hat, siehst du das unter „Meine Anliegen“. In der Liste „Meine Vorschläge“ auf dieser Seite steht dein Vorschlag ab sofort mit dem Stand <strong>Eingereicht</strong>.</p>
-          <h3>Wie es weitergeht</h3>
           <div class="b-knopfreihe erfolg-wege">
             <button id="erfolg-neue-frage" type="button" class="b-knopf">Noch einen Vorschlag einreichen</button>
             <a class="b-knopf-neben" href="meine-anliegen.html">Zu meinen Anliegen</a>
@@ -98,10 +96,9 @@
         </div>
         <aside class="vorschlag-karte"><h2>Meine Vorschläge</h2><div id="vorschlag-liste"><p>Wird geladen …</p></div></aside>
       </section>
-      <section id="versionen-bereich" class="vorschlag-karte" hidden><h2>Änderungsverlauf</h2><p>Hier siehst du auch, welche Inhalte der Obmann verändert hat.</p><div id="versionen-liste"></div></section>
+      <section id="versionen-bereich" class="vorschlag-karte" hidden><h2>Änderungsverlauf</h2><div id="versionen-liste"></div></section>
       <dialog id="entwurf-bestaetigung" class="entwurf-dialog" aria-labelledby="entwurf-titel">
         <h2 id="entwurf-titel">Entwurf gespeichert</h2>
-        <p>Du kannst ihn unter „Meine Vorschläge“ jederzeit weiterbearbeiten.</p>
         <button id="entwurf-ok" type="button" class="b-knopf" autofocus>OK</button>
       </dialog>
     </div>

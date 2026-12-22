@@ -186,7 +186,8 @@ async function lade(person) {
       abschnitt.hidden = true;
       zeigeVersandstatus(false);
       $("mitteilungen-vorschau").textContent = "In Vorbereitung";
-      $("mitteilungen-arten-hinweis").textContent = "Diese Themen werden nach der Freigabe einzeln einschaltbar.";
+      $("mitteilungen-arten-hinweis").textContent = "Noch nicht freigegeben.";
+      $("mitteilungen-arten-hinweis").hidden = false;
       return;
     }
     if (!bereit.oeffentlicherSchluessel) throw new Error("Die Versandkonfiguration ist unvollständig. Bitte melde das dem Obmann.");
@@ -194,7 +195,7 @@ async function lade(person) {
     schluessel = bereit.oeffentlicherSchluessel;
     $("mitteilungen-vorschau").textContent = bereit.modus === "pilot" ? "Pilot"
       : bereit.modus === "einrichtung" ? "Geräte freigegeben" : "Freigegeben";
-    $("mitteilungen-arten-hinweis").textContent = "Wähle deine Themen und speichere deine Auswahl.";
+    $("mitteilungen-arten-hinweis").hidden = true;
     $("mitteilungen-versand").textContent = bereit.modus === "pilot"
       ? "Nur für einen Gerätetest" : bereit.modus === "einrichtung" ? "Gerätetests freigegeben · Erinnerungen noch aus" : "Freigegeben";
     $("mitteilungen-kurzstatus").textContent = bereit.modus === "pilot"

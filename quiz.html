@@ -36,7 +36,6 @@
       </a>
       <div class="kopf-mitte">
         <h1 id="quiz-kopftitel">Quiz</h1>
-        <p class="subtitle" id="kopf-untertitel" hidden></p>
         <div id="fortschritt-wrap" class="fortschritt-wrap" hidden>
           <div class="fortschritt-zeile">
             <span id="fortschritt-text">0 von 0 beantwortet</span>
@@ -128,14 +127,6 @@
       </div>
       <h2 class="card-titel">Anmelden</h2>
 
-      <!-- Kurze Einordnung für alle, die die Seite zum ersten Mal sehen
-           (07.08.2026): vorher stand hier ohne jede Erklärung ein
-           Passwortfeld, was gerade beim Vorführen im Team unnötig
-           abweisend wirkte. -->
-      <p class="login-einleitung">
-        Gib die Vereinskennung ein und starte direkt mit den Fragen dieser Woche.
-      </p>
-
       <div id="kennung-bereich">
         <label for="kennung-eingabe">Vereinskennung</label>
         <div class="kennung-eingabe-wrapper">
@@ -210,18 +201,18 @@
           placeholder="z.B. 1234"
         />
         <p id="name-hinweis" class="hinweis">
-          Deine PIN kennst nur du – frag beim Obmann nach, falls du sie noch nicht hast.
+          PIN fehlt? Beim Obmann fragen.
         </p>
         <label class="login-merken" for="geraet-merken">
           <input id="geraet-merken" type="checkbox" />
-          <span><strong>Dieses Gerät merken</strong><small>30 Tage angemeldet bleiben – nur auf deinem eigenen Gerät verwenden.</small></span>
+          <span><strong>Dieses Gerät merken</strong><small>30 Tage, nur auf eigenem Gerät</small></span>
         </label>
       </div>
 
       <div id="gast-bereich" hidden>
         <div class="gast-modus-hinweis">
           <strong>Gästequiz · nur zum Ausprobieren</strong>
-          <p>Das ist nicht dein Wochenquiz. Deine Antworten zählen hier nicht für deinen Verein, deine Statistik oder deine Serie.</p>
+          <p>Zählt nicht für Verein, Statistik oder Serie.</p>
         </div>
         <label for="gast-name-eingabe">Dein Wunsch-Username</label>
         <input
@@ -230,7 +221,6 @@
           autocomplete="off"
           placeholder="z.B. Lisa"
         />
-        <p class="hinweis">Kein Passwort nötig – probier gleich ein paar Fragen aus.</p>
         <button id="gast-zurueck-button" class="linktext-button" type="button">
           ← Für das Wochenquiz anmelden
         </button>
@@ -279,9 +269,6 @@
         <button id="sammel-absenden-button" class="sammel-absenden-button" type="button">
           Alle ausgewählten Antworten abschicken
         </button>
-        <p class="sammel-absenden-hinweis">
-          Du kannst jede Frage einzeln abschicken – oder mehrere auswählen und hier gesammelt abschicken.
-        </p>
       </div>
 
       <p id="keine-fragen-hinweis" class="hinweis card" hidden>
@@ -305,7 +292,7 @@
     <section id="gast-quiz-schritt" hidden>
       <div class="gast-modus-hinweis">
         <strong>Gästequiz · nicht dein Wochenquiz</strong>
-        <p>Nur zum Ausprobieren – ohne Vereinswertung, Statistik oder Wochenserie.</p>
+        <p>Ohne Wertung, Statistik und Serie.</p>
       </div>
       <div class="gast-kopfzeile">
         <span>Als Gast: <strong id="gast-name-anzeige"></strong></span>

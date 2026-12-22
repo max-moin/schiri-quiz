@@ -60,8 +60,6 @@
           <label for="anfrage-preis-eingabe">Was kostet es ungefähr? (optional)</label>
           <input id="anfrage-preis-eingabe" type="text" inputmode="decimal" autocomplete="off"
                  placeholder="z. B. 35 oder 35,50" />
-          <small id="anfrage-preis-hinweis">Wenn du ein bestimmtes Produkt im Blick hast, hilft
-            der Preis bei der Freigabe. Lass es sonst einfach leer.</small>
         </div>
 
         <div id="anfrage-aermellaenge-bereich" hidden>
@@ -77,13 +75,12 @@
           <legend>Wie möchtest du die Ausrüstung bekommen?</legend>
           <label class="anfrage-beschaffung-option">
             <input id="anfrage-beschaffung-selbst" type="radio" name="anfrage-beschaffungsweg" value="weg2_schiri_besorgt" checked />
-            <span><strong>Ich kaufe sie selbst</strong><small>Standard · Nach der Freigabe reichst du den Beleg ein.</small></span>
+            <span><strong>Ich kaufe sie selbst</strong><small>Du reichst den Beleg ein.</small></span>
           </label>
           <label class="anfrage-beschaffung-option">
             <input type="radio" name="anfrage-beschaffungsweg" value="weg1_obmann_besorgt" />
-            <span><strong>Der Verein soll sie bestellen</strong><small>Größe und Ausführung bitte möglichst genau angeben.</small></span>
+            <span><strong>Der Verein soll sie bestellen</strong></span>
           </label>
-          <p>Das ist dein Wunsch. Der Obmann kann den Weg bei der Prüfung noch anpassen.</p>
         </fieldset>
 
         <label for="anfrage-anmerkung-eingabe">Anmerkung zu diesem Stück (optional)</label>
@@ -95,7 +92,6 @@
         <section class="anfrage-sammelkorb" aria-labelledby="anfrage-sammelkorb-titel">
           <h4 id="anfrage-sammelkorb-titel">Deine Anfrage <span id="anfrage-positionen-anzahl">Noch kein Stück</span></h4>
           <ul id="anfrage-positionen-liste"></ul>
-          <p id="anfrage-positionen-leer">Übernimm dein erstes Stück mit dem Button oben. Danach kannst du weitere hinzufügen.</p>
         </section>
 
         <label for="anfrage-gesamt-anmerkung">Anmerkung zur gesamten Anfrage (optional)</label>
@@ -108,8 +104,7 @@
 
       <div id="anfrage-formular-erfolg" hidden>
         <h3>Anfrage gesendet</h3>
-        <p>Alle Stücke wurden gemeinsam eingereicht; dein gewünschter Beschaffungsweg wurde mitgeschickt. Der Obmann prüft sie, und der Verein kann über jedes Stück einzeln entscheiden.</p>
-        <p>Wenn du selbst einkaufst, kannst du den Kauf nach der Freigabe bestätigen und die Rechnung sofort oder später hochladen. Bewahre den Originalbeleg bis zur Erstattung auf.</p>
+        <p>Originalbeleg bis zur Erstattung aufbewahren.</p>
         <button id="anfrage-formular-erfolg-schliessen-button" class="sekundaer-button" type="button">Schließen</button>
       </div>
     </div>
@@ -129,7 +124,7 @@
       </div>
 
       <div id="rechnung-upload-inhalt">
-        <p class="hinweis">Mach ein Foto von der Rechnung oder wähle eins aus deiner Galerie. Bewahre den Originalbeleg trotzdem auf, bis der Verein bestätigt hat, dass das Foto ausreicht.</p>
+        <p class="hinweis">Originalbeleg aufbewahren, bis der Verein das Foto bestätigt.</p>
         <input id="rechnung-datei-eingabe" type="file" accept="image/*" />
         <img id="rechnung-vorschau-bild" alt="Vorschau der Rechnung" hidden />
         <p id="rechnung-upload-hinweis" class="hinweis" hidden></p>

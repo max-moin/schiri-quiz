@@ -28,7 +28,6 @@
 .mitteilungen-wahl small { margin-top: var(--abstand-1); color: var(--text-leise); line-height: 1.4; }
 .mitteilungen-wahl input { width: 24px; height: 24px; flex: none; accent-color: var(--marke); }
 .mitteilungen-wahl + .mitteilungen-wahl { margin-top: 0; }
-.mitteilungen-kleindruck { color: var(--text-leise); font-size: .86rem; line-height: 1.5; }
 
 /* Geräte */
 .mitteilungen-geraeteteil { margin-top: var(--abstand-6); padding-top: var(--abstand-6); border-top: 1px solid var(--linie); }
@@ -50,8 +49,6 @@
 .mitteilungen-terminliste button[aria-pressed="true"] { background: var(--marke-lighter); }
 .mitteilungen-terminliste button:disabled { opacity: .65; cursor: wait; }
 
-.mitteilungen-ausblick p { color: var(--text-leise); line-height: 1.5; }
-.mitteilungen-abschluss { margin: var(--abstand-4) 0 0; color: var(--text-leise); font-size: .88rem; line-height: 1.5; }
 body[data-wegweiser="kompakt"] .wegweiser { margin-bottom: var(--abstand-4); }
 
 @media (max-width: 650px) {

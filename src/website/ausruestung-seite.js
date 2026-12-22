@@ -312,7 +312,6 @@ function leerHtml() {
   return '<div class="bestand-leer">'
     + `<div class="bestand-leer-symbol" aria-hidden="true">${symbolHtml("shirt")}${symbolHtml("whistle")}${symbolHtml("flag")}</div>`
     + "<h2>Dein Schrank ist noch leer</h2>"
-    + "<p>Trag Bekleidung und Equipment ein. Dann siehst du auf einen Blick, was vorhanden, knapp oder verschlissen ist.</p>"
     + '<button id="bestand-leer-hinzufuegen" type="button" class="b-knopf">'
     + '<span class="bestand-plus" aria-hidden="true">+</span> Eintrag hinzufügen</button>'
     + "</div>";

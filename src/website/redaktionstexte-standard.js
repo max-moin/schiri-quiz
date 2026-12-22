@@ -12,9 +12,6 @@ export const TEXTE_STANDARD = Object.freeze({
   "start.knopf-links": "Schiri werden",
   "start.quiz-titel": "Dein Wochenquiz",
   "start.bereich-schiris": "Für unsere Schiedsrichter",
-  // 21.12.2026: neue Schlüssel für die neue Gliederung, damit ein früher
-  // veröffentlichter Text ("Absagen", "Ideen & Feedback") nicht über der
-  // neuen Kachel steht.
   "start.kachel-spieltag-titel": "Spieltag",
   "start.kachel-spieltag-text": "Absagen, Regeln, Spesen, Spielbericht und Unterlagen.",
   "start.kachel-training-titel": "Training",
@@ -68,23 +65,19 @@ export const TEXTE_STANDARD = Object.freeze({
   "schiri-werden.schluss": "Bereit? Dann melde dich.",
   "schiri-werden.schluss-text": "\n            Schreib uns – oder sieh dir zuerst die Ausschreibung des Stadtverbands an.\n          ",
   "spesen.titel": "Spesenrechner",
-  "spesen.unter": "Oben in zwei Klicks, darunter ganz genau. Jeden Betrag in der Quittung kannst du von Hand überschreiben.",
   "spesen.schritt-1": "Was für ein Spiel, und wer spielt?",
-  "spesen.hinweis-schnellwahl": "grenzt die Liste darunter ein – oder überspring sie",
   "spesen.hinweis-turnier": "32 € für die ersten vier Stunden, danach 8 € je angefangene Stunde.",
   "spesen.schritt-2": "In welcher Liga?",
   "spesen.schritt-3": "Wer pfeift?",
   "spesen.schritt-4": "Fahrtkosten",
-  "spesen.hinweis-tarifzone": "Verein, auf dessen Platz gespielt wird – er bestimmt die Tarifzone",
+  "spesen.hinweis-tarifzone": "bestimmt die Tarifzone",
   "spesen.hinweis-fahrschein": "Wird gegen Vorlage der Fahrausweise erstattet, bei der Bahn\n                   die 2. Klasse.",
   "spesen.hinweis-strecke": "Die wirtschaftlichste Strecke ist zu nehmen, Fahrgemeinschaften\n                   sind zu nutzen. Bei der Abrechnung sind Strecke, Kilometer und die Namen der\n                   mitgenommenen Personen anzugeben.",
-  "spesen.hinweis-vereinssitz": "Vorbelegung: unser Vereinssitz – überschreib sie",
   "spesen.ergebnis-titel": "Fertig – das ist das Ergebnis.",
   "spesen.ergebnis-text": "\n            Übertrage die drei Beträge von oben auf das offizielle\n            Quittungsformular des zuständigen Verbandes. Diese Berechnung\n            ersetzt keine Quittung.\n          ",
   "spesen.haftung": "\n          <b>Ohne Gewähr.</b> Maßgeblich sind allein die gültigen Sätze des Stadtverbands\n          Fußball Dresden bzw. des Sächsischen Fußball-Verbandes.\n        ",
   "unterlagen.titel": "Unterlagen",
-  "unterlagen.unter": "Die offiziellen Dokumente von Stadtverband, Landesverband und DFB – nach Anlass sortiert und schnell auffindbar.",
-  "unterlagen.erklaerung": "\n        Die Dokumente sind danach sortiert, wann du sie brauchst. Der farbige\n        Strich zeigt die Quelle. Hinterlegte Dateien lädst du direkt hier herunter;\n        der Quellenlink führt zum Verband. Noch nicht hinterlegte Unterlagen öffnest du dort im Original.\n      ",
+  "unterlagen.erklaerung": "\n        Sortiert nach Anlass, der farbige Strich zeigt die Quelle. Nicht hinterlegte\n        Unterlagen öffnest du beim Verband.\n      ",
   "unterlagen.schluss-text": "Selten benötigte Anweisungen und Ordnungen findest du vollständig bei den Verbänden.",
   "regeln.titel": "Regelübersicht",
 });
@@ -103,14 +96,12 @@ export const TEXT_SEITEN = Object.freeze([
         Object.freeze({ schluessel: "start.knopf-links", beschriftung: "Linker Knopf" }),
         Object.freeze({ schluessel: "start.quiz-titel", beschriftung: "quiz-titel" }),
         Object.freeze({ schluessel: "start.bereich-schiris", beschriftung: "Überschrift „Für unsere Schiedsrichter“" }),
-      ]) }),
-      Object.freeze({ titel: "Die drei Kacheln", felder: Object.freeze([
-        Object.freeze({ schluessel: "start.kachel-spieltag-titel", beschriftung: "Spieltag · Überschrift" }),
-        Object.freeze({ schluessel: "start.kachel-spieltag-text", beschriftung: "Spieltag · Text" }),
-        Object.freeze({ schluessel: "start.kachel-training-titel", beschriftung: "Training · Überschrift" }),
-        Object.freeze({ schluessel: "start.kachel-training-text", beschriftung: "Training · Text" }),
-        Object.freeze({ schluessel: "start.kachel-mitreden-titel", beschriftung: "Mitreden · Überschrift" }),
-        Object.freeze({ schluessel: "start.kachel-mitreden-text", beschriftung: "Mitreden · Text" }),
+        Object.freeze({ schluessel: "start.kachel-spieltag-titel", beschriftung: "kachel-spieltag-titel" }),
+        Object.freeze({ schluessel: "start.kachel-spieltag-text", beschriftung: "kachel-spieltag-text" }),
+        Object.freeze({ schluessel: "start.kachel-training-titel", beschriftung: "kachel-training-titel" }),
+        Object.freeze({ schluessel: "start.kachel-training-text", beschriftung: "kachel-training-text" }),
+        Object.freeze({ schluessel: "start.kachel-mitreden-titel", beschriftung: "kachel-mitreden-titel" }),
+        Object.freeze({ schluessel: "start.kachel-mitreden-text", beschriftung: "kachel-mitreden-text" }),
       ]) }),
     ]),
   }),
@@ -186,7 +177,6 @@ export const TEXT_SEITEN = Object.freeze([
     gruppen: Object.freeze([
       Object.freeze({ titel: "Kopf der Seite", felder: Object.freeze([
         Object.freeze({ schluessel: "spesen.titel", beschriftung: "Große Überschrift" }),
-        Object.freeze({ schluessel: "spesen.unter", beschriftung: "Zeile unter der Überschrift" }),
       ]) }),
       Object.freeze({ titel: "Die vier Schritte", felder: Object.freeze([
         Object.freeze({ schluessel: "spesen.schritt-1", beschriftung: "Schritt 1" }),
@@ -195,12 +185,10 @@ export const TEXT_SEITEN = Object.freeze([
         Object.freeze({ schluessel: "spesen.schritt-4", beschriftung: "Schritt 4" }),
       ]) }),
       Object.freeze({ titel: "Hinweise an den Feldern", felder: Object.freeze([
-        Object.freeze({ schluessel: "spesen.hinweis-schnellwahl", beschriftung: "Hinweis an der Schnellauswahl" }),
         Object.freeze({ schluessel: "spesen.hinweis-turnier", beschriftung: "Hinweis zum Turniersatz" }),
         Object.freeze({ schluessel: "spesen.hinweis-tarifzone", beschriftung: "Hinweis zur Tarifzone" }),
         Object.freeze({ schluessel: "spesen.hinweis-fahrschein", beschriftung: "Hinweis zu Fahrausweisen" }),
         Object.freeze({ schluessel: "spesen.hinweis-strecke", beschriftung: "Hinweis zur Strecke" }),
-        Object.freeze({ schluessel: "spesen.hinweis-vereinssitz", beschriftung: "Hinweis zur Postleitzahl" }),
       ]) }),
       Object.freeze({ titel: "Am Ende der Rechnung", felder: Object.freeze([
         Object.freeze({ schluessel: "spesen.ergebnis-titel", beschriftung: "Überschrift des Ergebnisses" }),
@@ -216,7 +204,6 @@ export const TEXT_SEITEN = Object.freeze([
     gruppen: Object.freeze([
       Object.freeze({ titel: "Kopf der Seite", felder: Object.freeze([
         Object.freeze({ schluessel: "unterlagen.titel", beschriftung: "Große Überschrift" }),
-        Object.freeze({ schluessel: "unterlagen.unter", beschriftung: "Zeile unter der Überschrift" }),
         Object.freeze({ schluessel: "unterlagen.erklaerung", beschriftung: "Erklärung im Aufklapper" }),
       ]) }),
       Object.freeze({ titel: "Seitenende", felder: Object.freeze([

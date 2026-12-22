@@ -205,11 +205,6 @@
   color: var(--marke-hell);
 }
 
-.melden-art-text {
-  font-size: .82rem;
-  line-height: 1.5;
-  color: var(--muted);
-}
 
 /* ---------- Das Formular zur gewaehlten Art ---------- */
 

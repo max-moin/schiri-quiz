@@ -58,7 +58,6 @@
 
   <main class="inhalt" id="inhalt" tabindex="-1" data-funktionsinhalt="spesen" hidden>
     <h1 class="seiten-titel" data-text="spesen.titel">Spesenrechner</h1>
-    <p class="seiten-unter" data-text="spesen.unter">Oben in zwei Klicks, darunter ganz genau. Jeden Betrag in der Quittung kannst du von Hand überschreiben.</p>
     <nav class="spesen-werkzeuge" aria-label="Spesenbereich">
       <button class="knopf-haupt" type="button" id="spesenUebersichtKnopf" aria-pressed="true" aria-controls="spesenUebersicht">Übersicht</button>
       <button class="knopf-haupt" type="button" id="spesenAbrechnungKnopf" aria-pressed="false" aria-controls="spesenWerkzeug">Abrechnung erstellen</button>
@@ -84,7 +83,6 @@
     <section class="schnellrechner" id="schnellrechner" aria-labelledby="schnellTitel">
       <div class="schnell-kopf">
         <h2 id="schnellTitel">Schnell ausrechnen</h2>
-        <p>Klasse und Funktion wählen – das Ergebnis steht sofort da.</p>
       </div>
       <div class="schnell-felder">
         <div>
@@ -153,8 +151,7 @@
                  werden und warum Unbekanntes nie weggefiltert wird:
                  src/website/spesen-klassenfilter.js. -->
             <div class="wahl-block">
-              <span class="feldname" id="schnellLabel">Schnellauswahl
-                <span class="etikett-zusatz" data-text="spesen.hinweis-schnellwahl">grenzt die Liste darunter ein – oder überspring sie</span></span>
+              <span class="feldname" id="schnellLabel">Schnellauswahl</span>
               <div class="wahl-gruppe" id="schnellFilter" role="group" aria-labelledby="schnellLabel">
                 <button type="button" class="wahl-knopf" data-filter="geschlecht" data-wert="m" aria-pressed="false">Männlich</button>
                 <button type="button" class="wahl-knopf" data-filter="geschlecht" data-wert="w" aria-pressed="false">Weiblich</button>
@@ -211,7 +208,7 @@
                  LAGE des Vereins, und die geht nur in fahrtkostenStadt() ein.
                  Es benennt also den Spielort, und danach heisst es jetzt. -->
             <label for="verein">Spielort
-              <span class="etikett-zusatz" data-text="spesen.hinweis-tarifzone">Verein, auf dessen Platz gespielt wird – er bestimmt die Tarifzone</span></label>
+              <span class="etikett-zusatz" data-text="spesen.hinweis-tarifzone">bestimmt die Tarifzone</span></label>
             <input class="feld" id="verein" list="vereinsliste" placeholder="Vereinsnamen eintippen …" />
             <datalist id="vereinsliste"></datalist>
             <p class="hinweis-klein" id="ortHinweis"></p>
@@ -253,7 +250,7 @@
                  Startannahme, kein Messwert. Der Zusatz im Etikett sagt das
                  jetzt, statt dass die Zahl unerklaert im Feld steht. -->
             <div class="wahl-block">
-              <label for="plz">Deine Postleitzahl <span class="etikett-zusatz" data-text="spesen.hinweis-vereinssitz">Vorbelegung: unser Vereinssitz – überschreib sie</span></label>
+              <label for="plz">Deine Postleitzahl</label>
               <input class="feld" id="plz" type="text" inputmode="numeric" autocomplete="postal-code"
                      maxlength="5" placeholder="Postleitzahl" />
               <p class="hinweis-klein" id="plzHinweis"></p>

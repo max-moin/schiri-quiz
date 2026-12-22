@@ -200,7 +200,6 @@
   color: var(--red);
   flex: none;
 }
-.profil-fenster #anfrage-positionen-leer { margin: 0; color: var(--muted); font-size: .84rem; }
 
 /* Der Weg zum neuen Anliegen steht unter der Liste und ueber die ganze
    Breite: er ist in dieser Sicht die einzige Handlung (08.09.2026). */

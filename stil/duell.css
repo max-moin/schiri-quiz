@@ -51,8 +51,6 @@
 .duell-karte-haupt { margin-top: 16px; border-color: var(--marke); border-width: 2px; }
 .duell-karte-zweit { margin-top: 16px; background: var(--bg-start, var(--flaeche)); }
 .duell-karte-haupt h2, .duell-karte-zweit h2 { margin: 0 0 8px; }
-.duell-ablauf { margin: 10px 0 14px; padding-left: 21px; display: grid; gap: 6px; }
-.duell-ablauf li { line-height: 1.5; }
 .duell-kleingedruckt { margin-top: 9px; color: var(--muted); font-size: .86rem; }
 .duell-als { margin: 12px 0; }
 .duell-anderer-weg { margin: 14px 0 0; text-align: center; }
@@ -79,7 +77,6 @@
   display: block; margin: 6px 0 12px; font: var(--gewicht-aufmacher) clamp(2.4rem, 10vw, 4.2rem)/1 var(--font-titel);
   letter-spacing: .13em; color: var(--marke);
 }
-.duell-warteraum .duell-ablauf { text-align: left; max-width: 30rem; margin-inline: auto; }
 /* Die Warteliste beantwortet die Frage, an der in allen drei Tests
    Schluss war: "ist ueberhaupt jemand da?" */
 .duell-warteliste {

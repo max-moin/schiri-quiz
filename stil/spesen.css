@@ -266,8 +266,7 @@
    ausfuehrliche Rechner darunter bleibt fuer Sonderfaelle; beide
    rechnen mit derselben Logik (der Schnellblock liest die Quittung). */
 .schnellrechner { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; margin-bottom: 22px; }
-.schnell-kopf h2 { font-family: var(--font-titel); font-size: 1.15rem; margin: 0; }
-.schnell-kopf p { font-size: .84rem; color: var(--muted); margin: 4px 0 14px; }
+.schnell-kopf h2 { font-family: var(--font-titel); font-size: 1.15rem; margin: 0 0 14px; }
 .schnell-felder { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
 .schnell-ergebnis { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 10px; margin: 16px 0 0; }
 .schnell-ergebnis > div { background: var(--bg-start); border: 1px solid var(--border); border-radius: var(--radius-steuer); padding: 10px 12px; }

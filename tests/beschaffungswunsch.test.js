@@ -25,7 +25,7 @@ test("der Wunsch bleibt nach dem Absenden fuer den Schiri sichtbar", () => {
   assert.match(bestand, /"Wunsch: "/);
   assert.match(bestand, /"Beschaffung: "/);
   assert.match(ablauf, /Selbst kaufen ist vorausgewählt/);
-  assert.match(fenster, /gewünschter Beschaffungsweg wurde mitgeschickt/);
+  assert.match(fenster, /Originalbeleg bis zur Erstattung aufbewahren/);
 });
 
 test("die Datenbank validiert den Wunsch und bleibt fuer alte Clients kompatibel", () => {

@@ -195,16 +195,9 @@ function zeichneListe(termine, findungen, vorschlaege = []) {
 
   const kopf = `
     <h1 class="seiten-titel">Termine</h1>
-    <p class="seiten-unter">
-      Lehrabende, Lehrgänge und Treffen der Schiedsrichter-Abteilung.
-      ${ich
-        ? (offen > 0
-            ? `<strong>${offen} ${offen === 1 ? "Termin wartet" : "Termine warten"} noch auf deine Rückmeldung.</strong>`
-            : "Keine offenen Terminrückmeldungen.")
-        : (hatAntworttermine
-            ? "Melde dich an, um bei freigegebenen Terminen zu- oder abzusagen."
-            : "Hier findest du die öffentlich freigegebenen Termine.")}
-    </p>
+    ${ich && offen > 0
+      ? `<p class="seiten-unter"><strong>${offen} ${offen === 1 ? "Termin wartet" : "Termine warten"} noch auf deine Rückmeldung.</strong></p>`
+      : ""}
     ${ich ? "" : `
       <div class="hinweisbalken ruhig">
         <span class="sym-wort">Hinweis</span>
@@ -247,7 +240,7 @@ function zeichneListe(termine, findungen, vorschlaege = []) {
 
   const vorschlagHtml = ich ? `
     <section class="termin-aktionen" aria-labelledby="termin-mitgestalten">
-      <div><h2 id="termin-mitgestalten">Einen Termin vorschlagen</h2><p>Du wünschst dir einen zusätzlichen Regelabend oder Treff? Schlag hier einen Tag dafür vor – der Obmann prüft ihn.</p></div>
+      <div><h2 id="termin-mitgestalten">Einen Termin vorschlagen</h2></div>
       <button type="button" class="td-senden" data-vorschlag-oeffnen>Termin vorschlagen</button>
     </section>
     ${vorschlaege.length ? `<details class="eigene-vorschlaege"><summary>Meine Vorschläge (${vorschlaege.length})</summary>
@@ -287,7 +280,6 @@ function bindeVorschlag() {
     dialog.setAttribute('aria-labelledby', 'termin-vorschlag-titel');
     dialog.innerHTML = `<form method="dialog" class="termin-vorschlag-form">
       <div class="dialog-kopf"><div><span class="wortmarke blau">Vorschlag</span><h2 id="termin-vorschlag-titel">Termin vorschlagen</h2></div><button type="button" class="dialog-schliessen" aria-label="Schließen">×</button></div>
-      <p class="dialog-hilfe">Der Vorschlag wird nicht sofort veröffentlicht. Der Obmann prüft ihn zuerst.</p>
       <label><span>Titel</span><input name="titel" required minlength="3" maxlength="120" autocomplete="off"></label>
       <div class="formular-reihe"><label><span>Datum</span><input name="datum" type="date" required></label><label><span>Beginn (optional)</span><input name="zeit" type="time"></label></div>
       <label><span>Ort (optional)</span><input name="ort" maxlength="160"></label>

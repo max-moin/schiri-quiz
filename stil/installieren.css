@@ -3,7 +3,6 @@
    stil/einheit.css; hier nur Anordnung und die Schrittliste. */
 .installieren-seite { max-width: 900px; overflow-wrap: anywhere; }
 .installieren-seite :is(.installieren-karte, .installieren-schritte li, .installieren-felder label) { min-width: 0; }
-.installieren-einstieg { max-width: 64ch; margin: 0 0 var(--abstand-6); color: var(--text-leise); line-height: 1.6; }
 
 /* Direkt installieren. Die Kachel trägt im HTML "hidden" und wird erst
    durch beforeinstallprompt eingeblendet; ohne die [hidden]-Zeile schlug
@@ -30,7 +29,6 @@
 .installieren-symbol svg { display: block; width: 20px; height: 20px; }
 .installieren-symbol:has(svg) { padding: 3px; }
 .installieren-original-icon { width: 25px; height: 30px; object-fit: contain; display: inline-block; vertical-align: middle; margin: 0 var(--abstand-1); background: var(--flaeche); border-radius: var(--radius-marke); }
-.installieren-hinweis { margin-top: var(--abstand-4); padding: var(--abstand-3) var(--abstand-4); border-radius: var(--radius-steuer); background: var(--flaeche-ruhig); color: var(--text-leise); font-size: .9rem; line-height: 1.5; }
 .installieren-quellenlink { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--abstand-3); color: var(--text); font-weight: var(--gewicht-stark); }
 
 /* Weitere Anleitungen */

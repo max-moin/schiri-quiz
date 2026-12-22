@@ -86,7 +86,7 @@ test("Ausruestungsanfragen stehen mit unter den eigenen Vorgaengen", () => {
 });
 
 test("die Uebersicht bleibt kurz und zeigt Fall und Verlauf erst im Eintrag", () => {
-  assert.match(html, /Deine Rückmeldungen, Vorschläge und Anfragen/);
+  assert.doesNotMatch(html, /Deine Rückmeldungen, Vorschläge und Anfragen/);
   assert.doesNotMatch(html, /eine Nachricht des Obmanns an dich ist das nicht/);
   assert.match(js, /Das hast du geschildert/);
   assert.match(js, /textContent = "Verlauf"/);
