@@ -206,7 +206,7 @@ function bestaetigeDuellSchliessen(code) {
   return new Promise((resolve) => {
     const dialog = document.createElement("dialog");
     dialog.className = "duell-dialog";
-    dialog.innerHTML = `<div class="duell-dialog-kopf"><h2>Duell ${esc(code)} schließen?</h2><button type="button" aria-label="Schließen" data-abbrechen>×</button></div>
+    dialog.innerHTML = `<div class="duell-dialog-kopf"><h2>Duell ${esc(code)} schließen?</h2><button type="button" class="x-knopf" aria-label="Schließen" data-abbrechen>×</button></div>
       <p>Danach kann niemand mehr antworten. Die Auswertung bleibt noch 30 Tage erreichbar.</p>
       <div class="duell-dialog-aktionen"><button type="button" data-abbrechen>Behalten</button><button type="button" class="gefahr" data-bestaetigen>Duell schließen</button></div>`;
     document.body.append(dialog);

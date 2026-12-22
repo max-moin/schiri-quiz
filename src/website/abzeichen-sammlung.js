@@ -20,7 +20,7 @@ export function zeichneAbzeichenSammlung(doc,serie){
   knopf.setAttribute('aria-label',`${b.titel} – ${b.datenFehlen?'Statistik nicht verfügbar':b.verdient?'erreicht':'noch nicht erreicht'}`);knopf.setAttribute('aria-haspopup','dialog');
   const bild=doc.createElement('img');bild.src=`bilder/abzeichen/${b.id}.webp`;bild.alt='';bild.width=256;bild.height=256;bild.loading='lazy';knopf.append(bild);
   knopf.addEventListener('click',()=>{
-   ausloeser=knopf;const schliessen=el(doc,'button','abzeichen-schliessen','×');schliessen.type='button';schliessen.autofocus=true;schliessen.setAttribute('aria-label','Schließen');schliessen.addEventListener('click',()=>dialog.close());
+   ausloeser=knopf;const schliessen=el(doc,'button','abzeichen-schliessen x-knopf','×');schliessen.type='button';schliessen.autofocus=true;schliessen.setAttribute('aria-label','Schließen');schliessen.addEventListener('click',()=>dialog.close());
    const titel=el(doc,'h2','',b.titel);titel.id='abzeichen-dialog-titel';
    const motiv=bild.cloneNode();motiv.loading='eager';motiv.className=b.verdient?'abzeichen-dialog-bild':'abzeichen-dialog-bild nicht-verdient';
    const stand=el(doc,'p','abzeichen-status',b.datenFehlen?'Zusätzliche Statistik gerade nicht verfügbar':b.verdient?'Erreicht':'Noch nicht erreicht');

@@ -249,9 +249,7 @@
   background: var(--flaeche); color: var(--fg-tinte); box-shadow: 0 20px 65px rgba(0,0,0,.24); }
 .fg-dialog::backdrop { background: rgba(15, 23, 18, .58); }
 .fg-dialog h2 { margin: 0 44px 8px 0; font-size: 1.25rem; }
-.fg-dialog-schliessen { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px;
-  border: 0; border-radius: 50%; background: var(--flaeche-ruhig); color: var(--fg-tinte);
-  font: inherit; font-size: 1.55rem; cursor: pointer; }
+.fg-dialog-schliessen { position: absolute; top: 12px; right: 12px; } /* Aussehen: stil/x-knopf.css */
 .fg-dialog-hinweis { margin: 0 0 14px; color: var(--fg-leise); line-height: 1.5; }
 .fg-dialog-auswahl { border: 1px solid var(--fg-linie); border-radius: var(--radius-steuer);
   padding: 5px 12px 10px; margin: 0; }
