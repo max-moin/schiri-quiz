@@ -35,15 +35,23 @@ function zeigeSerie(e){
  if(!letzte||!ziel)return;
  e.preventDefault();
  const el=(t,k,x)=>{const n=document.createElement(t);if(k)n.className=k;if(x!==undefined)n.textContent=x;return n;};
+ const wochen=n=>`${n} ${n===1?'Woche':'Wochen'}`;
+ const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${p}</svg>`;
  const d=el('dialog','quiz-serie-dialog');d.setAttribute('aria-labelledby','quiz-serie-titel');
- const kopf=el('div','quiz-konto-kopf'),h=el('h2','','🔥 Deine Wochenserie');h.id='quiz-serie-titel';
- const zu=el('button','quiz-x');zu.type='button';zu.setAttribute('aria-label','Schließen');
- zu.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"></path></svg>';
+ const kopf=el('div','quiz-fenster-kopf'),h=el('h2','','Deine Wochenserie');h.id='quiz-serie-titel';
+ const zu=el('button','x-knopf');zu.type='button';zu.setAttribute('aria-label','Wochenserie schließen');
  kopf.append(h,zu);
- const zahlen=el('div','quiz-serie-zahlen');
- for(const [z,t] of [[letzte.serie,'in Folge'],[letzte.beste,'längste'],[letzte.abgeschlossen,'geschafft']]){const k=el('div','quiz-serie-zahl');k.append(el('strong','',String(z)),el('span','',t));zahlen.append(k);}
+ // Max 22.12.: drei gleiche Kacheln mit Zahl und einem Wort waren schwer zu
+ // lesen. Deshalb: die laufende Serie gross als Satz, darunter zwei Zeilen
+ // mit eigenem Symbol und ganzem Begriff.
+ const held=el('div','quiz-serie-held');
+ held.append(el('span','quiz-serie-flamme','🔥'),el('strong','',String(letzte.serie)),el('span','',`${letzte.serie===1?'Woche':'Wochen'} in Folge`));
+ held.firstChild.setAttribute('aria-hidden','true');
+ const zeile=(symbol,text,wert)=>{const z=el('div','quiz-serie-zeile');const i=el('span','quiz-serie-symbol');i.innerHTML=svg(symbol);z.append(i,el('span','',text),el('strong','',wert));return z;};
+ const rekord=zeile('<path d="M8 4h8v5a4 4 0 0 1-8 0z"></path><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"></path>','Längste Serie',wochen(letzte.beste));
+ const gesamt=zeile('<circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.7 2.7L16 9.8"></path>','Insgesamt geschafft',wochen(letzte.abgeschlossen));
  const mehr=el('a','quiz-serie-mehr','Mehr zu deiner Serie');mehr.href=ziel.href;
- d.append(kopf,zahlen,mehr);document.body.append(d);
+ d.append(kopf,held,rekord,gesamt,mehr);document.body.append(d);
  zu.addEventListener('click',()=>d.close());d.addEventListener('click',ev=>{if(ev.target===d)d.close();});
  d.addEventListener('close',()=>{d.remove();ziel.focus();},{once:true});d.showModal();
 }

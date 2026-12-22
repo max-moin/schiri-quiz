@@ -1,0 +1,55 @@
+/* ============================================================
+   X-Knopf: der eine Schliessen-Knopf fuer Fenster (22.12.2026)
+   ------------------------------------------------------------
+   Max: Schliessen ist immer ein X, nie ein Wort. Rund, kraeftig,
+   mittelgross - nicht winzig, nicht klobig. Ueberall gleich.
+
+   Verwendung: <button class="x-knopf" aria-label="… schließen">
+   Der Inhalt (×, ✕ oder ein altes SVG) wird ausgeblendet, das X
+   zeichnet der Knopf selbst. Alte Klassen duerfen daneben stehen
+   (z. B. fuer die Position); "button.x-knopf" gewinnt beim Aussehen.
+   Die Striche sind Rasterelemente statt absolut positioniert, damit
+   auch absolut platzierte Knoepfe sie richtig zentrieren.
+   ============================================================ */
+
+button.x-knopf {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--text);
+  font-size: 0;
+  line-height: 0;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+button.x-knopf > * { display: none; }
+
+button.x-knopf::before,
+button.x-knopf::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 20px;
+  height: 3.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+button.x-knopf::after { transform: rotate(-45deg); }
+
+button.x-knopf:hover { filter: brightness(0.94); }
+
+button.x-knopf:focus-visible {
+  outline: 3px solid var(--blau-dunkel);
+  outline-offset: 2px;
+}

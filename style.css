@@ -3160,35 +3160,7 @@ body.melde-dialog-offen {
 /* 22.12.2026, Max: "das X ist so klein ... muss fetter sein und groesser."
    Bewusst nur das X, kein Wort daneben: das versteht jeder. 48 px Kreis,
    kraeftiger Strich. */
-.melde-schliessen {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 48px;
-  width: 48px;
-  height: 48px;
-  margin: -4px -6px 0 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--marke-lighter);
-  color: var(--text);
-  cursor: pointer;
-  transition: background 0.15s;
-}
-
-.melde-schliessen:hover { background: var(--border); }
-.melde-schliessen:focus-visible {
-  outline: 3px solid var(--karte-gelb);
-  outline-offset: 1px;
-}
-.melde-schliessen svg {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
-  stroke-linecap: round;
-}
+/* .melde-schliessen: Aussehen kommt seit 22.12.2026 aus stil/x-knopf.css. */
 
 .melde-karte h2 {
   margin: 0;
@@ -3196,12 +3168,6 @@ body.melde-dialog-offen {
   font-size: 1.05rem;
 }
 
-.melde-einleitung {
-  margin: 8px 0 14px;
-  color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
 
 .melde-kategorien {
   margin: 0 0 var(--abstand-3);
@@ -3352,8 +3318,7 @@ body.melde-dialog-offen {
     padding: 16px 16px 18px;
   }
 
-  .melde-einleitung { margin-top: 4px; }
-}
+  }
 
 .melde-text:focus-visible {
   outline: 3px solid var(--karte-gelb);

@@ -204,16 +204,10 @@
       kopf.className = "melde-kopf";
       const schliessenKnopf = document.createElement("button");
       schliessenKnopf.type = "button";
-      schliessenKnopf.className = "melde-schliessen";
+      // Einheitlicher X-Knopf (stil/x-knopf.css); melde-schliessen nur als Anker.
+      schliessenKnopf.className = "melde-schliessen x-knopf";
       schliessenKnopf.setAttribute("aria-label", "Rückmeldung schließen");
-      // Max am 22.12.2026: nur ein X, aber gross und kraeftig - kein Wort.
-      schliessenKnopf.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-        + '<path d="M6 6l12 12M18 6 6 18"></path></svg>';
       kopf.append(titel, schliessenKnopf);
-
-      const einleitung = document.createElement("p");
-      einleitung.className = "melde-einleitung";
-      einleitung.textContent = "Geht mit deinem Namen an den Obmann.";
 
       const gruppe = document.createElement("fieldset");
       gruppe.className = "melde-kategorien";
@@ -299,7 +293,7 @@
       eingabe.hidden = true;
       eingabe.append(textLabel, text, zaehler, aktionen);
 
-      karte.append(kopf, einleitung, gruppe, hinweis, eingabe);
+      karte.append(kopf, gruppe, hinweis, eingabe);
       overlay.appendChild(karte);
       document.body.appendChild(overlay);
 

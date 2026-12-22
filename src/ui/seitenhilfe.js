@@ -53,7 +53,7 @@ export function montiereSeitenhilfe({ anmeldung = globalThis.SchiriSeitenAnmeldu
   function hilfeOeffnen() {
     tour = null; entfernen();
     const d = neuesDialog();
-    d.append(button('×', 'Hilfe schließen', schliessen)); d.firstChild.className = 'seitenhilfe-schliessen';
+    d.append(button('×', 'Hilfe schließen', schliessen)); d.firstChild.className = 'seitenhilfe-schliessen x-knopf';
     const h = el('h2', SEITENHILFE[seite].titel); h.id = 'seitenhilfe-titel'; d.append(h);
     for (const s of SEITENHILFE[seite].schritte) {
       d.append(el('h3', s.titel), el('p', s.text));
@@ -136,7 +136,7 @@ export function montiereSeitenhilfe({ anmeldung = globalThis.SchiriSeitenAnmeldu
     const d = neuesDialog('seitenhilfe-tour');
     const spot = el('div'); spot.className = 'seitenhilfe-spot'; spot.setAttribute('aria-hidden', 'true');
     const karte = el('div'); karte.className = 'seitenhilfe-karte';
-    const zu = button('×', 'Tour beenden', schliessen); zu.className = 'seitenhilfe-schliessen';
+    const zu = button('×', 'Tour beenden', schliessen); zu.className = 'seitenhilfe-schliessen x-knopf';
     const schritte = tourSchritte(tour.art, tour.seite);
     const zaehler = el('p', `${tour.index + 1} / ${schritte.length} · ${SEITENHILFE[s.seite].titel}`); zaehler.className = 'seitenhilfe-zaehler';
     const h = el('h2', s.titel); h.id = 'seitenhilfe-titel'; h.tabIndex = -1;

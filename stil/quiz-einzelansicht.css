@@ -2,7 +2,7 @@
    Wochenquiz: eine Frage pro Bildschirm (22.12.2026)
    ------------------------------------------------------------
    Schlanker Kopf, Fragenleiste mit Kacheln, feste Aktionsleiste.
-   Logik: src/features/quiz-einzelansicht.js, src/ui/quiz-konto.js.
+   Logik: src/features/quiz-einzelansicht.js, src/ui/quiz-hilfemenue.js, Schliessen: stil/x-knopf.css.
    Blau bleibt der Hauptaktion des Wochenquiz vorbehalten, der Kopf
    bleibt Anthrazit. Haken und Kreuz tragen den Status zusaetzlich
    zur Farbe (Rot-Gruen-Schwaeche).
@@ -87,32 +87,39 @@
   font-size: 1rem;
 }
 
-.quiz-konto-knopf {
+/* Fragezeichen statt Initialen (Max 22.12.): es sagt, was dahinter liegt.
+   Rasterzentriert, damit das Zeichen nicht am Rand haengt. */
+.quiz-hilfe-knopf {
+  display: inline-grid;
+  place-items: center;
   flex: 0 0 48px;
   width: 48px;
   height: 48px;
+  padding: 0;
   border: 1px solid var(--text-auf-dunkel);
   border-radius: 50%;
   background: var(--marke-hell);
   color: var(--flaeche);
   font: inherit;
-  font-size: 0.95rem;
+  font-family: var(--font-titel);
+  font-size: 1.35rem;
   font-weight: var(--gewicht-titel);
+  line-height: 1;
   cursor: pointer;
 }
 
-.quiz-konto-knopf[hidden] { display: none; }
-
-.quiz-konto-knopf:focus-visible,
+.quiz-hilfe-knopf:focus-visible,
 .kopf-schlank .heim-knopf:focus-visible {
   outline: 3px solid var(--karte-gelb);
   outline-offset: 2px;
 }
 
-/* Im Einzelmodus stehen Name und Hilfe im Kontomenue. */
+/* Hilfe steckt im Fragezeichen; der freistehende Hilfe-Knopf entfaellt. */
+main .seiten-werkzeuge { display: none; }
+
+/* Im Einzelmodus: kein Namensschild, kein Sammel-Absenden. */
 body.quiz-einzel #angemeldet-leiste,
-body.quiz-einzel #sammel-absenden-wrap,
-body.quiz-einzel.quiz-konto-da .seiten-werkzeuge {
+body.quiz-einzel #sammel-absenden-wrap {
   display: none;
 }
 
@@ -222,10 +229,12 @@ body.quiz-einzel .historie-start-button {
   bottom: 0;
   z-index: 40;
   padding: var(--abstand-2) var(--abstand-3) max(var(--abstand-3), env(safe-area-inset-bottom));
-  background: var(--flaeche);
-  border-top: 1px solid var(--border);
-  box-shadow: var(--shadow-hover);
+  /* Keine Flaeche (Max 22.12.): zwischen den Knoepfen bleibt der Inhalt
+     sichtbar und antippbar. Die Knoepfe tragen selbst einen Schatten. */
+  pointer-events: none;
 }
+
+.quiz-aktionsleiste > * { pointer-events: auto; }
 
 .quiz-aktionsleiste[hidden] { display: none; }
 
@@ -247,6 +256,7 @@ body.quiz-einzel .historie-start-button {
   font: inherit;
   font-size: 1.05rem;
   font-weight: var(--gewicht-titel);
+  box-shadow: var(--shadow-hover);
   cursor: pointer;
 }
 
@@ -264,6 +274,7 @@ body.quiz-einzel .historie-start-button {
   border-radius: var(--radius-steuer);
   background: var(--flaeche);
   color: var(--text);
+  box-shadow: var(--shadow-hover);
   cursor: pointer;
 }
 
@@ -293,6 +304,7 @@ body.quiz-einzel .historie-start-button {
   border-radius: var(--radius-sm);
   background: var(--red-light);
   color: var(--red);
+  box-shadow: var(--shadow-hover);
 }
 
 .quiz-aktionshinweis[hidden] { display: none; }
@@ -312,8 +324,8 @@ body.quiz-einzel .historie-start-button {
   font-size: 0.9rem;
 }
 
-/* ---------- Kontomenue und Serienfenster ---------- */
-.quiz-konto-menue,
+/* ---------- Hilfe-Menue und Serienfenster ---------- */
+.quiz-hilfe-menue,
 .quiz-serie-dialog {
   width: min(92vw, 380px);
   padding: var(--abstand-5);
@@ -324,97 +336,115 @@ body.quiz-einzel .historie-start-button {
   box-shadow: var(--shadow-hover);
 }
 
-.quiz-konto-menue::backdrop,
+.quiz-hilfe-menue::backdrop,
 .quiz-serie-dialog::backdrop {
   background: rgba(15, 23, 42, 0.55);
 }
 
-.quiz-konto-kopf {
+.quiz-fenster-kopf {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--abstand-3);
-  margin-bottom: var(--abstand-2);
+  margin-bottom: var(--abstand-4);
 }
 
-.quiz-konto-kopf h2 {
+.quiz-fenster-kopf h2 {
   margin: 0;
   font-family: var(--font-titel);
-  font-size: 1.15rem;
+  font-size: 1.2rem;
 }
 
-/* Max: nur ein X, aber gross und kraeftig. */
-.quiz-x {
-  display: inline-flex;
+/* Kacheln wie im Feedback-Fenster: Symbol oben, Wort darunter. */
+.quiz-hilfe-kacheln {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--abstand-2);
+}
+
+.quiz-hilfe-kachel {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex: 0 0 48px;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--marke-lighter);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.quiz-x svg {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-.quiz-konto-eintrag {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: 52px;
-  margin-top: var(--abstand-2);
-  padding: 0 var(--abstand-4);
+  gap: var(--abstand-2);
+  min-height: 104px;
+  padding: var(--abstand-3);
   border: 1.5px solid var(--border);
-  border-radius: var(--radius-steuer);
+  border-radius: var(--radius-sm);
   background: var(--flaeche);
   color: var(--text);
   font: inherit;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: var(--gewicht-stark);
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
 
-.quiz-serie-zahlen {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--abstand-2);
-  margin: var(--abstand-3) 0;
-}
+.quiz-hilfe-kachel:hover { border-color: var(--blau); background: var(--blau-hell); }
 
-.quiz-serie-zahl {
-  padding: var(--abstand-3) var(--abstand-2);
-  border-radius: var(--radius-sm);
-  background: var(--marke-lighter);
-  text-align: center;
-}
-
-.quiz-serie-zahl strong {
+.quiz-hilfe-kachel-symbol svg,
+.quiz-serie-symbol svg {
   display: block;
-  font-family: var(--font-titel);
-  font-size: 1.8rem;
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.quiz-serie-zahl span {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.quiz-serie-mehr {
-  color: var(--text);
+.quiz-serie-held {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--abstand-2);
+  margin-bottom: var(--abstand-4);
+  padding: var(--abstand-4);
+  border-radius: var(--radius-sm);
+  background: var(--karte-gelb-hell);
+  font-size: 1.05rem;
   font-weight: var(--gewicht-stark);
 }
+
+.quiz-serie-held strong {
+  font-family: var(--font-titel);
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.quiz-serie-flamme { font-size: 1.8rem; }
+
+.quiz-serie-zeile {
+  display: flex;
+  align-items: center;
+  gap: var(--abstand-3);
+  padding: var(--abstand-3) var(--abstand-1);
+  border-bottom: 1px solid var(--border);
+  font-size: 1rem;
+}
+
+.quiz-serie-zeile span:nth-child(2) { flex: 1; }
+.quiz-serie-symbol { color: var(--muted); }
+.quiz-serie-symbol svg { width: 26px; height: 26px; }
+
+/* Ein Knopf, kein blosser Link - ruhig, aber eindeutig antippbar. */
+.quiz-serie-mehr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin-top: var(--abstand-4);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-steuer);
+  color: var(--text);
+  font-weight: var(--gewicht-stark);
+  text-decoration: none;
+}
+
+.quiz-serie-mehr:hover { background: var(--flaeche-ruhig); }
 
 /* ---------- Tablet und Desktop ---------- */
 @media (min-width: 700px) {

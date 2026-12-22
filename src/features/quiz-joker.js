@@ -14,7 +14,7 @@
    const vorher=document.activeElement,d=el('dialog','quiz-joker-dialog'),titelId='quiz-joker-titel-'+(++dialogNummer);d.setAttribute('aria-labelledby',titelId);
    const h=el('h2','','Noch eine Chance?');h.id=titelId;
    const text=el('p','','Deine Erstantwort ist nicht richtig. Die Lösung bleibt verborgen. Mit einem Joker kannst du einmal neu antworten. Ein richtiger zweiter Versuch zählt voll.');
-   const x=el('button','quiz-joker-x','×');x.type='button';x.setAttribute('aria-label','Schließen und später entscheiden');x.autofocus=true;
+   const x=el('button','quiz-joker-x x-knopf','×');x.type='button';x.setAttribute('aria-label','Schließen und später entscheiden');x.autofocus=true;
    const ja=el('button','quiz-joker-primaer','Joker einsetzen'),nein=el('button','quiz-joker-neben','Ohne Joker · Lösung zeigen');ja.type=nein.type='button';
    let wahl='spaeter';ja.onclick=()=>{wahl='joker';d.close();};nein.onclick=()=>{wahl='aufloesen';d.close();};x.onclick=()=>d.close();
    d.append(x,h,text,ja,nein);document.body.append(d);d.addEventListener('close',()=>{d.remove();if(vorher?.isConnected)vorher.focus();resolve(wahl);},{once:true});d.showModal();
@@ -64,7 +64,7 @@
     beschriften();if(b.hidden)return;
     const aktuell=vorgang(frage.id);
     const vorher=document.activeElement,d=el('dialog','quiz-joker-dialog'),tid='quiz-joker-inventar-'+(++dialogNummer);d.setAttribute('aria-labelledby',tid);
-    const x=el('button','quiz-joker-x','×');x.type='button';x.autofocus=true;x.setAttribute('aria-label','Jokerauswahl schließen');x.onclick=()=>d.close();
+    const x=el('button','quiz-joker-x x-knopf','×');x.type='button';x.autofocus=true;x.setAttribute('aria-label','Jokerauswahl schließen');x.onclick=()=>d.close();
     const h=el('h2','','Deine Joker');h.id=tid;
     const info=el('p','quiz-joker-klein','Öffnen kostet keinen Joker. Ein Einsatz ist einmalig.');info.setAttribute('role','status');d.append(x,h,info);
     const zeile=(typ,titel,grund,aktionFn)=>{const a=el('button','quiz-joker-auswahl',`${titel} · ${Number(stand?.bestand?.[typ])||0}`);a.type='button';const hinweis=el('p','quiz-joker-klein',grund);hinweis.id=tid+'-'+typ;a.setAttribute('aria-describedby',hinweis.id);a.disabled=!aktionFn||!stand?.bestand?.[typ];if(aktionFn)a.onclick=async()=>{a.disabled=true;try{await aktionFn();await laden();beschriften();d.close();}catch(e){info.textContent=e.message||'Joker konnte nicht eingesetzt werden.';a.disabled=false;}};d.append(a,hinweis);};

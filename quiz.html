@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="stil/quiz-joker.css" />
   <link rel="stylesheet" href="stil/quiz-einzelansicht.css" />
+  <link rel="stylesheet" href="stil/x-knopf.css" />
   <link rel="stylesheet" href="stil/video-player.css" />
   <link rel="stylesheet" href="stil/flexible-answers.css" />
   <link rel="stylesheet" href="stil/wochen-entscheidung.css" />
@@ -21,7 +22,7 @@
 <body>
   <!-- Schlanker Kopf (22.12.2026, Max: "der Kopf muss schlanker werden").
        Eine Zeile: Haus zurück zu Training, Titel mit Fortschrittsbalken,
-       Flamme der Wochenserie, Kontoknopf mit Hilfe und "Problem melden".
+       Flamme der Wochenserie, Fragezeichen mit Hilfe und "Problem melden".
        Die Zahl "x von y beantwortet" bleibt für Vorleseprogramme erhalten,
        sichtbar ist nur der Balken. -->
   <header class="kopf kopf-schlank" id="kopf">
@@ -30,7 +31,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M4 11.5 12 5l8 6.5"></path>
           <path d="M6.5 10v9h11v-9"></path>
-          <path d="M10.5 19v-5h3v5"></path>
         </svg>
         <span class="heim-knopf-wort">Training</span>
       </a>
@@ -48,7 +48,7 @@
         </div>
       </div>
       <a class="quiz-serienzaehler" id="quiz-serienzaehler" href="meine-statistik.html#meine-wochenserie" hidden><span aria-hidden="true">🔥</span><span data-serienzahl></span></a>
-      <button id="quiz-konto-knopf" class="quiz-konto-knopf" type="button" aria-haspopup="dialog" hidden></button>
+      <button id="quiz-hilfe-knopf" class="quiz-hilfe-knopf" type="button" aria-haspopup="dialog" aria-label="Hilfe und Problem melden">?</button>
     </div>
   </header>
 
@@ -385,7 +385,7 @@
     <div class="erklaerung-popup" role="dialog" aria-modal="true" aria-labelledby="erklaerung-titel">
       <div class="erklaerung-kopf">
         <h3 id="erklaerung-titel">Warum ist das richtig? 💡</h3>
-        <button id="erklaerung-schliessen-button" class="erklaerung-schliessen-button" type="button" aria-label="Schließen">✕</button>
+        <button id="erklaerung-schliessen-button" class="erklaerung-schliessen-button x-knopf" type="button" aria-label="Schließen">✕</button>
       </div>
       <div id="erklaerung-inhalt" class="erklaerung-inhalt">
         <p class="erklaerung-lade-hinweis"><span class="spinner"></span> Einen Moment, die Erklärung wird erstellt ...</p>
@@ -497,7 +497,7 @@
   <script src="src/features/frage-melden.js"></script>
   <script src="src/features/quiz-joker.js"></script>
   <script src="src/features/quiz-einzelansicht.js"></script>
-  <script src="src/ui/quiz-konto.js"></script>
+  <script src="src/ui/quiz-hilfemenue.js"></script>
   <script src="app.js"></script>
   <script type="module" src="src/website/quiz-serienzaehler.js"></script>
 
