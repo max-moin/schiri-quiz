@@ -22,11 +22,10 @@
 //  jedes Wischen zum Scrollen den Schiri mitbewegen. Nach dem Prüfen schließt
 //  das Vollbild, die Auflösung steht wieder auf der normalen, scrollbaren Seite.
 // ============================================================
-import {Q, DIAGONALE, erzeugeSzene, bewerte, karte, bewerteAssistent, deckungsschatten, mix, klemme} from "./stellungsspiel-logik.js";
+import {Q, DIAGONALE, erzeugeSzene, bewerte, karte, bewerteAssistent, deckungsschatten, startIdeal, beschreibung, mix, klemme} from "./stellungsspiel-logik.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const RUNDE = 5;
-const LAUFEND = ["Aufbau", "Angriff", "Konter", "Flügel"];
 export const GRUENDE = ["Zu weit weg", "Zu nah dran", "Andere Seite", "Zu weit hinten", "Zu weit vorn", "Sicht verdeckt", "Assistenten falsch"];
 const HOCHKANT = "(max-width: 640px) and (orientation: portrait)";
 
@@ -51,7 +50,7 @@ const GERUEST = `
   <ol class="tp-schritte" data-st="schritte" aria-label="Fortschritt der Runde">${"<li></li>".repeat(RUNDE)}</ol>
   <p class="tp-anweisung" data-st="anweisung" aria-live="polite"></p>
   <div class="tp-feld">
-    <svg data-st="platz" role="img" aria-label="Spielfeld von oben. Gelb greift an, Weiß verteidigt, der Schiri ist schwarz.">
+    <svg data-st="platz" role="img" aria-label="Spielfeld von oben. Gelb greift an, Hellblau verteidigt, der Schiri ist schwarz.">
       <defs>
         <marker id="tp-spitze" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path class="tp-spitze" d="M0 0L10 5L0 10z" /></marker>
         <clipPath id="tp-feldrand"><rect width="105" height="68" /></clipPath>
@@ -79,8 +78,8 @@ const GERUEST = `
         <g data-st="assistenten"></g>
       </g>
     </svg>
-    <button type="button" class="tp-start" data-st="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg><span data-st="start-text">Szene abspielen</span></button>
   </div>
+  <button type="button" class="tp-start" data-st="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg><span data-st="start-text">Szene abspielen</span></button>
   <div class="tp-aktionen" data-st="aktionen" hidden>
     <button type="button" class="tp-knopf-neben" data-st="neben">Nochmal ansehen</button>
     <button type="button" class="tp-knopf" data-st="haupt">Stellung prüfen</button>
@@ -98,6 +97,7 @@ const GERUEST = `
       <li><i class="tp-legende-gut"></i>Alle Regeln erfüllt</li>
       <li><i class="tp-legende-knapp"></i>Knapp daneben</li>
       <li data-st="legende-schatten"><i class="tp-legende-schatten"></i>Deckungsschatten</li>
+      <li data-st="legende-start"><i class="tp-legende-start"></i>Guter Platz zu Beginn</li>
       <li data-st="legende-diag"><i class="tp-legende-diag"></i>Diagonale</li>
       <li data-st="legende-ar"><i class="tp-legende-ar"></i>Richtige Höhe der Assistenten</li>
     </ul>
@@ -204,6 +204,7 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     male(s.ang, "tp-ang");
     male(s.abw, "tp-abw");
     const [bx, by] = T(lage(s.ball, t));
+    el("circle", {cx: bx, cy: by, r: 2.4, class: "tp-ball-hof"}, g);
     el("circle", {cx: bx, cy: by, r: .95, class: "tp-ball"}, g);
   }
 
@@ -284,6 +285,10 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
       // Eine Gruppe mit gemeinsamer Deckkraft: Überlappende Keile werden nicht dunkler.
       const schatten = el("g", {"clip-path": "url(#tp-feldrand)", class: "tp-schatten"}, l);
       for (const keil of deckungsschatten(st.szene, 30, 25)) el("path", {d: "M" + keil.map((q) => T(q).join(" ")).join("L") + "z"}, schatten);
+    }
+    if (b.liste.some((r) => r.id === "erreichbar") && st.schiri) {
+      const [x, y] = T(startIdeal(st.szene, st.schiri));
+      el("circle", {cx: x, cy: y, r: 2.2, class: "tp-startplatz"}, l);
     }
     if (b.liste.some((r) => r.id === "diagonale")) {
       const [a, e] = DIAGONALE.map(T);
@@ -376,6 +381,7 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     }));
     $("legende-diag").hidden = !b.liste.some((r) => r.id === "diagonale");
     $("legende-schatten").hidden = !b.liste.some((r) => r.id === "sicht");
+    $("legende-start").hidden = !b.liste.some((r) => r.id === "erreichbar");
     $("legende-ar").hidden = s.allein;
     $("widerspruch").hidden = raster.best.punkte >= 85;
     const regeln = b.liste.map(regelZeile);
@@ -472,16 +478,12 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     $("start").classList.toggle("tp-start-klein", st.phase === "geprueft");
     $("start-text").textContent = st.phase === "geprueft" ? "Nochmal ansehen" : "Szene abspielen";
 
-    $("anweisung").textContent = {
-      start: s.art === "Rudel" ? "Ein Pass, dann ein Foul. Schau dir an, wer zum Foulort läuft."
-        : s.allein ? "Schau dir an, wohin der Ball läuft. Danach tippst du, wo der Schiri steht. Die Assistenten zeigen hier nur Aus an."
-        : "Schau dir an, wohin der Ball läuft. Danach setzt du den Schiri und ziehst die beiden Fähnchen auf die richtige Höhe.",
-      laeuft: "Die Szene läuft …",
-      stellen: st.schiri ? (s.allein ? "Zum Verschieben irgendwo im Feld ziehen. Passt es? Dann prüfen." : "Fähnchen auf die richtige Höhe ziehen, auch über die gestrichelte Linie am Rand. Dann prüfen.")
-        : s.art === "Rudel" ? "Die Spieler laufen zusammen. Wo stehst du jetzt? Tippe aufs Feld."
-          : (LAUFEND.includes(s.art) ? "Wo stehst du in diesem Moment? Tippe aufs Feld." : "Wo stehst du jetzt? Tippe aufs Feld."),
-      geprueft: (letzte ? `Runde geschafft: ${summe} von ${RUNDE * 100} Punkten. ` : "") + "Gelb zeigt, wo alle Regeln erfüllt sind. Passt das? Unter dem Feld gibst du deine Einschätzung ab.",
-    }[st.phase];
+    // Über dem Feld steht, worum es in der Szene geht, keine Bedienhinweise
+    // (Max, 22.12.). Nur solange der Schiri fehlt, kommt die Frage dazu.
+    const worum = beschreibung(s);
+    $("anweisung").textContent = st.phase === "geprueft"
+      ? (letzte ? `Runde geschafft: ${summe} von ${RUNDE * 100} Punkten. ` : "") + "Gelb zeigt, wo alle Regeln erfüllt sind."
+      : st.phase === "stellen" && !st.schiri ? worum + " Wo stehst du jetzt? Tippe aufs Feld." : worum;
   }
 
   // ---------- Eingaben ----------

@@ -102,19 +102,18 @@
 /* ---------- Spielfeld ---------- */
 .tp-feld { position: relative; overflow: hidden; border-radius: var(--radius-karte); }
 .tp-feld, .tp-feld * { -webkit-tap-highlight-color: transparent; }
-/* Großer Abspielknopf mitten auf dem Feld; nach dem Prüfen klein am unteren Rand. */
+/* Abspielknopf unter dem Feld (verdeckt nichts); nach dem Prüfen als Nebenknopf. */
 .tp-start {
-  position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
-  display: inline-flex; align-items: center; gap: var(--abstand-2);
-  min-height: 64px; padding: var(--abstand-3) var(--abstand-6) var(--abstand-3) var(--abstand-5);
-  border: 0; border-radius: var(--radius-pille); background: var(--flaeche); color: var(--marke-dunkel);
-  box-shadow: var(--shadow); font: inherit; font-size: 1.1rem; font-weight: var(--gewicht-stark); white-space: nowrap; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--abstand-2);
+  min-height: 56px; padding: var(--abstand-2) var(--abstand-5);
+  border: 1.5px solid transparent; border-radius: var(--radius-steuer); background: var(--flaeche); color: var(--marke-dunkel);
+  font: inherit; font-size: 1.05rem; font-weight: var(--gewicht-stark); white-space: nowrap; cursor: pointer;
 }
-.tp-start svg { width: 28px; height: 28px; fill: currentColor; }
+.tp-start svg { width: 24px; height: 24px; fill: currentColor; }
 .tp-start:hover { background: var(--karte-gelb-hell); }
 .tp-start[hidden] { display: none; }
-.tp-start.tp-start-klein { inset: auto auto var(--abstand-3) 50%; transform: translateX(-50%); min-height: 48px; font-size: 1rem; }
-.tp-start.tp-start-klein svg { width: 22px; height: 22px; }
+.tp-start.tp-start-klein { border-color: var(--marke-hell); background: transparent; color: var(--flaeche); }
+.tp-start.tp-start-klein:hover { border-color: var(--text-auf-dunkel); }
 
 /* ---------- Vollbild zum Abspielen und Stellen ---------- */
 html.tp-vollbild-offen { overflow: hidden; }
@@ -141,14 +140,16 @@ html.tp-vollbild-offen { overflow: hidden; }
 .tp-punkte { fill: var(--flaeche); opacity: .85; }
 .tp-spieler { stroke-width: .3; }
 .tp-ang { fill: var(--karte-gelb); stroke: var(--marke-dunkel); }
-.tp-abw { fill: var(--flaeche); stroke: var(--marke-dunkel); }
+.tp-abw { fill: var(--trikot-hellblau); stroke: var(--marke-dunkel); }
 .tp-nummer { font-size: 1.8px; font-weight: var(--gewicht-titel); pointer-events: none; }
 .tp-nummer.tp-ang { fill: var(--marke-dunkel); stroke: none; }
 .tp-nummer.tp-abw { fill: var(--marke-dunkel); stroke: none; }
-.tp-ball { fill: var(--flaeche); stroke: var(--marke-dunkel); stroke-width: .25; }
+.tp-ball { fill: var(--flaeche); stroke: var(--marke-dunkel); stroke-width: .3; }
+.tp-ball-hof { fill: none; stroke: var(--flaeche); stroke-width: .4; opacity: .85; }
 .tp-pfeil { stroke: var(--flaeche); stroke-width: .3; opacity: .7; }
 .tp-spitze { fill: var(--flaeche); }
-/* Schiri schwarz wie auf dem Platz (Rot gehört den Karten), Abwehr weiß. */
+/* Schiri schwarz wie auf dem Platz (Rot gehört den Karten), Abwehr hellblau,
+   damit der weiße Ball auffällt (Max, 22.12.). */
 .tp-schiri-hof { fill: var(--marke-dunkel); opacity: .3; }
 .tp-schiri { fill: var(--marke-dunkel); stroke: var(--flaeche); stroke-width: .45; }
 .tp-schiri-text { fill: var(--flaeche); font-size: 2.2px; font-weight: var(--gewicht-titel); pointer-events: none; }
@@ -161,6 +162,7 @@ html.tp-vollbild-offen { overflow: hidden; }
 .tp-schiene-rot { stroke: var(--red); }
 .tp-schiene-gelb { stroke: var(--karte-gelb); }
 .tp-schatten { fill: var(--marke-dunkel); opacity: .3; }
+.tp-startplatz { fill: none; stroke: var(--flaeche); stroke-width: .45; stroke-dasharray: 1 .8; }
 .tp-ar-stab { stroke: var(--flaeche); stroke-width: .3; }
 .tp-ar-person { fill: var(--marke-dunkel); stroke: var(--flaeche); stroke-width: .3; }
 .tp-ar-person.tp-grau { fill: var(--text-leise); }
@@ -204,6 +206,7 @@ html.tp-vollbild-offen { overflow: hidden; }
 .tp-legende-diag { border-top: 2px dashed var(--marke-hell); }
 .tp-legende-ar { border-top: 2px dashed var(--karte-gelb); }
 .tp-legende-schatten { background: var(--marke-dunkel); opacity: .45; }
+.tp-legende .tp-legende-start { width: 12px; height: 12px; border: 2px dashed var(--marke-hell); border-radius: 50%; }
 .tp-widerspruch { grid-column: 1 / -1; margin: 0; padding: var(--abstand-3); border-radius: var(--radius-steuer); background: var(--karte-gelb-hell); line-height: 1.5; }
 
 /* ---------- Rückmeldung: ein Tipp genügt ---------- */

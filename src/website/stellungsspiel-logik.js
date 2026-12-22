@@ -313,6 +313,15 @@ const geschehen = (s, spieler) => {
 
 function sichtRegel(s, p, ziele, worauf = "Ball") {
   const spieler = [...ende(s.ang), ...ende(s.abw)];
+  if (worauf === "Strafraum") {
+    // Ball direkt vor dem Assistenten: Er entscheidet dort, der Schiri schaut in
+    // den Strafraum (Max, 22.12.). Verdeckte Sicht kostet hier nur Punkte.
+    const summe = ziele.reduce((a, z) => a + z.gew, 0) || 1;
+    const anteil = ziele.filter(z => verdeckt(p, z.p, spieler, z.frei)).reduce((a, z) => a + z.gew, 0) / summe;
+    return {id: "sicht", weich: anteil < .5, name: "Freie Sicht in den Strafraum", gew: 20, wert: Math.round(100 - 70 * anteil),
+      text: (anteil > 0 ? "Ein Teil der Spieler im Strafraum ist von hier verdeckt. " : "Du siehst in den Strafraum, ohne dass jemand im Weg steht. ") + "Das Geschehen an der Seitenlinie hat der Assistent direkt vor sich; für dich zählt der Blick in den Strafraum.",
+      quelle: Q.lb69 + "; " + Q.lb116 + "; " + Q.praxis, art: "dfb"};
+  }
   const haupt = verdeckt(p, ziele[0].p, spieler, ziele[0].frei);
   const rest = ziele.slice(1).filter(z => verdeckt(p, z.p, spieler, z.frei)).reduce((a, z) => a + z.gew, 0) / (ziele.slice(1).reduce((a, z) => a + z.gew, 0) || 1);
   // Ball verdeckt: harter Fehler. Nur ein Teil des Geschehens verdeckt: kostet
@@ -364,6 +373,29 @@ function regeln(s, p) {
   out.push({id: "weg", name: "Keinem im Weg", gew: 10, wert: rampe(naechster, .8, 2.2, 999, 1e9),
     text: "Gut zwei Meter Platz zu jedem Spieler, sonst stehst du im Laufweg.", quelle: Q.lb116, art: "dfb"});
 
+  if (s.bewegt || s.art === "Rudel") {
+    // Laufweg: wohin ein Spieler in den nächsten anderthalb Sekunden läuft.
+    // Dort stehen hieße, er rennt gleich in dich hinein (Max, 22.12.).
+    const imLaufweg = [...s.ang.slice(1), ...s.abw.slice(1)].some(b => {
+      const v = [b[2][0] - b[1][0], b[2][1] - b[1][1]];
+      if (Math.hypot(...v) < 1.5 || abst(b[2], ball) > 25) return false;
+      return aufSegment(p, b[2], [b[2][0] + v[0], b[2][1] + v[1]]) < 1.8;
+    });
+    out.push({id: "laufweg", name: "Nicht im Laufweg", gew: 12, wert: imLaufweg ? 15 : 100,
+      text: imLaufweg ? "Ein Spieler läuft genau auf dich zu (Pfeil): Gleich rennt er in dich hinein, oder du musst ausweichen." : "Kein Spieler läuft gerade in deine Richtung.",
+      quelle: Q.lb116 + "; " + Q.praxis, art: "dfb"});
+    if (!s.start) {
+      // Erreichbar: Ein Schiri ist nicht schneller als die Spieler. Gemessen wird
+      // vom nächsten guten Platz zu Beginn der Szene (Kreis in der Auflösung).
+      // Bei schnellem Spiel (Konter) läuft auch der Schiri weiter; dafür darf er
+      // dann hinter dem Ball bleiben (Regel "Mit dem Spiel").
+      const weit = abst(p, startIdeal(s, p)), reicht = Math.round(Math.max(16, abst(s.ball[0], s.ball[2]) + 2));
+      out.push({id: "erreichbar", name: "In der Zeit erreichbar", gew: 14, wert: rampe(weit, -1, 0, reicht, reicht + 12),
+        text: weit > reicht ? `Vom nächsten guten Platz zu Beginn der Szene (Kreis im Feld) sind es etwa ${Math.round(weit)} Meter. Das schafft ein Schiri in drei Sekunden nicht.` : "Von einem guten Platz zu Beginn der Szene (Kreis im Feld) kommst du hier rechtzeitig hin.",
+        quelle: Q.lb116 + "; " + Q.praxis, art: "zahl", zahl: `hier höchstens ${reicht} Meter vom nächsten guten Platz zu Beginn der Szene, etwa drei Sekunden Laufweg`});
+    }
+  }
+
   if (s.art === "Rudel") {
     out.push({id: "rudel", name: "Sofort hin", gew: 90, wert: rampe(dB, -1, 0, 6, 18),
       text: "Bei Rudelbildung verlässt du die Diagonale und bist schnell und nah vor Ort, um zu beruhigen. Bis 6 Meter gilt als nah.", quelle: Q.lb69 + "; " + Q.kreis, art: "zahl", zahl: "bis 6 Meter"});
@@ -407,12 +439,22 @@ function regeln(s, p) {
   // ---------- Laufendes Spiel: Aufbau, Angriff, Konter, Flügel ----------
   const aktiverAR = ball[0] > 52.5 ? [s.ar2, 70.6] : [s.ar1, -2.6];
   const ballRand = Math.min(ball[1], 68 - ball[1]);
+  // Ball im letzten Drittel direkt vor dem Assistenten: sein Bereich.
+  const vorDemAR = !s.allein && ball[0] > 80 && Math.abs(ball[1] - aktiverAR[1]) < 16;
 
+  if (vorDemAR) {
+    out.push({id: "abstand", name: "Abstand zum Ball", gew: 20, wert: rampe(dB, 5, 10, 28, 38),
+      text: "Vor dem Assistenten musst du nicht nah an den Ball: Wichtiger ist der Überblick über den Strafraum.",
+      quelle: Q.lb69 + "; " + Q.praxis, art: "zahl", zahl: "10 bis 28 Meter zum Ball"});
+    const imStrafraumAng = ende(s.ang).filter(q => q[0] > 88.5 && q[1] > 13.84 && q[1] < 54.16);
+    out.push(sichtRegel(s, p, [{p: ball, frei: 1, gew: .2}, ...imStrafraumAng.map(q => ({p: q, frei: .5, gew: .8 / (imStrafraumAng.length || 1)}))], "Strafraum"));
+  } else {
   out.push({id: "abstand", name: "Nah, aber nicht zu nah", gew: 20, wert: rampe(dB, 5, 10, 18, 28),
     text: dB > 18 ? "Zu weit weg: Aus der Entfernung wirkt eine Entscheidung nicht glaubwürdig, und Details im Zweikampf gehen verloren." : dB < 10 ? "Sehr nah: Der Blick wird eng (nur Füße, kein Oberkörper), und du stehst schnell im Weg." : "Nah genug für Präsenz und Akzeptanz, weit genug für den Überblick.",
     quelle: Q.lb116 + "; " + Q.lb69, art: "zahl", zahl: "10 bis 18 Meter zum Ball"});
 
   out.push(sichtRegel(s, p, [{p: ball, frei: 1, gew: .5}, ...geschehen(s, spieler)]));
+  }
 
   // Ohne Assistenten im letzten Drittel geht die Abseitslinie vor: Dann darf
   // man auch neben oder leicht vor dem Ball stehen.
@@ -460,7 +502,9 @@ function regeln(s, p) {
   // Drei Längszonen: Zone 1 an der Seitenlinie, Zone 2 Halbfeld, Zone 3 Mitte.
   const rand = Math.min(p[1], 68 - p[1]);
   const zoneNr = rand < 9 ? 1 : Math.abs(p[1] - 34) < 7 ? 3 : 2;
-  const kritisch = zoneNr === 1 && ball[0] > 60 && ballRand < 15 && (p[1] < 34) === (ball[1] < 34);
+  // Früher galt die Seitenlinie bei Ball tief auf derselben Seite als gut. Max (22.12.):
+  // läuferisch unrealistisch, und dort steht der Assistent. Deshalb nie mehr ideal.
+  const kritisch = false;
   out.push({id: "laengszone", name: ["", "Zone 1: Seitenlinie", "Zone 2: Halbfeld", "Zone 3: Mitte"][zoneNr], gew: 14,
     wert: zoneNr === 2 || kritisch ? 100 : zoneNr === 3 ? 60 : 45, weich: zoneNr === 3,
     text: zoneNr === 2 ? "Zone 2 zwischen Seitenlinie und Mitte: Hier stehst du am häufigsten. Von hier erreichst du beide Seiten und beide Strafräume am schnellsten." : zoneNr === 1 ? (kritisch ? "An die Seitenlinie nur in kritischen Situationen, wie hier mit dem Ball tief auf deiner Seite." : "Direkt an der Seitenlinie: Wenn das Spiel die Seite wechselt, ist der Weg sehr weit. Dorthin nur in kritischen Situationen.") : "In der Mitte läuft der Ball am häufigsten durch. Dort stehst du schnell im Weg, besser etwas zur Seite (Zone 2). Das kostet Punkte, ist aber kein grober Fehler.",
@@ -478,7 +522,10 @@ function regeln(s, p) {
     // Seitenlinie). Der Schiri ergänzt ihn mit einem anderen Blickwinkel.
     const v1 = [p[0] - ball[0], p[1] - ball[1]], v2 = [aktiverAR[0] - ball[0], aktiverAR[1] - ball[1]];
     const wB = Math.acos(klemme((v1[0] * v2[0] + v1[1] * v2[1]) / ((Math.hypot(...v1) || 1) * (Math.hypot(...v2) || 1)), -1, 1)) * 180 / Math.PI;
-    out.push({id: "blick", name: "Anderer Blickwinkel als der Assistent", gew: 20, wert: rampe(wB, 20, 60, 181, 1e9),
+    // Nur wenn der Ball auf der Seite des Assistenten ist. Auf der anderen Seite
+    // entscheidet der Assistent dort ohnehin nichts (außer Abseits), der Schiri
+    // muss selbst sehen (Max, 22.12.).
+    if (Math.abs(ball[1] - aktiverAR[1]) < 30 && !vorDemAR) out.push({id: "blick", name: "Anderer Blickwinkel als der Assistent", gew: 20, wert: rampe(wB, 20, 60, 181, 1e9),
       text: wB < 60 ? "Du schaust aus fast derselben Richtung wie der Assistent. Was er nicht sieht, siehst du dann auch nicht." : "Du schaust aus einer anderen Richtung als der Assistent. Zusammen seht ihr die Szene von zwei Seiten.",
       quelle: Q.lb69 + "; " + Q.ifab + "; " + Q.praxis, art: "zahl", zahl: "mindestens 60 Grad Unterschied zum Blick des Assistenten auf den Ball"});
     // Die Diagonale gilt im Spielaufbau und im Mittelfeld. Im letzten Drittel
@@ -507,6 +554,31 @@ function bewerte(s, p) {
 }
 
 // Beste Positionen: Raster im Meterabstand.
+// Die Szene zu Beginn: alle stehen an ihrem Startpunkt. Ihr bester Platz ist
+// der Ausgangspunkt für die Regel "In der Zeit erreichbar".
+function startSzene(s) {
+  const stand = b => [[...b[0]], [...b[0]], [...b[0]]];
+  const t = {...s, ang: s.ang.map(stand), abw: s.abw.map(stand), ball: stand(s.ball), start: true};
+  Object.assign(t, assistentenHoehe(ende(t.ang), ende(t.abw), t.ball[2]));
+  const xs = ende(t.abw).map(q => q[0]).sort((a, b) => b - a);
+  t.abseitslinie = Math.max(xs[1], t.ball[2][0]);
+  return t;
+}
+// Gute Startplätze: alle Stellen, die zu Beginn fast so gut sind wie die beste.
+// Gemessen wird zum nächstgelegenen davon, denn der Schiri kann von jedem
+// guten Platz aus starten.
+const startIdeale = new WeakMap();
+function startPlaetze(s) {
+  if (!startIdeale.has(s)) {
+    const k = karte(startSzene(s), 2), grenze = Math.min(85, k.best.punkte - 8);
+    startIdeale.set(s, k.zellen.filter(z => z[2] >= grenze).map(z => [z[0], z[1]]));
+  }
+  return startIdeale.get(s);
+}
+function startIdeal(s, p) {
+  return startPlaetze(s).reduce((best, q) => abst(q, p) < abst(best, p) ? q : best);
+}
+
 function karte(s, schritt = 1) {
   const zellen = []; let best = {punkte: -1};
   for (let x = schritt / 2; x < 105; x += schritt) for (let y = schritt / 2; y < 68; y += schritt) {
@@ -519,4 +591,19 @@ function karte(s, schritt = 1) {
 
 function bewerteAssistent(ist, soll) { return Math.round(Math.max(0, 100 - Math.abs(ist - soll) * 9)); }
 
-export {Q, DIAGONALE, ARTEN, erzeugeSzene, regeln, bewerte, karte, bewerteAssistent, deckungsschatten, mix, klemme};
+// Kurze Beschreibung über dem Feld: worum es in der Szene geht.
+function beschreibung(s) {
+  const allein = s.allein ? " Ohne neutrale Assistenten siehst du Abseits selbst." : "";
+  return {
+    Aufbau: "Spielaufbau: Gelb baut aus der eigenen Hälfte auf, Hellblau läuft an.",
+    Angriff: "Angriff: Gelb spielt sich in die gegnerische Hälfte Richtung Strafraum.",
+    Konter: "Konter: Gelb hat den Ball erobert und läuft schnell nach vorn, Hellblau ist aufgerückt.",
+    Flügel: "Flügelangriff: Gelb läuft an der Seitenlinie zur Grundlinie, gleich kommt die Flanke.",
+    Rudel: "Ein Pass, dann ein Foul. Danach laufen Spieler zum Foulort.",
+    Eckstoß: "Eckstoß für Gelb.",
+    Freistoß: "Freistoß für Gelb vor dem Strafraum, Hellblau stellt eine Mauer.",
+    Strafstoß: "Strafstoß für Gelb.",
+  }[s.art] + allein;
+}
+
+export {Q, DIAGONALE, ARTEN, erzeugeSzene, regeln, bewerte, karte, bewerteAssistent, deckungsschatten, startIdeal, beschreibung, mix, klemme};

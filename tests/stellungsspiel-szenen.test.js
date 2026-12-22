@@ -4,7 +4,7 @@
 // Abspielen bewegt sich der Ball.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { erzeugeSzene, bewerte, regeln, deckungsschatten } from "../src/website/stellungsspiel-logik.js";
+import { erzeugeSzene, bewerte, regeln, karte, deckungsschatten, startIdeal, beschreibung } from "../src/website/stellungsspiel-logik.js";
 
 const LAUFEND = ["Aufbau", "Angriff", "Konter", "Flügel"];
 const abst = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -147,4 +147,52 @@ test("im Rudel steht das Spiel nach dem Foul: nur Spieler in der Nähe laufen no
       if (abst(b[1], b[2]) > .5) assert.ok(abst(b[2], s.ort) < 6, `${s.seed}: Spieler weit weg läuft nach dem Foul weiter`);
     }
   }
+});
+
+// ---------- Rückmeldung vom 22.12. abends ----------
+
+test("im Laufweg eines Spielers zu stehen kostet deutlich Punkte", () => {
+  let faelle = 0;
+  for (const s of szenen.filter((s) => s.art === "Angriff").slice(0, 30)) {
+    for (const b of [...s.ang.slice(1), ...s.abw.slice(1)]) {
+      const v = [b[2][0] - b[1][0], b[2][1] - b[1][1]];
+      if (Math.hypot(...v) < 2.5 || abst(b[2], s.ball[2]) > 20) continue;
+      const vorn = [b[2][0] + v[0] * .6, b[2][1] + v[1] * .6];
+      if (vorn[0] < 1 || vorn[0] > 104 || vorn[1] < 1 || vorn[1] > 67) continue;
+      const r = regeln(s, vorn).find((r) => r.id === "laufweg");
+      assert.ok(r && r.wert < 50, `${s.seed}: Laufweg nicht erkannt`);
+      assert.ok(bewerte(s, vorn).punkte < 75, `${s.seed}: im Laufweg noch ${bewerte(s, vorn).punkte} Punkte`);
+      faelle += 1;
+    }
+  }
+  assert.ok(faelle > 10);
+});
+
+test("der Blickwinkel zum Assistenten zählt nur auf seiner Seite", () => {
+  for (const s of szenen.filter((s) => ["Aufbau", "Angriff"].includes(s.art) && !s.allein).slice(0, 60)) {
+    const ball = s.ball[2], arY = ball[0] > 52.5 ? 70.6 : -2.6;
+    const hat = regeln(s, [ball[0] - 8, 34]).some((r) => r.id === "blick");
+    if (Math.abs(ball[1] - arY) >= 30) assert.ok(!hat, `${s.seed}: Blickregel auf der fernen Seite`);
+  }
+});
+
+test("Flügel: der beste Platz klebt nie an der Seitenlinie", () => {
+  for (const s of szenen.filter((s) => s.art === "Flügel").slice(0, 40)) {
+    const best = karte(s, 2).best.p;
+    assert.ok(Math.min(best[1], 68 - best[1]) >= 9, `${s.seed}: bester Platz an der Seitenlinie`);
+  }
+});
+
+test("der beste Platz ist vom guten Startplatz aus in der Zeit erreichbar", () => {
+  for (const s of szenen.filter((s) => ["Aufbau", "Angriff", "Konter", "Flügel"].includes(s.art)).slice(0, 40)) {
+    const best = karte(s, 2).best;
+    if (best.punkte < 85) continue;
+    // Die Regel läuft nach der Grenze weich aus; ein, zwei Meter drüber sind noch gut.
+    const reicht = Math.max(16, abst(s.ball[0], s.ball[2]) + 2);
+    assert.ok(abst(best.p, startIdeal(s, best.p)) <= reicht + 3, `${s.seed} ${s.art}: bester Platz zu weit vom Start`);
+  }
+});
+
+test("jede Szene hat eine Beschreibung über dem Feld", () => {
+  for (const s of szenen.slice(0, 40)) assert.match(beschreibung(s), /^\S.{8,}/);
 });
