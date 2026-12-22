@@ -50,4 +50,6 @@ test('Neue Hinweisjoker erscheinen nur bei passender Frage und unbenutztem Effek
  stand.hinweise[0].einsaetze=[{typ:'denkanstoss'}];
  assert.equal(f({id:'f',antworttyp:'entscheidung'},stand,{}),3);
  assert.equal(f({id:'f',antworttyp:'entscheidung'},stand,{nachbesserung_offen:true}),0);
+ stand.quiz_aktiv=false;
+ assert.equal(f({id:'f',antworttyp:'entscheidung'},stand,{}),0,'pausierte Joker bieten nichts an');
 });

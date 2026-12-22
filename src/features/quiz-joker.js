@@ -55,7 +55,7 @@
    const kandidaten=v?.kandidaten; if(kandidaten)anwenden(karte,kandidaten);
    if(v?.status==='angebot'||v?.status==='zweiter'){const p=el('p','quiz-joker-status',v.status==='angebot'?'Erstantwort gespeichert · Lösung noch verborgen. Beim Abschicken entscheidest du über deinen Joker.':'Zweiter Versuch offen · Dein Joker ist bereits eingesetzt.');p.setAttribute('role','status');karte.append(p);}
    const optionen=frage.antwortoptionen?.length||[frage.option_a,frage.option_b,frage.option_c].filter(Boolean).length;
-   if(!stand)return;
+   if(!stand||stand.quiz_aktiv===false)return;
    const b=el('button','quiz-joker-menue');b.type='button';b.setAttribute('aria-haspopup','dialog');
    const bestand=()=>geeigneterVorrat(frage,stand,beantwortet);
    const beschriften=()=>{const n=bestand();b.hidden=n===0||!getZugang().schiedsrichterId||!getZugang().pin;b.disabled=b.hidden;b.replaceChildren(el('span','quiz-joker-symbol','✦'),el('span','quiz-joker-anzahl',String(n)));b.setAttribute('aria-label',`Deine Joker: ${n} für diese Frage verfügbar. Auswahl öffnen`);};
@@ -85,7 +85,7 @@
   return Object.freeze({laden,senden,bewertet,fortsetzen,markiere,schmuecken,wochenRpc});
  }
  function geeigneterVorrat(frage,stand,beantwortet){
-  if(!stand||beantwortet?.beantwortet||beantwortet?.nachbesserung_offen||beantwortet?.bewertungsstatus==='nachbessern')return 0;
+  if(!stand||stand.quiz_aktiv===false||beantwortet?.beantwortet||beantwortet?.nachbesserung_offen||beantwortet?.bewertungsstatus==='nachbessern')return 0;
   const v=stand.vorgaenge?.find(x=>x.frage_id===frage.id);
   if(v?.status==='zweiter'||v?.status==='fertig')return 0;
   const n=k=>Math.max(0,Number(stand.bestand?.[k])||0);
