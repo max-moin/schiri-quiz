@@ -165,6 +165,9 @@ zugangController = erstelleZugang({
   },
 });
 
+// Eine Frage pro Bildschirm mit Fragenleiste und fester Aktionsleiste.
+SchiriQuizEinzelansicht.erstelleEinzelansicht({ istBeantwortet: (id) => wochenQuiz.istBeantwortet(id) });
+SchiriQuizKonto.montiereQuizKonto();
 void zugangController.start();
 montiereQuizVerlassen();
 // Dieselbe optionale Seitenhilfe wie auf den Vereinsseiten, ohne zweite

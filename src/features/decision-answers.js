@@ -928,7 +928,18 @@
         hinweis.textContent = e.ort_feedback;
         container.appendChild(hinweis);
       }
-      container.appendChild(mitBezug(baueWarumButton(frage.id, false), "entscheidung"));
+      const aktionen = mitBezug(baueWarumButton(frage.id, false), "entscheidung");
+      // Welche Teile die Frage abfragt - das Feedback-Fenster bietet nur
+      // diese an (Max, 22.12.2026: Ort fehlte, Begruendung oft unnoetig).
+      if (aktionen && aktionen.dataset) {
+        const teile = [];
+        if (verlangt(frage, "fordert_fortsetzung")) teile.push("fortsetzung");
+        if (verlangt(frage, "fordert_fortsetzung") && verlangt(frage, "fordert_fortsetzung_ort")) teile.push("ort");
+        if (verlangt(frage, "fordert_strafe")) teile.push("strafe");
+        if (frage.fordert_begruendung === true) teile.push("begruendung");
+        aktionen.dataset.teile = teile.join(" ");
+      }
+      container.appendChild(aktionen);
       return container;
     }
 

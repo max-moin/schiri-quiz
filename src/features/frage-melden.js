@@ -61,10 +61,11 @@
   // nicht stimmt, und alles andere zur Frage. "Sonstiges" bleibt als Wert
   // (Datenbank), steht aber neben "Feedback" nicht mehr doppelt im Fenster.
   const KATEGORIEN = [
-    { wert: "antwort", text: "Antwort", gruppe: "loesung", symbol: "haken", ohne: "entscheidung" },
-    { wert: "fortsetzung", text: "Spielfortsetzung", gruppe: "loesung", symbol: "pfeil", nur: "entscheidung" },
-    { wert: "strafe", text: "Persönliche Strafe", gruppe: "loesung", symbol: "karte", nur: "entscheidung" },
-    { wert: "begruendung", text: "Begründung", gruppe: "loesung", symbol: "zeilen", nur: "entscheidung" },
+    { wert: "antwort", text: "Antwort", gruppe: "loesung", symbol: "haken", ohne: ["entscheidung", "freitext"] },
+    { wert: "fortsetzung", text: "Spielfortsetzung", gruppe: "loesung", symbol: "pfeil", nur: "entscheidung", teil: "fortsetzung" },
+    { wert: "ort", text: "Ausführungsort", gruppe: "loesung", symbol: "ort", nur: "entscheidung", teil: "ort" },
+    { wert: "strafe", text: "Persönliche Strafe", gruppe: "loesung", symbol: "karte", nur: "entscheidung", teil: "strafe" },
+    { wert: "begruendung", text: "Begründung", gruppe: "loesung", symbol: "zeilen", nur: "entscheidung", teil: "begruendung" },
     { wert: "musterantwort", text: "Musterantwort", gruppe: "loesung", symbol: "zeilen", nur: "freitext" },
     { wert: "feedback", text: "Feedback", gruppe: "frage", symbol: "blase" },
     { wert: "text_unklar", text: "Text unklar", gruppe: "frage", symbol: "frage" },
@@ -80,6 +81,7 @@
   const SYMBOLE = {
     haken: '<path d="M5 12.5l4.5 4.5L19 7.5"></path>',
     pfeil: '<path d="M4 12h14M13 6l6 6-6 6"></path>',
+    ort: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.3"></circle>',
     karte: '<rect class="melde-karte-gelb" x="4" y="5" width="9" height="14" rx="1.5" transform="rotate(-10 8.5 12)"></rect>'
       + '<rect class="melde-karte-rot" x="11" y="4" width="9" height="14" rx="1.5" transform="rotate(8 15.5 11)"></rect>',
     zeilen: '<path d="M5 7h14M5 12h14M5 17h9"></path>',
@@ -204,9 +206,9 @@
       schliessenKnopf.type = "button";
       schliessenKnopf.className = "melde-schliessen";
       schliessenKnopf.setAttribute("aria-label", "Rückmeldung schließen");
-      // Max am 22.12.2026: das blosse X war ihm zu klein. Jetzt mit Wort.
+      // Max am 22.12.2026: nur ein X, aber gross und kraeftig - kein Wort.
       schliessenKnopf.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-        + '<path d="M6 6l12 12M18 6 6 18"></path></svg><span>Schließen</span>';
+        + '<path d="M6 6l12 12M18 6 6 18"></path></svg>';
       kopf.append(titel, schliessenKnopf);
 
       const einleitung = document.createElement("p");
@@ -231,7 +233,8 @@
           const label = document.createElement("label");
           label.className = "melde-kategorie";
           if (kategorie.nur && label.dataset) label.dataset.nur = kategorie.nur;
-          if (kategorie.ohne && label.dataset) label.dataset.ohne = kategorie.ohne;
+          if (kategorie.ohne && label.dataset) label.dataset.ohne = [].concat(kategorie.ohne).join(" ");
+          if (kategorie.teil && label.dataset) label.dataset.teil = kategorie.teil;
           const feld = document.createElement("input");
           feld.type = "radio";
           feld.name = "melde-kategorie";
@@ -249,6 +252,7 @@
           // schmale Kacheln sonst mitten im Wort zerreisst.
           wort.textContent = kategorie.text
             .replace("Spielfortsetzung", "Spiel\u00adfortsetzung")
+            .replace("Ausführungsort", "Ausführungs\u00adort")
             .replace("/", "/\u200b");
           label.append(feld, symbol, wort);
           kacheln.appendChild(label);
@@ -431,7 +435,7 @@
           + `Sie hat jetzt ${anzahl} Einträge.`);
     }
 
-    function oeffne(frageId, bezug = "") {
+    function oeffne(frageId, bezug = "", teileListe = "") {
       dialogVersion += 1;
       if (!fenster) {
         fenster = baueFenster();
@@ -462,15 +466,29 @@
       }
 
       offeneFrageId = frageId;
+      // Bei Icon-Antworten nennt die Zeile die abgefragten Teile
+      // (data-teile, z. B. "fortsetzung ort strafe"). Nur die stehen dann
+      // zur Wahl - eine nicht gestellte Begruendung kann nicht falsch sein.
+      const teile = teileListe ? String(teileListe).split(" ").filter(Boolean) : null;
       fenster.kategorieFelder.forEach((feld) => {
         feld.checked = false;
         // Das Feld steckt direkt im Label (siehe baueFenster).
         const label = feld.parentNode;
         const daten = (label && label.dataset) || {};
-        const sichtbar = (!daten.nur || daten.nur === bezug) && (!daten.ohne || daten.ohne !== bezug);
+        const sichtbar = (!daten.nur || daten.nur === bezug)
+          && (!daten.ohne || !daten.ohne.split(" ").includes(bezug))
+          && (!daten.teil || !teile || teile.includes(daten.teil));
         if (label) label.hidden = !sichtbar;
         feld.disabled = !sichtbar;
       });
+      // Zwei oder vier Kacheln stehen als 2er-Raster, sonst drei je Reihe.
+      const anzahl = new Map();
+      fenster.kategorieFelder.forEach((feld) => {
+        const kacheln = feld.parentNode && feld.parentNode.parentNode;
+        if (!kacheln) return;
+        anzahl.set(kacheln, (anzahl.get(kacheln) || 0) + (feld.disabled ? 0 : 1));
+      });
+      anzahl.forEach((n, kacheln) => { if (kacheln.dataset) kacheln.dataset.anzahl = String(n); });
       fenster.eingabe.hidden = true;
       fenster.text.value = "";
       fenster.zaehler.hidden = true;
@@ -511,7 +529,8 @@
       knopf.setAttribute("aria-label", "Feedback zu dieser Frage geben");
       // Der Antworttyp steht an der Zeile (data-bezug), gesetzt vom
       // jeweiligen Antwortmodul. Ohne Angabe gibt es die Grundauswahl.
-      knopf.addEventListener("click", () => oeffne(frageId, (zeile && zeile.dataset.bezug) || ""));
+      knopf.addEventListener("click", () => oeffne(frageId, (zeile && zeile.dataset.bezug) || "",
+        (zeile && zeile.dataset.teile) || ""));
       return knopf;
     }
 

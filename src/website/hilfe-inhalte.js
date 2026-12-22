@@ -28,8 +28,8 @@ export const SEITENHILFE = Object.freeze({
     schritt('quellen', '.rk-quellen', 'Originale und Unterstützung', 'Die Originalquellen sind mit ihrem Zweck verlinkt. Max erreichst du über den Anrufknopf. Diese Hilfe versendet keine Berichte und ändert nichts im DFBnet.'),
   ] },
   'quiz.html': { titel: 'Fragen beantworten', schritte: [
-    schritt('fortschritt', '#fortschritt-wrap, #kopf', 'Dein Wochenfortschritt', 'Hier siehst du, wie viele Fragen schon beantwortet sind. Gast- und Übungsmodus sind davon getrennt. Ein Wochenwechsel kann neue Fragen bringen.'),
-    schritt('antworten', '#fragen-liste, #gast-frage-bereich, main', 'Antworten und begründen', 'Lies die Frage und wähle die verlangte Antwortform. Bei Mehrfachauswahl können mehrere Antworten nötig sein. Eine verlangte Begründung musst du vor dem Abschicken ergänzen.'),
+    schritt('fortschritt', '.quiz-fragenleiste, #fortschritt-wrap, #kopf', 'Deine Fragen der Woche', 'Jede Frage hat oben eine Kachel: grau ist offen, grün mit Haken richtig, rot mit Kreuz falsch. Tippe auf eine Kachel, um zu der Frage zu springen. Der Balken im Kopf zeigt, wie weit du bist.'),
+    schritt('antworten', '#fragen-liste, #gast-frage-bereich, main', 'Antworten und weiterblättern', 'Wähle deine Antwort und tippe unten auf den großen Knopf. Fehlt noch etwas, steht es direkt darüber. Mit den Pfeilen oder durch Wischen kommst du zur vorigen oder nächsten Frage.'),
     schritt('feedback', '#fragen-liste, #gast-frage-bereich, main', 'Lösung und Rückmeldung', 'Nach der Abgabe findest du die Bewertung und, wenn verfügbar, „Warum?“ sowie die Möglichkeit, eine Frage zu melden. Deine persönlichen Rückmeldungen bleiben unter „Meine Anliegen“ erreichbar.'),
   ] },
   'duell.html': { titel: 'Quiz-Duell', schritte: [

@@ -48,6 +48,7 @@ ausführen. Neue Änderungen einzeln einspielen (Supabase-MCP
 | `20261222111749_joker_verlauf_je_woche` | `20261222111749` | 22.12. live · `obmann_joker_verlauf` führt Hinweis-Joker je Frage **und Woche** zusammen (`quiz_hinweis_einsaetze.runde`). Rollback-Test: Aufruf ohne Fehler |
 | `20261222112627_obmann_frage_statistik` | `20261222112627` | 22.12. live · `obmann_frage_statistik(p_passwort, p_frage_id)`: Durchläufe (freigegebene, begonnene Wochen) mit richtig/falsch/offen/nicht beantwortet und Bilanz je Schiri, für die Statistik-Ansicht der Obmann-App. Rollback-Test: Strafstoß- und Einwechsel-Frage mit je 2 Durchläufen |
 | `20261222120306_joker_pausieren` | `20261222120306` | 22.12. live · Joker im Wochenquiz pausiert: kein Jokerangebot nach falscher Antwort, 50/50/Zweiter Versuch/Hinweisjoker abgelehnt, `mein_jokerbestand` meldet `quiz_aktiv=false`. Boxen und Bestand bleiben. Wieder an: `private.joker_im_quiz_aktiv()` auf `true` setzen |
+| `20261222123806_feedback_ort` | `20261222123806` | 22.12. live · Rückmeldekategorie `ort` (Ausführungsort) für Icon-Antworten: Check auf `frage_meldung_eintraege.kategorie` und Liste in `meldung_frage_abgeben` erweitert. Probelauf mit Rücknahme vorher grün |
 
 Vor dem 26.09. weichen die Nummern ebenfalls häufig ab (Juli–September,
 v1–v161). Diese Altlast ist vollständig live und wird nicht mehr angefasst.

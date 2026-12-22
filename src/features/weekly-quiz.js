@@ -541,7 +541,11 @@
         : 0;
       fortschrittText.textContent = beantworteFragenAnzahl + " von " + gesamtFragenAnzahl + " beantwortet";
       fortschrittProzent.textContent = prozent + "%";
-      fortschrittFill.style.width = prozent + "%";
+      // Wie bei Lern-Apps: Die erste Antwort fuellt den Balken spuerbar
+      // (bei 5 Fragen gut ein Drittel), danach waechst er ruhiger. Die
+      // Zahl fuer Vorleseprogramme bleibt die echte (aria-valuenow).
+      const anteil = gesamtFragenAnzahl > 0 ? beantworteFragenAnzahl / gesamtFragenAnzahl : 0;
+      fortschrittFill.style.width = Math.round((1 - (1 - anteil) ** 2) * 100) + "%";
       if (fortschrittTrack) {
         fortschrittTrack.setAttribute("aria-valuenow", String(prozent));
         fortschrittTrack.setAttribute(
@@ -587,7 +591,9 @@
       countdownInterval = setInterval(formatUndAktualisieren, 30000);
     }
 
-    return Object.freeze({ ladeFragenUndAntworten, registriereBeantwortung, pruefeFrageAktuell });
+    const istBeantwortet = (frageId) => beantworteteIds.has(frageId);
+
+    return Object.freeze({ ladeFragenUndAntworten, registriereBeantwortung, pruefeFrageAktuell, istBeantwortet });
   }
 
   global.SchiriQuizWeeklyQuiz = Object.freeze({ erstelleWochenQuiz });

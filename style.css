@@ -3157,22 +3157,21 @@ body.melde-dialog-offen {
    (.erklaerung-schliessen-button). Der Knopf bekommt deshalb dieselbe
    Bauart - Kreisflaeche, gedaempftes Grau, rot beim Ueberfahren - und
    behaelt die 44 px (WCAG 2.5.5). */
-/* 22.12.2026, Max: "das X ist so klein". Jetzt eine Pille mit Wort,
-   44 px hoch (WCAG 2.5.5). */
+/* 22.12.2026, Max: "das X ist so klein ... muss fetter sein und groesser."
+   Bewusst nur das X, kein Wort daneben: das versteht jeder. 48 px Kreis,
+   kraeftiger Strich. */
 .melde-schliessen {
   display: inline-flex;
   align-items: center;
-  gap: var(--abstand-1);
-  flex: 0 0 auto;
-  min-height: 44px;
-  padding: 0 var(--abstand-4) 0 var(--abstand-3);
+  justify-content: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  margin: -4px -6px 0 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--marke-lighter);
   color: var(--text);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: var(--gewicht-stark);
   cursor: pointer;
   transition: background 0.15s;
 }
@@ -3183,11 +3182,11 @@ body.melde-dialog-offen {
   outline-offset: 1px;
 }
 .melde-schliessen svg {
-  width: 20px;
-  height: 20px;
+  width: 26px;
+  height: 26px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.4;
+  stroke-width: 3;
   stroke-linecap: round;
 }
 
@@ -3221,6 +3220,11 @@ body.melde-dialog-offen {
 .melde-kacheln {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.melde-kacheln[data-anzahl="2"],
+.melde-kacheln[data-anzahl="4"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--abstand-2);
 }
 
