@@ -40,7 +40,7 @@ export const SEITENHILFE = Object.freeze({
     schritt('szenario', 'main', 'Entscheidung und Begründung', 'Bearbeite die angezeigte Situation und beachte die Aufgabenstellung. Dieser eigene Modus ersetzt keine offenen Wochenquizfragen.'),
   ] },
   'meine-statistik.html': { titel: 'Meine Quizstatistik', schritte: [
-    schritt('sammlung', '.quiz-untermenue, #meine-zugang', 'Statistik und Sammlung', 'Hier siehst du deinen Wochenverlauf. Abzeichen, Wochenserie und Joker findest du getrennt unter Training → Sammlung.'),
+    schritt('sammlung', '.quiz-untermenue, #meine-zugang', 'Statistik und Sammlung', 'Hier siehst du Trefferquote, Wochenserie und Wochenverlauf. Abzeichen und Joker findest du unter Training → Sammlung.'),
     schritt('statistik', '#statistik-kennzahlen, #meine-zugang', 'Deine eigene Entwicklung', 'Die Übersicht gehört nur zu deinem Konto. Sie zeigt deine Ergebnisse, nicht den Leistungsstand anderer Vereinsmitglieder.'),
     schritt('verlauf', '#statistik-verlauf, #meine-zugang', 'Über die Wochen', 'Im Verlauf siehst du auch Wochen ohne Teilnahme. Nutze ihn, um deinen eigenen Lernfortschritt einzuschätzen; eine leere Woche ist nicht dasselbe wie eine falsch beantwortete Frage.'),
   ] },

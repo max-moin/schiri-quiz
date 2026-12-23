@@ -1,27 +1,36 @@
 .meine-seite { overflow-wrap: anywhere; }
 .statistik-verlauf { display: grid; grid-template-columns: minmax(0, 1fr); }
 .statistik-woche { min-width: 0; padding: 0; overflow: hidden; }
-.statistik-woche-kopf, .meine-vorgaenge-kopf { flex-wrap: wrap; }
-.statistik-woche-kopf > *, .meine-vorgaenge-kopf > * { min-width: 0; max-width: 100%; }
-.statistik-woche > summary { display: block; cursor: pointer; list-style: none; min-height: 44px; padding: 18px; }
+.statistik-woche > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--abstand-2) var(--abstand-3); cursor: pointer; list-style: none; min-height: 44px; padding: var(--abstand-3) var(--abstand-4); }
 .statistik-woche > summary::-webkit-details-marker { display: none; }
 .statistik-woche > summary::marker { content: ''; }
 .statistik-woche > summary:hover { background: var(--flaeche-ruhig); }
 .statistik-woche[open] > summary { background: var(--flaeche-ruhig); }
 .statistik-woche > summary:focus-visible { outline-offset: -4px; }
-.statistik-woche .statistik-balken { display: flex; height: 12px; }
-.statistik-woche .statistik-balken span { border-radius: 0; flex: none; }
+.statistik-woche[hidden] { display: none; }
+.statistik-woche > summary strong { font-size: .95rem; font-weight: var(--gewicht-stark); font-variant-numeric: tabular-nums; }
+.statistik-woche-stand { color: var(--text-leise); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.statistik-balken { display: flex; gap: 2px; grid-column: 1 / -1; background: none; }
+.statistik-balken span { flex: 0 0 0; border-radius: 0; }
+.statistik-kennzahlen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-2); margin-top: var(--abstand-3); }
+.statistik-kennzahlen .meine-kennzahl strong { font-size: 1.6rem; }
+.statistik-kennzahlen .statistik-balken { height: 12px; margin-top: var(--abstand-2); }
+.statistik-kennzahlen .statistik-statuszaehler { grid-column: 1 / -1; margin-top: 0; }
+.statistik-schwaechste { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--abstand-3); width: 100%; min-height: 44px; margin-top: var(--abstand-4); padding: var(--abstand-2) var(--abstand-3); border: 1px solid var(--rand-steuer); border-radius: var(--radius-steuer); background: var(--flaeche); color: var(--text); font: inherit; font-size: .9rem; text-align: left; cursor: pointer; }
+.statistik-schwaechste:hover { background: var(--flaeche-ruhig); }
+.statistik-schwaechste[hidden] { display: none; }
+.statistik-schwaechste strong { font-weight: var(--gewicht-stark); }
 .statistik-balken .richtig { background: #237542; }
 .statistik-balken .nachbessern { background: #bb6816; }
 .statistik-balken .falsch { background: #b33131; }
-.statistik-balken .offen { background: #a7adb6; }
+.statistik-balken .offen { background: var(--rand-steuer); }
 .statistik-statuszaehler { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; }
 .statistik-statusgruppe { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--text-leise); }
 .statistik-statuskreis { display: inline-grid; place-items: center; min-width: 30px; min-height: 30px; padding: 2px; border-radius: 50%; box-sizing: border-box; font-variant-numeric: tabular-nums; }
 .statistik-statuskreis.richtig { color: #fff; background: #237542; }
 .statistik-statuskreis.nachbessern { color: #fff; background: #99500e; }
 .statistik-statuskreis.falsch { color: #fff; background: #b33131; }
-.statistik-statuskreis.offen { color: #fff; background: #596372; }
+.statistik-statuskreis.offen { color: var(--text); background: var(--rand-steuer); }
 .statistik-fragen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; margin: 0; padding: 16px; list-style: none; border-top: 1px solid var(--border); counter-reset: quizfrage; }
 .statistik-fragen li { min-width: 0; padding: 16px; line-height: 1.5; border: 1px solid #8a94a3; border-radius: 14px; overflow-wrap: anywhere; background: var(--flaeche-ruhig); }
 .statistik-fragen .statistik-frage::before { counter-increment: quizfrage; content: 'Frage ' counter(quizfrage); display: block; margin-bottom: 8px; font-weight: 700; font-size: .8rem; color: var(--text-leise); }
@@ -35,3 +44,5 @@
 .statistik-status.falsch { color: var(--text-rot); background: var(--red-hell); }
 .statistik-status.offen { color: var(--text-leise); background: var(--marke-lighter); }
 .statistik-fragen-bereich button { min-height: 44px; padding: 8px 12px; font: inherit; }
+#statistik-verlauf-titel { margin-bottom: var(--abstand-3); }
+.statistik-fragen-bereich:not(:has(ol)) { padding: var(--abstand-3) var(--abstand-4); }

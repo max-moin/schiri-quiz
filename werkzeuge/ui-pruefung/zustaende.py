@@ -41,6 +41,33 @@ ANTWORTEN = {"oeffentliche_termine_alle":[], "termine_fuer_schiri_v2":TERMINE, "
   "meine_frage_meldungen":MELDUNGEN, "schiri_anfragen_liste":[], "schiri_prozess_liste":[], "schiri_fragenvorschlaege_liste":[], "meine_neuen_antworten":1,
   "schiri_anfragen_als_gesehen_markieren":None, "meine_antworten_gelesen":1, "oeffentliche_termine":[]}
 
+# Quiz-Statistik und Sammlung (24.12.2026): Ohne diese Daten blieben beide
+# Seiten in der Pruefung leer und Farbfehler im Dunkelmodus unsichtbar.
+# (Alter der Woche in Wochen, richtig, Rueckfrage offen, falsch); je 5 Fragen.
+_STAND = [(0,2,0,1),(1,0,0,0),(2,4,0,1),(3,5,0,0),(4,2,1,2),(5,3,0,2),(6,0,0,0),(7,4,0,1),(8,1,0,4),(9,3,0,2)]
+_montag = heute - timedelta(days=heute.weekday())
+def _woche(alter):
+    start = _montag - timedelta(weeks=alter)
+    return start, start + timedelta(days=7)
+def _name(alter):
+    start, ende = _woche(alter)
+    return f"{start:%d.%m.}-{ende:%d.%m.%Y}"
+ANTWORTEN["meine_quiz_statistik"] = [
+  {"runde_id":f"r{a}","bezeichnung":_name(a),"ist_aktuelle_runde":a==0,"fragen_gesamt":5,"beantwortet":r+n+f,"richtig":r,"nachbessern":n,"falsch":f}
+  for a, r, n, f in _STAND]
+ANTWORTEN["meine_quizwochen_fragen"] = [
+  {"medium":"text","frage_text":"Wie weit ist die Strafstoßmarke von der Torlinie entfernt?","status":"richtig"},
+  {"medium":"video","frage_text":"","status":"falsch"},
+  {"medium":"text","frage_text":"Ein Spieler schießt den Ball absichtlich an den Arm des Gegners. Entscheidung und Begründung?","status":"nachbessern"},
+  {"medium":"bild","frage_text":"","status":"offen"}]
+ANTWORTEN["meine_wochenserie_mit_joker"] = {"jetzt":heute.isoformat()+"T12:00:00Z",
+  "wochen":[{"runde_id":f"r{a}","bezeichnung":_name(a),"startet_am":_woche(a)[0].isoformat()+"T00:00:00Z","endet_am":_woche(a)[1].isoformat()+"T00:00:00Z",
+    "retten_bis":(_woche(a)[1]+timedelta(days=7)).isoformat()+"T00:00:00Z","fragen_gesamt":5,"beantwortet":r+f,"uebung_richtig":2 if a==1 else 0,"joker_gerettet":False}
+    for a, r, n, f in _STAND],
+  "joker":[],"belohnungen":{"bestand":{"serienjoker":1,"zweiter-versuch":2},"boxen":[{"id":"b1","quelle":"4 vollständige Quizwochen"}]}}
+ANTWORTEN["meine_sammelstatistik"] = {"version":1,"treffer":24,"vorschlaege":1,"regeln":{"3":10,"11":4,"12":7,"14":2},
+  "wochen_richtig":{f"r{a}":r for a, r, n, f in _STAND}}
+
 FRAGEN = [
  {"id":"f1","frage_text":"Ein Spieler schießt den Ball absichtlich an den Arm des Gegners. Entscheidung und Begründung?","antworttyp":"freitext","typ":"freitext","medium":"text","frage_nummer":1,"position":1},
  {"id":"f2","frage_text":"Wie weit ist die Strafstoßmarke von der Torlinie entfernt?","antworttyp":"zahl","typ":"multiple_choice","medium":"text","frage_nummer":2,"position":2,"zahl_einheiten":[{"einheit":"m"},{"einheit":"Yards"}]},

@@ -11,7 +11,7 @@ const el=(d,tag,klasse,text)=>{const e=d.createElement(tag);e.className=klasse;i
 
 export function zeichneJokerVorrat(doc,basis){
  const bereich=el(doc,'section','joker-vorrat');bereich.setAttribute('aria-label','Deine Joker');
- const kopf=el(doc,'div','joker-kopf'),info=el(doc,'button','joker-info','i');info.type='button';info.setAttribute('aria-label','Wie bekomme ich Joker?');info.setAttribute('aria-haspopup','dialog');kopf.append(el(doc,'h3','','Deine Joker'),info);
+ const kopf=el(doc,'div','joker-kopf'),info=el(doc,'button','joker-info','i');info.type='button';info.setAttribute('aria-label','Wie bekomme ich Joker?');info.setAttribute('aria-haspopup','dialog');kopf.append(el(doc,'h2','b-unter','Joker'),info);
  const dialog=el(doc,'dialog','abzeichen-dialog joker-dialog');dialog.setAttribute('aria-labelledby','joker-info-titel');let trigger=null;
  dialog.addEventListener('close',()=>{if(trigger?.isConnected)trigger.focus();});
  dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();});
@@ -43,5 +43,5 @@ export function zeichneJokerVorrat(doc,basis){
   box.append(b);if(boxen.length)box.append(el(doc,'p','joker-kurzinfo',boxen[0].quelle));bereich.append(box);
  }
  const gesamt=Object.values(basis?.belohnungen?.bestand||{serienjoker:anzahl}).reduce((a,n)=>a+Number(n||0),0);
- bereich.append(raster,el(doc,'p','joker-kurzinfo',gesamt?'Tippe auf ein Symbol für die Erklärung.':'Noch kein Joker im Vorrat. Tippe auf ein graues Symbol für die Erklärung.'),dialog);return bereich;
+ bereich.append(raster);if(!gesamt)bereich.append(el(doc,'p','joker-kurzinfo','Noch kein Joker im Vorrat.'));bereich.append(dialog);return bereich;
 }

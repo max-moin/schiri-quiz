@@ -94,11 +94,11 @@ test("die Uebersicht bleibt kurz und zeigt Fall und Verlauf erst im Eintrag", ()
   assert.match(css, /\.meine-schritt \{/);
 });
 
-test("die Statistik benennt die Schwaeche in Worten statt in einer weiteren Zahl", () => {
-  assert.match(statistikHtml, /id="statistik-deutung"/);
-  assert.match(statistikJs, /Am häufigsten danebengelegen hast du/);
+test("die Statistik zeigt die schwaechste Woche ohne Fliesstext", () => {
+  assert.match(statistikHtml, /id="statistik-schwaechste"/);
+  assert.match(statistikJs, /"Schwächste Woche"/);
+  assert.doesNotMatch(statistikHtml, /Was dir diese Zahlen sagen|bleiben sichtbar/);
   // Ohne Themendaten darf die Seite keine Themenschwaeche behaupten.
-  assert.match(statistikJs, /Nach Themengebieten kann diese Übersicht nicht auswerten/);
   assert.doesNotMatch(statistikJs, /kategorie|regel_nummer/);
 });
 

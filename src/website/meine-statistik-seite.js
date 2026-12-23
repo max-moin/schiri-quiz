@@ -14,12 +14,16 @@ const rpc = globalThis.SchiriRpc.erstelleRpc({
 });
 const $ = (id) => document.getElementById(id);
 let datenVersion = 0;
+// Wessen Stand gerade zu sehen ist. Beim Zurückkehren in den Tab wird still
+// nachgeladen; ohne Änderung bleibt die Seite stehen, statt kurz zu leeren.
+let gezeigt = null;
+const WOCHEN_SOFORT = 8;
 const serienZiel=$('meine-wochenserie');
 const serienSteuerung=serienZiel?erstelleSerienSteuerung({ziel:serienZiel,rpc,anmeldung,bereich:'serie'}):null;
 
-function kennzahl(zahl, label, klasse = "") {
+function kennzahl(zahl, label) {
   const k = document.createElement("div");
-  k.className = `meine-kennzahl ${klasse}`.trim();
+  k.className = "meine-kennzahl";
   const stark = document.createElement("strong");
   stark.textContent = String(zahl);
   const text = document.createElement("span");
@@ -28,91 +32,84 @@ function kennzahl(zahl, label, klasse = "") {
   return k;
 }
 
-// Zwei Testpersonen am 10.09.2026: "Man sieht die Schwaechen nicht." Die
-// Seite zeigte nur Zahlen und ueberliess das Deuten der Person.
-//
-// Ein Themengebiet kann hier NICHT benannt werden: "meine_quiz_statistik"
-// liefert ausschliesslich Werte pro Woche, keine Kategorie und keine
-// Regelnummer. Statt eine Schwaeche zu erfinden, sagt diese Auswertung in
-// Saetzen genau das, was die vorhandenen Zahlen hergeben - und wo ihre
-// Grenze liegt.
+function zeichneBalken(anteile) {
+  const balken = document.createElement("div");
+  balken.className = "statistik-balken";
+  balken.setAttribute("role", "img");
+  balken.setAttribute("aria-label", `${anteile.richtig} richtig, ${anteile.nachbessern} mit offener Rückfrage, ${anteile.falsch} falsch, ${anteile.offen} nicht beantwortet`);
+  for (const status of ["richtig", "nachbessern", "falsch", "offen"]) {
+    if (!anteile[status]) continue;
+    const teil = document.createElement("span");
+    teil.className = status;
+    teil.style.flexGrow = String(anteile[status]);
+    balken.append(teil);
+  }
+  return balken;
+}
+
+// Zwei Testpersonen am 10.09.2026: "Man sieht die Schwaechen nicht." Seit
+// 24.12.2026 ohne Fliesstext: ein Knopf nennt die schwaechste Woche und
+// oeffnet sie. Themen kennt "meine_quiz_statistik" nicht, deshalb behauptet
+// die Seite auch keine Themenschwaeche.
 function schwaechsteWoche(wochen) {
-  const gespielt = wochen.filter((w) => Number(w.beantwortet) > 0);
-  if (!gespielt.length) return null;
-  return gespielt.slice().sort((a, b) => {
-    const quoteA = Number(a.richtig) / Number(a.beantwortet);
-    const quoteB = Number(b.richtig) / Number(b.beantwortet);
-    if (quoteA !== quoteB) return quoteA - quoteB;
-    // Bei gleicher Quote zaehlt die Woche mit mehr Antworten mehr: sie ist
-    // die belastbarere Aussage.
-    return Number(b.beantwortet) - Number(a.beantwortet);
-  })[0];
+  const mitFehlern = wochen.filter((w) => Number(w.beantwortet) > Number(w.richtig || 0));
+  // Bei gleicher Quote zaehlt die Woche mit mehr Antworten mehr: sie ist
+  // die belastbarere Aussage.
+  return mitFehlern.sort((a, b) => Number(a.richtig) / Number(a.beantwortet) - Number(b.richtig) / Number(b.beantwortet)
+    || Number(b.beantwortet) - Number(a.beantwortet))[0] || null;
 }
 
-function deutungsSaetze(wochen, summe) {
-  if (!wochen.length) return ["Sobald die erste Quizwoche läuft, steht hier, was deine Zahlen bedeuten."];
-  if (!summe.beantwortet) {
-    return ["Du hast bisher keine einzige Quizfrage beantwortet – deshalb kann diese Seite noch nicht sagen, wo du stehst.",
-      "Mach eine Woche mit, dann steht hier, wo es bei dir hakt."];
-  }
-
-  const saetze = [];
-  const woche = schwaechsteWoche(wochen);
-  const name = woche?.bezeichnung || "einer Quizwoche";
-  const richtig = Number(woche?.richtig || 0);
-  const beantwortet = Number(woche?.beantwortet || 0);
-  if (richtig >= beantwortet) {
-    saetze.push(`Danebengelegen bist du bisher in keiner Woche: alle ${summe.beantwortet} beantworteten Fragen waren richtig.`);
-  } else if (beantwortet === 1) {
-    saetze.push(`Am häufigsten danebengelegen hast du in der Woche „${name}“ – dort war deine einzige Antwort falsch.`);
-  } else {
-    saetze.push(`Am häufigsten danebengelegen hast du in der Woche „${name}“: dort waren nur ${richtig} von ${beantwortet} Antworten richtig.`);
-  }
-
-  if (summe.offen > summe.falsch) {
-    saetze.push(`Dein größter Hebel ist aber nicht das Regelwissen, sondern das Mitmachen: ${summe.offen} Fragen hast du gar nicht erst beantwortet.`);
-  }
-  if (summe.nachbessern > 0) {
-    saetze.push(`Bei ${summe.nachbessern} Antworten ist noch eine Rückfrage offen.`);
-  }
-  saetze.push("Nach Themengebieten kann diese Übersicht nicht auswerten – sie kennt nur deine Wochen.");
-  return saetze;
+function zeichneSchwaechste(woche) {
+  const knopf = $("statistik-schwaechste");
+  knopf.hidden = !woche;
+  knopf.replaceChildren();
+  if (!woche) return;
+  const titel = document.createElement("span");
+  titel.textContent = "Schwächste Woche";
+  const wert = document.createElement("strong");
+  wert.textContent = `${woche.bezeichnung || "Quizwoche"}: ${Number(woche.richtig || 0)} von ${Number(woche.beantwortet)} richtig`;
+  knopf.append(titel, wert);
+  knopf.onclick = () => {
+    const ziel = [...$("statistik-verlauf").children].find((e) => e.dataset.runde === String(woche.runde_id));
+    if (!ziel) return;
+    if (ziel.hidden) zeigeAeltere();
+    ziel.open = true;
+    ziel.scrollIntoView({ block: "center" });
+    ziel.querySelector("summary").focus({ preventScroll: true });
+  };
 }
 
-function zeichneDeutung(saetze) {
-  const ziel = $("statistik-deutung");
-  if (!ziel) return;
-  ziel.replaceChildren(...saetze.map((satz) => {
-    const p = document.createElement("p");
-    p.textContent = satz;
-    return p;
-  }));
+function zeigeAeltere() {
+  for (const e of $("statistik-verlauf").children) e.hidden = false;
+  $("statistik-aeltere").hidden = true;
+}
+
+function wochenStand(woche, anteile) {
+  if (!anteile.gesamt) return "Keine Fragen";
+  if (Number(woche.beantwortet || 0) > 0) return `${anteile.richtig} von ${anteile.gesamt} richtig`;
+  return woche.ist_aktuelle_runde ? "Läuft noch" : "Nicht mitgemacht";
 }
 
 function zeichne(wochen) {
-  const beantwortet = wochen.reduce((summe, w) => summe + Number(w.beantwortet || 0), 0);
-  const richtig = wochen.reduce((summe, w) => summe + Number(w.richtig || 0), 0);
+  const summe = (feld) => wochen.reduce((s, w) => s + Number(w[feld] || 0), 0);
+  const beantwortet = summe("beantwortet");
+  const richtig = summe("richtig");
   const aktiv = wochen.filter((w) => Number(w.beantwortet) > 0).length;
-  const quote = beantwortet ? Math.round(richtig * 100 / beantwortet) : 0;
-  $("statistik-zeitraum").textContent = `${wochen.length} Quizwochen · ${aktiv} davon mitgemacht`;
+  const gesamt = wochen.map(wochenAnteile).reduce((s, a) => {
+    for (const k of Object.keys(s)) s[k] += a[k];
+    return s;
+  }, { gesamt: 0, richtig: 0, nachbessern: 0, falsch: 0, offen: 0 });
   $("statistik-kennzahlen").replaceChildren(
-    kennzahl(aktiv, "Wochen mitgemacht"),
-    kennzahl(beantwortet, "Fragen beantwortet"),
-    kennzahl(richtig, "richtig", "richtig"),
-    kennzahl(`${quote} %`, "Trefferquote"),
+    kennzahl(beantwortet ? `${Math.round(richtig * 100 / beantwortet)} %` : "–", "Trefferquote"),
+    kennzahl(`${aktiv} von ${wochen.length}`, "Wochen mitgemacht"),
   );
-
-  const gestellt = wochen.reduce((summe, w) => summe + Number(w.fragen_gesamt || 0), 0);
-  zeichneDeutung(deutungsSaetze(wochen, {
-    beantwortet,
-    richtig,
-    falsch: wochen.reduce((summe, w) => summe + Number(w.falsch || 0), 0),
-    nachbessern: wochen.reduce((summe, w) => summe + Number(w.nachbessern || 0), 0),
-    offen: Math.max(0, gestellt - beantwortet),
-  }));
+  // Gesamtbalken mit Zählern: zugleich die Legende für die Wochen darunter.
+  if (gesamt.gesamt) $("statistik-kennzahlen").append(zeichneBalken(gesamt), zeichneStatusZaehler(document, gesamt));
+  zeichneSchwaechste(schwaechsteWoche(wochen));
 
   const verlauf = $("statistik-verlauf");
   verlauf.replaceChildren();
+  $("statistik-aeltere").hidden = wochen.length <= WOCHEN_SOFORT;
   if (!wochen.length) {
     const leer = document.createElement("p");
     leer.className = "b-leer";
@@ -120,28 +117,19 @@ function zeichne(wochen) {
     verlauf.appendChild(leer);
     return;
   }
-  for (const woche of wochen) {
-    const gesamt = Number(woche.fragen_gesamt || 0);
-    const beantwortetWoche = Number(woche.beantwortet || 0);
-    const anteile=wochenAnteile(woche);
+  for (const [index, woche] of wochen.entries()) {
+    const anteile = wochenAnteile(woche);
     const artikel = document.createElement("details");
     artikel.className = "statistik-woche" + (woche.ist_aktuelle_runde ? " aktuell" : "");
-    const zusammenfassung=document.createElement('summary');
-    const kopf = document.createElement("div");
-    kopf.className = "statistik-woche-kopf";
+    artikel.dataset.runde = String(woche.runde_id);
+    artikel.hidden = index >= WOCHEN_SOFORT;
+    const zusammenfassung = document.createElement("summary");
     const titel = document.createElement("strong");
     titel.textContent = woche.bezeichnung || "Quizwoche";
     const stand = document.createElement("span");
-    stand.textContent = gesamt ? `${beantwortetWoche}/${gesamt} beantwortet` : "Noch keine Fragen eingeplant";
-    kopf.append(titel, stand);
-    const balken = document.createElement("div");
-    balken.className = "statistik-balken";
-    balken.setAttribute("role", "img");
-    balken.setAttribute("aria-label", `${anteile.richtig} richtig, ${anteile.nachbessern} mit offener Rückfrage, ${anteile.falsch} falsch, ${anteile.offen} nicht beantwortet`);
-    for(const status of ['richtig','nachbessern','falsch','offen']){
-      const teil=document.createElement('span');teil.className=status;teil.style.width=`${gesamt?anteile[status]*100/gesamt:0}%`;balken.append(teil);
-    }
-    zusammenfassung.append(kopf,balken,zeichneStatusZaehler(document,anteile));
+    stand.className = "statistik-woche-stand";
+    stand.textContent = wochenStand(woche, anteile);
+    zusammenfassung.append(titel, stand, zeichneBalken(anteile));
     const fragen=document.createElement('div');fragen.className='statistik-fragen-bereich';
     let geladen=false,laedt=false;
     const person=anmeldung.lesen(),generation=datenVersion;
@@ -173,28 +161,46 @@ async function lade(person, version) {
   });
   const aktuell = anmeldung.lesen();
   if (version !== datenVersion || aktuell?.id !== person.id || aktuell?.pin !== person.pin) return;
+  const schluessel = `${person.id}:${person.pin}`;
   if (error) {
+    // Ein schon gezeigter Stand bleibt stehen, wenn nur das Nachladen scheitert.
+    if (gezeigt?.schluessel === schluessel) return;
+    $("statistik-kennzahlen").replaceChildren();
     $("statistik-verlauf").innerHTML = '<p class="b-fehler">Dein Verlauf konnte gerade nicht geladen werden.</p>';
-    $("statistik-zeitraum").textContent = "Nicht verfügbar";
-    zeichneDeutung(["Ohne deine Zahlen lässt sich hier nichts deuten. Versuch es später noch einmal."]);
     return;
   }
-  zeichne(Array.isArray(data) ? data : []);
+  const wochen = Array.isArray(data) ? data : [];
+  const stand = JSON.stringify(wochen);
+  if (gezeigt?.schluessel === schluessel && gezeigt.stand === stand) return;
+  gezeigt = { schluessel, stand };
+  zeichne(wochen);
 }
 
 function starte() {
-  const version = ++datenVersion;
   const person = anmeldung.lesen();
+  const bleibt = !!person && gezeigt?.schluessel === `${person.id}:${person.pin}`;
+  const version = bleibt ? datenVersion : ++datenVersion;
   $("meine-zugang").hidden = !!person;
   $("meine-inhalt").hidden = !person;
-  $('statistik-kennzahlen').replaceChildren();
-  $('statistik-deutung').replaceChildren();
-  $('statistik-verlauf').replaceChildren();
-  $('statistik-zeitraum').textContent = person ? 'Wird geladen …' : '';
+  if (!bleibt) {
+    gezeigt = null;
+    $("statistik-kennzahlen").replaceChildren();
+    $("statistik-schwaechste").hidden = true;
+    $("statistik-aeltere").hidden = true;
+    const laedt = document.createElement("p");
+    laedt.className = "b-leer";
+    laedt.textContent = "Wird geladen …";
+    $("statistik-verlauf").replaceChildren(...(person ? [laedt] : []));
+  }
   void serienSteuerung?.laden(person);
   if (person) void lade(person, version);
 }
 
+$("statistik-aeltere").addEventListener("click", () => {
+  const erste = [...$("statistik-verlauf").children].find((e) => e.hidden);
+  zeigeAeltere();
+  erste?.querySelector("summary").focus();
+});
 $("meine-anmelden")?.addEventListener("click", async () => {
   if (!loginDialog) return;
   const ergebnis = await loginDialog.oeffne({ grund: "Melde dich an, um deine Quizstatistik zu sehen." });

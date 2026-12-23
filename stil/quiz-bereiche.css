@@ -4,3 +4,5 @@
 .quiz-untermenue a { box-sizing: border-box; min-width: 0; max-width: 100%; overflow-wrap: anywhere; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: var(--abstand-2) var(--abstand-4); border: 1.5px solid var(--linie); border-radius: var(--radius-pille); color: var(--text); background: var(--flaeche); text-decoration: none; font-weight: var(--gewicht-stark); }
 .quiz-untermenue a:hover { border-color: var(--marke-hell); }
 .quiz-untermenue a[aria-current=page] { background: var(--marke); border-color: var(--marke); color: var(--weiss); }
+/* Drei Reiter in einer Zeile, auch auf dem Handy. */
+@media (max-width: 450px) { .quiz-untermenue a { padding-inline: var(--abstand-3); } }

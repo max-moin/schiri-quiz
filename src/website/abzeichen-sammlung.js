@@ -5,7 +5,7 @@ function el(d,tag,klasse,text){const e=d.createElement(tag);e.className=klasse;i
 export function zeichneAbzeichenSammlung(doc,serie){
  const sammlung=el(doc,'section','abzeichen-sammlung');sammlung.setAttribute('aria-label','Deine Abzeichensammlung');
  const verdient=serie.abzeichen.filter(b=>b.verdient).length;
- const kopf=el(doc,'div','abzeichen-kopf');kopf.append(el(doc,'h3','','Deine Sammlung'),el(doc,'span','abzeichen-zaehler',`${verdient} / ${serie.abzeichen.length}`));
+ const kopf=el(doc,'div','abzeichen-kopf');kopf.append(el(doc,'h2','b-unter','Abzeichen'),el(doc,'span','abzeichen-zaehler',`${verdient} / ${serie.abzeichen.length}`));
  const schrank=el(doc,'div','abzeichen-schrank'),dialog=el(doc,'dialog','abzeichen-dialog');
  const gruppen=new Map();
  for(const [id,titel] of [['mitmachen','Mitmachen & Dranbleiben'],['wissen','Dein Regelwissen'],['besonderes','Besondere Momente']]){

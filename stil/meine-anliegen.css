@@ -67,20 +67,11 @@
 
 /* Die Deutung steht direkt unter den Kennzahlen und in Sätzen - zwei
    Testpersonen konnten aus den Zahlen allein keine Schwäche ablesen. */
-.statistik-deutung { padding: var(--abstand-4); border-radius: var(--radius-steuer); background: var(--flaeche-ruhig); }
-.statistik-deutung h3 { margin: 0 0 var(--abstand-1); font-size: .95rem; font-weight: var(--gewicht-stark); }
-.statistik-deutung p { margin: var(--abstand-1) 0 0; font-size: .9rem; line-height: 1.55; }
-.statistik-deutung p:last-child { color: var(--text-leise); }
-
 .statistik-verlauf { display: grid; gap: var(--abstand-2); }
 .statistik-woche { border: 1px solid var(--linie); border-radius: var(--radius-karte); background: var(--flaeche); box-shadow: var(--shadow); }
 .statistik-woche.aktuell { border-color: var(--marke-hell); }
-.statistik-woche-kopf { display: flex; justify-content: space-between; gap: var(--abstand-3); }
-.statistik-woche-kopf strong { font-size: .95rem; }
-.statistik-woche-kopf span { color: var(--text-leise); font-size: .84rem; text-align: right; }
-.statistik-balken { height: 8px; margin-top: var(--abstand-3); overflow: hidden; border-radius: var(--radius-pille); background: var(--linie); }
+.statistik-balken { height: 8px; overflow: hidden; border-radius: var(--radius-pille); background: var(--linie); }
 .statistik-balken span { display: block; height: 100%; border-radius: inherit; background: var(--marke); }
-.statistik-woche-details { margin: var(--abstand-2) 0 0; color: var(--text-leise); font-size: .84rem; }
 
 @media (max-width: 680px) {
   .meine-vorgaenge-kopf { align-items: flex-start; flex-direction: column; }
