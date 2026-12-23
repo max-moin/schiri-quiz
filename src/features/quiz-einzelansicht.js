@@ -99,10 +99,16 @@
       return "offen";
     }
 
-    // Der Absendeknopf der Karte - auch der fuer eine Ergaenzung.
-    const absendeKnopf = (karte) =>
-      [...karte.querySelectorAll(".absenden-button")].find((b) => !b.closest("[hidden]")) || null;
-    const brauchtAbgabe = (karte) => !karte.classList.contains("beantwortet") && Boolean(absendeKnopf(karte));
+    // Offene Rueckfrage beim Freitext (Hotfix 23.12.2026): Direkt nach der
+    // Erstantwort steht deren gesperrter Knopf noch davor in der Karte, nach
+    // einem Neuladen gilt die Karte schon als "beantwortet". In beiden Faellen
+    // zaehlt der Knopf der Ergaenzung - sonst laesst sie sich nicht abschicken.
+    const ergaenzungsKnopf = (karte) =>
+      karte.querySelector(".freitext-ergaenzung:not(.abgeschlossen) .absenden-button");
+    const absendeKnopf = (karte) => ergaenzungsKnopf(karte)
+      || [...karte.querySelectorAll(".absenden-button")].find((b) => !b.closest("[hidden]")) || null;
+    const brauchtAbgabe = (karte) => Boolean(ergaenzungsKnopf(karte))
+      || (!karte.classList.contains("beantwortet") && Boolean(absendeKnopf(karte)));
 
     function naechsteOffene(vonIndex) {
       const alle = karten();
@@ -169,7 +175,7 @@
       // Kurz warten: Erst danach steht fest, ob abgeschickt wurde oder die
       // Karte eine Pflichtangabe anmahnt.
       global.setTimeout(() => {
-        if (!karte.isConnected || karte.classList.contains("beantwortet") || knopf.disabled) return;
+        if (!karte.isConnected || !brauchtAbgabe(karte) || knopf.disabled) return;
         const text = fehlerText(karte);
         if (!text) return;
         hinweisText.textContent = text;
@@ -212,7 +218,7 @@
       }
       if (brauchtAbgabe(karte)) {
         const knopf = absendeKnopf(karte);
-        const ergaenzung = /Ergänzung/.test(knopf.textContent || "");
+        const ergaenzung = /ergänz/i.test(knopf.textContent || "");
         haupt.textContent = knopf.disabled ? (knopf.textContent || "Wird geprüft …").trim()
           : ergaenzung ? "Ergänzung abschicken" : "Antwort abgeben";
         haupt.disabled = knopf.disabled;
