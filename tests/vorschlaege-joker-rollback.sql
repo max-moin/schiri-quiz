@@ -11,9 +11,9 @@ begin
  insert into public.vereine(id,name) values(c,'Vorschläge-Joker-Rollback'),(c2,'Fremder Rollbackverein');
  select coalesce(min(id),0)-1 into n from public.obmann_zugang;
  insert into public.obmann_zugang(id,passwort,verein_id) values(n,p,c),(n-1,p||'-fremd',c2);
- insert into public.schiedsrichter(id,name,verein_id,pin,erstellt_am,geburtsdatum)
- values(s,'Test Vorschlag '||s,c,'942781',now()-interval '30 days',heute-interval '20 years'),
-       (s2,'Test Fremd '||s2,c2,'942782',now()-interval '30 days',null);
+ insert into public.schiedsrichter(id,name,verein_id,pin,erstellt_am)
+ values(s,'Test Vorschlag '||s,c,'942781',now()-interval '30 days'),
+       (s2,'Test Fremd '||s2,c2,'942782',now()-interval '30 days');
  v:=public.schiri_fragenvorschlag_speichern(s,'942781',x,'Ausführliche ungeprüfte Begründung für diesen isolierten Vorschlag.','Isolierter Regelbeleg zum Testen.',null,true);
  perform public.obmann_fragenvorschlag_status_setzen(p,v,'in_pruefung');
  select aktualisiert_am into zeit from public.fragenvorschlaege where id=v;
@@ -51,7 +51,7 @@ begin
  -- Gleiche Frage, anderer Verein: unabhängige manuelle Kennzeichnung, keine Übernahme des Namens.
  perform public.obmann_frage_redaktion_speichern(p||'-fremd',f2,b,i,false,'{}','', '{"gruppe_zeigen":true,"name_zeigen":false}');
  if public.obmann_frage_herkunft(p||'-fremd',f2)->>'freigegebener_name' is not null then raise exception 'TEST: Namensübernahme aus anderem Verein'; end if;
- -- Legacy inventory regression: birthdays now create boxes, but an existing
+ -- Legacy inventory regression: an existing
  -- series Joker must still be readable, unique and usable after the upgrade.
  insert into public.geburtstagsjoker(schiedsrichter_id,jahr,erhalten_am,gueltig_bis)
  values(s,extract(year from heute)::int,heute,(heute+interval '1 year')::date);
@@ -68,7 +68,7 @@ begin
  exception when raise_exception then if SQLERRM like 'TEST:%' then raise; end if; end;
  begin perform public.meine_wochenserie_mit_joker(s,'falsch'); raise exception 'TEST: Falsche PIN';
  exception when raise_exception then if SQLERRM like 'TEST:%' then raise; end if; end;
- if jsonb_array_length(public.meine_wochenserie_mit_joker(s2,'942782')->'joker')<>0 then raise exception 'TEST: Geburtstag erfunden'; end if;
+ if jsonb_array_length(public.meine_wochenserie_mit_joker(s2,'942782')->'joker')<>0 then raise exception 'TEST: Joker erfunden'; end if;
  if has_table_privilege('anon','public.geburtstagsjoker','SELECT') or has_table_privilege('authenticated','public.frage_herkunft','UPDATE') then raise exception 'TEST: direkte Tabellenrechte'; end if;
 end $$;
 select 'Vorschläge, Herkunft und Joker: Rollbacktests bestanden' as ergebnis;

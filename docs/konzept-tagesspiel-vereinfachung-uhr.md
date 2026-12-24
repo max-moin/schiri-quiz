@@ -483,9 +483,8 @@ Testphase mit Schiris (und Familie) machen.
 - **Quiz extern (nicht nur Löbtauer Kickers):** nicht angefangen.
 - **Website einfacher:** Konzept in Abschnitt 2, Startseite mit vier Kacheln noch offen.
 - **Uhrdaten:** Kurzbefehl über Apple Health mit SFRef an einem echten Spiel testen.
-- **Geburtstage:** nur aus der Anzeige genommen, in der Datenbank noch
-  gespeichert (für Geburtstags-Joker und Geburtstagsmail). Löschen erst nach
-  Max' Entscheidung.
+- **Geburtstage:** am 24.12.2026 vollständig entfernt, gespeicherte
+  Geburtsdaten nach Max' Entscheidung gelöscht.
 - **Schiri-Zeitungen:** Fragen legt Max selbst an (oder diktiert); keine
   automatische Übernahme.
 - **Integration der Prototypen in die Website:** erst nach der Testphase.

@@ -6,13 +6,14 @@ declare verein uuid; fremd uuid; person uuid; andere uuid; runde uuid; frage uui
 begin
  insert into public.vereine(name) values('Rollback-Boxen-'||gen_random_uuid()) returning id into verein;
  insert into public.vereine(name) values('Rollback-Boxen-Fremd-'||gen_random_uuid()) returning id into fremd;
- insert into public.schiedsrichter(name,pin,verein_id,erstellt_am,geburtsdatum) values('Rollback-Boxen-Person','box-test',verein,now()-interval '30 days',heute-interval '20 years') returning id into person;
+ insert into public.schiedsrichter(name,pin,verein_id,erstellt_am) values('Rollback-Boxen-Person','box-test',verein,now()-interval '30 days') returning id into person;
  insert into public.schiedsrichter(name,pin,verein_id) values('Rollback-Boxen-Fremd','box-fremd',fremd) returning id into andere;
  select coalesce(min(id),0)-1 into n from public.obmann_zugang;
  insert into public.obmann_zugang(id,passwort,verein_id) values(n,pw,verein),(n-1,pw||'-fremd',fremd);
+ insert into private.jokerboxen(person,quelle,schluessel) values(person,'Test','test-erste');
  x:=public.mein_jokerbestand(person,'box-test');
- if jsonb_array_length(x->'boxen')<>1 then raise exception 'Geburtstagsbox fehlt'; end if;
- if jsonb_array_length(public.mein_jokerbestand(person,'box-test')->'boxen')<>1 then raise exception 'Doppelte Geburtstagsbox'; end if;
+ if jsonb_array_length(x->'boxen')<>1 then raise exception 'Box fehlt'; end if;
+ if jsonb_array_length(public.mein_jokerbestand(person,'box-test')->'boxen')<>1 then raise exception 'Doppelte Box'; end if;
  box:=(x#>>'{boxen,0,id}')::uuid;
  begin perform public.jokerbox_oeffnen(andere,'box-fremd',box);raise exception 'TEST: Fremdöffnung';exception when others then if sqlerrm like 'TEST:%' then raise;end if;end;
  x:=public.jokerbox_oeffnen(person,'box-test',box);y:=public.jokerbox_oeffnen(person,'box-test',box);
