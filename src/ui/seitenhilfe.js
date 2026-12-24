@@ -1,7 +1,9 @@
 import { SEITENHILFE, EINRICHTUNG, tourSchritte, tourAdresse, leseTour, leseFortschritt, speichereFortschritt } from '../website/hilfe-inhalte.js';
 import { tourRahmen } from './tour-position.js';
 
-export function montiereSeitenhilfe({ anmeldung = globalThis.SchiriSeitenAnmeldung?.anmeldung } = {}) {
+// halter: eigener Platz für den Knopf (hilfe-eigene-seiten.js). Dort fehlt die
+// Einführungstour, weil sie die Seite wechselt und laufende Eingaben verwirft.
+export function montiereSeitenhilfe({ anmeldung = globalThis.SchiriSeitenAnmeldung?.anmeldung, halter = null } = {}) {
   const seite = location.pathname.split('/').pop() || 'index.html';
   const main = document.querySelector('main');
   if (!main || !SEITENHILFE[seite] || document.querySelector('[data-seitenhilfe]')) return;
@@ -22,7 +24,8 @@ export function montiereSeitenhilfe({ anmeldung = globalThis.SchiriSeitenAnmeldu
   knopf.setAttribute('aria-label', 'Hilfe zu dieser Seite');
   // Startseite ohne Hilfe-Knopf (Max, 22.12.2026): Hilfe steht im Menü.
   // Die Einführungstour läuft dort trotzdem weiter, darum bleibt der Rest.
-  if (!SEITENHILFE[seite].ohneKnopf) {
+  if (halter) halter.prepend(knopf);
+  else if (!SEITENHILFE[seite].ohneKnopf) {
     const werkzeuge = document.createElement('div');
     werkzeuge.className = 'seiten-werkzeuge';
     const weg = main.querySelector('.wegweiser');
@@ -63,9 +66,11 @@ export function montiereSeitenhilfe({ anmeldung = globalThis.SchiriSeitenAnmeldu
       d.append(el('h3', s.titel), el('p', s.text));
     }
     const aktionen = el('div'); aktionen.className = 'seitenhilfe-links';
-    aktionen.append(button('Diese Seite zeigen', null, () => starten('seite')),
-      button('Einführungstour', null, () => starten('einstieg')));
-    const link = el('a', 'Alle Hilfen'); link.href = 'hilfe.html'; aktionen.append(link);
+    aktionen.append(button('Diese Seite zeigen', null, () => starten('seite')));
+    if (!halter) {
+      const link = el('a', 'Alle Hilfen'); link.href = 'hilfe.html';
+      aktionen.append(button('Einführungstour', null, () => starten('einstieg')), link);
+    }
     d.append(aktionen); d.showModal();
   }
   knopf.addEventListener('click', hilfeOeffnen);

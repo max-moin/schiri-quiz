@@ -193,7 +193,7 @@ test("die Spiele sind eigenständige Bausteine ohne Bindung an die Vereinsseite"
     assert.doesNotMatch(js, /SchiriAnmeldung|SchiriRpc|verein\.config|getElementById|sessionStorage|localStorage/,
       `${datei} hängt an der Vereinsseite`);
   }
-  assert.match(lies("src/website/stellungsspiel-ansicht.js"), /export function erstelleStellungsspiel\(\{ wurzel, beiRueckmeldung \}\)/);
+  assert.match(lies("src/website/stellungsspiel-ansicht.js"), /export function erstelleStellungsspiel\(\{ wurzel, beiRueckmeldung, rekord \}\)/);
   assert.match(lies("src/website/blickfeld.js"), /export function erstelleBlickfeld\(\{ wurzel, beiFertig \}\)/);
 });
 

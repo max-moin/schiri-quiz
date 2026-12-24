@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { SEITENHILFE, EINRICHTUNG, tourSchritte, leseTour, leseFortschritt, speichereFortschritt } from '../src/website/hilfe-inhalte.js';
 const speicher = () => { const m = new Map(); return { getItem: k => m.get(k) || null, setItem: (k,v) => m.set(k,v) }; };
 test('Einstieg erklärt Funktionen ausführlich, in stabiler Reihenfolge', () => {
@@ -72,4 +72,14 @@ test('Tour versendet keine Fachaktionen und hat beschriftete Tastatursteuerung',
   assert.match(js,/Vorheriger Schritt/); assert.match(js,/Nächster Schritt/);
   assert.match(js,/Tour beenden/); assert.match(js,/addEventListener\('cancel'/);
   assert.match(js,/Ungespeicherte Eingaben/);
+});
+
+test('Jede Seite für Schiris hat eine Hilfe, eigenständige Seiten im Kopf', () => {
+  const ohne = ['datenschutz.html', 'impressum.html', 'nutzungsbedingungen.html', 'obmann.html', 'freigabe.html'];
+  const seiten = readdirSync(new URL('../', import.meta.url)).filter(d => /^[a-z].*\.html$/.test(d) && !ohne.includes(d));
+  for (const d of seiten) assert.ok(SEITENHILFE[d], d);
+  for (const d of ['hausregeltest.html', 'szenencheck.html', 'umfragen.html']) {
+    const html = readFileSync(new URL(`../${d}`, import.meta.url), 'utf8');
+    assert.match(html, /data-hilfe-halter/); assert.match(html, /hilfe-eigene-seiten\.js/);
+  }
 });

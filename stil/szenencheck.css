@@ -6,6 +6,8 @@
 .sc-kopf .wegweiser-zurueck,.sc-vereinsbadge{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .75rem;border-radius:.65rem;font-weight:var(--gewicht-stark)}
 .sc-kopf .wegweiser-zurueck{min-height:44px;background:var(--flaeche);border:1px solid var(--marke-hell);text-decoration:none}
 .sc-kopf .wegweiser-zurueck:hover{background:var(--sc-mint)}
+.sc-kopfrechts{display:flex;align-items:center;gap:.6rem}
+@media(max-width:480px){.sc-kopf .sc-vereinsbadge{display:none}}
 .sc-vereinsbadge{align-self:center;background:var(--sc-mint);font-size:.82rem}
 .sc-vereinsbadge span{font-size:.65em;color:var(--sc-text-gruen)}
 .sc-inhalt .sc-rundenstatus{display:inline-block;background:var(--sc-mint);color:var(--sc-text-gruen);border-radius: var(--radius-flaeche);padding:4px 10px;font-size:.85rem;font-weight:var(--gewicht-titel);margin:0 0 .45rem}

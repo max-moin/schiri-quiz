@@ -40,7 +40,7 @@ export function offeneAbstimmungen(findungen) {
 const anfuehrung = (text) => `„${text}“`;
 
 /** Liste der Punkte fuer die Startseite, hoechstens einer je Art. */
-export function fuerDichPunkte({ termine, findungen, neueAntworten } = {}) {
+export function fuerDichPunkte({ termine, findungen, neueAntworten, umfrageOffen } = {}) {
   const punkte = [];
   const t = offeneTermine(termine);
   if (t.length === 1) {
@@ -66,6 +66,14 @@ export function fuerDichPunkte({ termine, findungen, neueAntworten } = {}) {
         : `${a.length} Terminabstimmungen warten auf dich`,
       zusatz: "Welcher Termin passt dir?",
       href: "termine.html",
+    });
+  }
+  if (umfrageOffen === true) {
+    punkte.push({
+      art: "umfrage",
+      titel: "Eine Umfrage wartet auf deine Antwort",
+      zusatz: "Schiri-Stimmungsbild",
+      href: "umfragen.html",
     });
   }
   if (Number(neueAntworten) > 0) {

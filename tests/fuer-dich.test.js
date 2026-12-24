@@ -33,6 +33,12 @@ test("Abstimmung nur offen, in Frist und mit fehlender eigener Antwort", () => {
   assert.equal(offeneAbstimmungen([f({ vorschlaege: [{ meine_antwort: "nein" }] })]).length, 0);
 });
 
+test("Offene Umfrage erscheint nur bei eindeutigem Ja", () => {
+  assert.equal(fuerDichPunkte({ umfrageOffen: true })[0].href, "umfragen.html");
+  assert.deepEqual(fuerDichPunkte({ umfrageOffen: false }), []);
+  assert.deepEqual(fuerDichPunkte({ umfrageOffen: "true" }), []);
+});
+
 test("Antwort vom Obmann und leerer Stand", () => {
   assert.equal(fuerDichPunkte({ neueAntworten: 2 })[0].href, "meine-anliegen.html");
   assert.deepEqual(fuerDichPunkte({ termine: [], findungen: [], neueAntworten: 0 }), []);

@@ -78,7 +78,9 @@
 .hrt-fuss a { color:var(--text-leise); }
 .hrt-raum [hidden] { display:none !important; }
 @media(max-width:650px) { .hrt-meta{grid-template-columns:1fr 1fr;} .hrt-meta>div:first-child{grid-column:1/-1;} .hrt-fragen{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;} .hrt-aktionen>*{flex:1 1 140px;} .hrt-kuerzel{grid-template-columns:repeat(2,minmax(0,1fr));} .hrt-speicherleiste .hrt-aktionen{margin-left:0;} }
-@media(max-width:380px) { .hrt-raumkopf{padding-inline:16px;}.hrt-marke{gap:8px;font-size:.9rem;}.hrt-markenzeichen{width:42px;height:42px;}.hrt-konto{padding-inline:9px;}.hrt-meta{grid-template-columns:1fr;}.hrt-meta>div:first-child{grid-column:auto;} }
+/* Neben Hilfe, Abmelden und X bleibt am Handy nur das Zeichen; der Name steht als Überschrift darunter. */
+@media(max-width:480px) { .hrt-marke > span:not(.hrt-markenzeichen){display:none;} }
+@media(max-width:380px) { .hrt-raumaktionen{gap:4px;}.hrt-raumkopf{padding-inline:16px;}.hrt-marke{gap:8px;font-size:.9rem;}.hrt-markenzeichen{width:42px;height:42px;}.hrt-konto{padding-inline:9px;}.hrt-meta{grid-template-columns:1fr;}.hrt-meta>div:first-child{grid-column:auto;} }
 
 /* Dunkelmodus: Tannengrün bleibt die Fläche von Kopf und Hauptknopf,
    Grund und Tönungen werden dunkelgrün, Schrift hell. */

@@ -23,6 +23,7 @@
 //  das Vollbild, die Auflösung steht wieder auf der normalen, scrollbaren Seite.
 // ============================================================
 import {Q, DIAGONALE, STRAFRAUMECKE, erzeugeSzene, bewerte, karte, bewerteAssistent, naeherAssistent, deckungsschatten, beschreibung, mix, klemme} from "./stellungsspiel-logik.js";
+import {rekordText} from "./stellungsspiel-rekord.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const RUNDE = 5;
@@ -44,7 +45,7 @@ const GERUEST = `
       <p class="tp-hud-titel" data-st="titel">Szene 1 von ${RUNDE}</p>
       <div class="tp-pillen" data-st="pillen"></div>
     </div>
-    <div class="tp-hud-zahl"><strong data-st="punkte">0</strong><span>Punkte</span></div>
+    <div class="tp-hud-zahl"><strong data-st="punkte">0</strong><span>Punkte</span><span data-st="rekord" hidden></span></div>
     <button type="button" class="x-knopf x-knopf--auf-dunkel" data-st="zu" aria-label="Szene schließen" hidden>×</button>
   </div>
   <ol class="tp-schritte" data-st="schritte" aria-label="Fortschritt der Runde">${"<li></li>".repeat(RUNDE)}</ol>
@@ -88,6 +89,10 @@ const GERUEST = `
 </section>
 
 <section class="tp-auswertung" data-st="auswertung" aria-label="Auswertung der Szene" hidden>
+  <div class="tp-karte tp-runde" data-st="runde" role="status" hidden>
+    <h3 data-st="runde-titel"></h3>
+    <p data-st="runde-text"></p>
+  </div>
   <div class="tp-karte tp-ergebnis">
     <div class="tp-wertung" data-st="wertung"><strong data-st="summe">0</strong><span>von 100</span></div>
     <div class="tp-ergebnis-text">
@@ -135,8 +140,10 @@ const GERUEST = `
  * @param {HTMLElement} o.wurzel  leeres Element, in das der Baustein zeichnet
  * @param {(daten: {szene, art, x, y, punkte, urteil, kommentar}) => Promise<boolean>} [o.beiRueckmeldung]
  *        speichert eine Rückmeldung und gibt bei Erfolg true zurück
+ * @param {{lesen: () => number|null, merken: (punkte: number) => object}} [o.rekord]
+ *        beste Runde lesen und eine fertige Runde merken (stellungsspiel-rekord.js)
  */
-export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
+export function erstelleStellungsspiel({ wurzel, beiRueckmeldung, rekord }) {
   wurzel.innerHTML = GERUEST;
   wurzel.classList.add("tp-baustein");
   const $ = (n) => wurzel.querySelector(`[data-st="${n}"]`);
@@ -405,6 +412,13 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     st.punkte[st.nr] = summe; st.phase = "geprueft";
     vollbild(false);
     st.ergebnis = {szene: s.seed, art: s.art, x: st.schiri[0], y: st.schiri[1], punkte: b.punkte};
+    $("runde").hidden = st.nr !== RUNDE - 1;
+    if (st.nr === RUNDE - 1) {
+      const runde = st.punkte.reduce((a, b) => a + b, 0), ergebnis = rekord?.merken(runde);
+      $("runde").dataset.neu = String(!!ergebnis?.neu);
+      $("runde-titel").textContent = `Runde geschafft: ${runde} von ${RUNDE * 100} Punkten`;
+      $("runde-text").textContent = ergebnis ? rekordText(runde, ergebnis) : "";
+    }
     zeigeKarte(b, raster.zellen); zeichneSchiri(); oberflaeche();
 
     $("summe").textContent = summe;
@@ -500,13 +514,15 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
 
   // ---------- Kopf und Knöpfe ----------
   function oberflaeche() {
-    const s = st.szene, letzte = st.nr === RUNDE - 1;
+    const s = st.szene, bester = rekord?.lesen() ?? null;
     const summe = st.punkte.reduce((a, b) => a + (b || 0), 0);
     $("titel").textContent = `Szene ${st.nr + 1} von ${RUNDE}`;
     const pillen = [s.art, s.allein ? "Ohne neutrale Assistenten" : "Mit Assistenten"];
     if (s.torwartRaus) pillen.push("Torwart weit vor dem Tor");
     $("pillen").replaceChildren(...pillen.map((t) => { const p = document.createElement("span"); p.className = "tp-pille"; p.textContent = t; return p; }));
     $("punkte").textContent = summe;
+    $("rekord").hidden = bester === null;
+    $("rekord").textContent = `Rekord ${bester}`;
     [...$("schritte").children].forEach((li, i) => {
       li.dataset.zustand = st.punkte[i] != null ? "fertig" : i === st.nr ? "jetzt" : "offen";
     });
@@ -528,7 +544,7 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
     // (Max, 22.12.). Nur solange der Schiri fehlt, kommt die Frage dazu.
     const worum = beschreibung(s);
     $("anweisung").textContent = st.phase === "geprueft"
-      ? (letzte ? `Runde geschafft: ${summe} von ${RUNDE * 100} Punkten. ` : "") + "Gelb zeigt, wo alle Regeln erfüllt sind."
+      ? "Gelb zeigt, wo alle Regeln erfüllt sind."
       : st.phase === "stellen" && !st.schiri ? worum + " Wo stehst du jetzt? Tippe aufs Feld." : worum;
   }
 
@@ -608,5 +624,5 @@ export function erstelleStellungsspiel({ wurzel, beiRueckmeldung }) {
 
   ausrichten();
   neueRunde();
-  return Object.freeze({zustand: st, ladeSzene});
+  return Object.freeze({zustand: st, ladeSzene, neueRunde});
 }

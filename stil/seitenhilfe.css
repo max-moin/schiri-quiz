@@ -22,6 +22,7 @@
 .seiten-werkzeuge { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:0 0 20px; }
 .seiten-werkzeuge .wegweiser, .seiten-werkzeuge .seitenhilfe-knopf { margin:0; }
 .seiten-werkzeuge > .seitenhilfe-knopf:first-child { margin-left:auto; }
+[data-hilfe-halter] > .seitenhilfe-knopf { flex:none; margin:0; font-size:.9rem; }
 .seitenhilfe-dialog :focus-visible,.seitenhilfe-knopf:focus-visible { outline:3px solid var(--blau-dunkel); outline-offset:3px; }
 @media(max-width:600px) { .seitenhilfe-karte { padding:18px; } .seitenhilfe-dialog { padding:20px; } }
 @media(prefers-reduced-motion:reduce) { .seitenhilfe-dialog *, .einrichtung * { scroll-behavior:auto; transition:none; animation:none; } }

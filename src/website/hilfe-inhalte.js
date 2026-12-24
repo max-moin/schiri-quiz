@@ -73,6 +73,38 @@ export const SEITENHILFE = Object.freeze({
   'installieren.html': { titel: 'Auf den Home-Bildschirm', schritte: [
     schritt('installation', 'main h1', 'Wie eine App öffnen', 'Folge der Anleitung für dein Gerät. Die installierte Website bleibt mit demselben Konto nutzbar. Auf iPhone und iPad ist die Home-Bildschirm-Installation auch Voraussetzung für Web-Push.'),
   ] },
+  'spieltag.html': { titel: 'Alles rund um dein Spiel', schritte: [
+    schritt('vorher', '[aria-labelledby="st-vorher"]', 'Vor dem Spiel', 'Hier sagst du ein Spiel richtig ab, schaust die Regeln für deine Spielklasse nach und trägst Zeiten ein, in denen du nicht pfeifen kannst.'),
+    schritt('nachher', '[aria-labelledby="st-nachher"]', 'Nach dem Spiel', 'Anleitungen für Spielbericht, rote Karte und Spesen. Gab es eine Beobachtung, findest du hier auch, wo dein Bericht liegt.'),
+    schritt('nachschlagen', '[aria-labelledby="st-nachschlagen"]', 'Nachschlagen', 'Unterlagen der Verbände und die DFBnet-Hilfe. Bei Ärger auf dem Platz steht unter „Ärger auf dem Platz“, was du jetzt tun kannst.'),
+  ] },
+  'testphase.html': { titel: 'Stellungsspiel und Blickfeld', schritte: [
+    schritt('auswahl', '.tp-modus, #tp-zugang', 'Zwei Spiele', 'Im Stellungsspiel suchst du deinen Platz auf dem Feld. Beim Blickfeld geht es darum, wie viel du in einem kurzen Blick mitbekommst.'),
+    schritt('stellung', '#st-wurzel, #tp-zugang', 'Stellungsspiel', 'Spiel die Szene ab und tippe dann aufs Feld, wo du als Schiri stehst. Die Fahnen an den Seitenlinien ziehst du auf die richtige Höhe. „Stellung prüfen“ zeigt Punkte und Lösung.'),
+    schritt('rekord', '.tp-hud-zahl, #tp-zugang', 'Dein Rekord', 'Eine Runde hat fünf Szenen mit je höchstens 100 Punkten. Deine beste Runde wird in diesem Browser gemerkt, andere sehen sie nicht.'),
+  ] },
+  'beobachten.html': { titel: 'Ein Spiel beobachten', schritte: [
+    schritt('anlegen', '#bo-anlegen', 'Beobachtung anlegen', 'Trag das Spiel ein, das du dir ansiehst. Danach kannst du während des Spiels Notizen machen, auch ohne Netz.'),
+    schritt('sichern', '#bo-zugang:not([hidden]), #bo-sync:not([hidden]), #bo-anlegen', 'Wo deine Notizen liegen', 'Ohne Anmeldung bleiben die Notizen nur auf diesem Gerät. Angemeldet werden sie auch online gesichert, sobald du wieder Verbindung hast.'),
+    schritt('teilen', '#bo-bestand:not([hidden]), #bo-anlegen', 'Nachbereiten und teilen', 'Nach dem Spiel gehst du deine Notizen in Ruhe durch. Der Obmann sieht nur die Notizen, die du ankreuzt und teilst.'),
+  ] },
+  'schiri-werden.html': { titel: 'Schiri werden', schritte: [
+    schritt('weg', '[data-text="schiri-werden.weg"]', 'Der Weg zur Pfeife', 'Hier steht Schritt für Schritt, wie du vom ersten Kontakt über den Lehrgang zu deinem ersten Spiel kommst.'),
+    schritt('fragen', '[data-text="schiri-werden.fragen"]', 'Häufige Fragen', 'Antworten auf das, was die meisten vorher wissen wollen. Ist deine Frage nicht dabei, melde dich einfach beim Verein.'),
+  ] },
+  'hausregeltest.html': { titel: 'Hausregeltest', schritte: [
+    schritt('ablauf', '.hrt-phasen, #hausregeltestBereich', 'Erst vorbereiten, dann besprechen', 'In der Vorbereitung beantwortest du die Fragen in Ruhe. Zur Besprechung kannst du deine Antworten überarbeiten. Es gibt keine Bewertung und keine Musterlösungen.'),
+    schritt('speichern', '[data-status], #hausregeltestBereich', 'Speichern passiert von selbst', 'Deine Antworten werden beim Schreiben gesichert. Klappt das einmal nicht, steht es hier und du kannst es erneut versuchen.'),
+    schritt('abgabe', '[data-final], #hausregeltestBereich', 'Abgeben', 'Bestätige deine Endfassung, lade die Textdatei herunter und schick sie selbst per E-Mail ab. Bestätigen und Herunterladen allein sind noch keine Abgabe.'),
+  ] },
+  'szenencheck.html': { titel: 'Entscheiden', schritte: [
+    schritt('ablauf', '#szenencheck', 'Szene ansehen und entscheiden', 'Sieh dir den Clip an und entscheide wie auf dem Platz: tippen oder wischen. Ist etwas nicht zu erkennen, markierst du die Szene als nicht beurteilbar.'),
+    schritt('rueckblick', '#szenencheck', 'Rückblick', 'Später siehst du, wie die anderen entschieden haben. Dort stehen die Entscheidungen mit Namen für die Schiris deines Vereins, dein Freitext nicht. Punkte gibt es keine.'),
+  ] },
+  'umfragen.html': { titel: 'Umfrage', schritte: [
+    schritt('teilnahme', '#umfrage', 'So machst du mit', 'Melde dich mit deinem Vereinszugang an und geh die Abschnitte durch. Gespeichert wird erst, wenn du am Ende abschickst.'),
+    schritt('aendern', '#umfrage', 'Zeiten später ändern', 'Bis zum Teilnahmeschluss kannst du deine Terminangaben noch ändern. Alle anderen Antworten bleiben nach dem Abschicken, wie sie sind.'),
+  ] },
   'index.html': { titel: 'Deine Vereinsseite', ohneKnopf: true, schritte: [
     schritt('start', '.marken-knopf', 'Hier kommst du nach Hause', 'Das Vereinslogo bringt dich immer zur Startseite. Die Zurück-Schaltfläche im Seiteninhalt führt eine Ebene zurück.'),
     schritt('wege', '.nav-knopf, .haupt-nav', 'Die wichtigsten Wege', 'Auf dem Handy öffnest du die Seiten über das Menü. Termine, Absagen, Unterlagen und Ideen sind hier erreichbar. Regeln und Spesen können noch gesperrt sein.'),

@@ -18,11 +18,11 @@ test('Nur tatsächlicher Bestand erhält eine Zahl, auch leere Quizjoker erklär
  const e=zeichneJokerVorrat(doc,{joker:[{jahr:2025},{jahr:2026}]});const badges=alle(e,x=>x.className==='joker-anzahl');assert.equal(badges.length,1);assert.equal(badges[0].textContent,'2');assert.equal(alle(e,x=>x.className?.includes('joker-leer')).length,6);
  alle(e,x=>x.title?.startsWith('50/50'))[0].events.click();assert.match(e.text,/Vor deiner ersten Antwort einsetzen/);assert.doesNotMatch(e.text,/Noch nicht einlösbar/);
 });
-test('Info erklärt drei echte Vergabewege, Zufallsbox und unbegrenzte Gültigkeit',()=>{
- const e=zeichneJokerVorrat(doc,{});alle(e,x=>x.className==='joker-info')[0].events.click();assert.match(e.text,/Geburtstag → 1 Box/);assert.match(e.text,/4 vollständige Quizwochen → 1 Box/);assert.match(e.text,/90 % Zweiter Versuch, 10 % Serien-Retter/);assert.match(e.text,/vorhandene bleiben nutzbar/);assert.match(e.text,/verfallen nicht/);
+test('Info erklärt beide echten Vergabewege, Zufallsbox und unbegrenzte Gültigkeit',()=>{
+ const e=zeichneJokerVorrat(doc,{});alle(e,x=>x.className==='joker-info')[0].events.click();assert.doesNotMatch(e.text,/Geburtstag/);assert.match(e.text,/4 vollständige Quizwochen → 1 Box/);assert.match(e.text,/90 % Zweiter Versuch, 10 % Serien-Retter/);assert.match(e.text,/vorhandene bleiben nutzbar/);assert.match(e.text,/verfallen nicht/);
 });
 test('Boxen und alle drei Jokerbestände stammen ausschließlich aus Serverdaten',()=>{
- const e=zeichneJokerVorrat(doc,{belohnungen:{bestand:{serienjoker:0,halbhalb:3,'zweiter-versuch':1},boxen:[{id:'echte-box',quelle:'Geburtstag'}]}});
+ const e=zeichneJokerVorrat(doc,{belohnungen:{bestand:{serienjoker:0,halbhalb:3,'zweiter-versuch':1},boxen:[{id:'echte-box',quelle:'Vier vollständige Quizwochen'}]}});
  assert.deepEqual(alle(e,x=>x.className==='joker-anzahl').map(x=>x.textContent),['3','1']);
  assert.equal(alle(e,x=>x.className==='joker-box-knopf')[0].dataset.jokerBox,'echte-box');assert.match(e.text,/1 Box · Öffnen/);
 });

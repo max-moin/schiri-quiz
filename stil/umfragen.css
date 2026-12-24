@@ -4,7 +4,6 @@
   margin:0; min-height:100vh; background:var(--um-grund); color:var(--um-tinte); }
 .umfrage-kopf,.umfrage-fuss { display:flex; gap:.75rem; align-items:center; justify-content:space-between; padding:.9rem max(1rem,calc((100vw - 46rem)/2)); background:#14283a; color:var(--weiss); }
 .umfrage-kopf a,.umfrage-fuss a { display:inline-flex; gap:.6rem; align-items:center; color:inherit; font-weight:var(--gewicht-stark); }
-.umfrage-kopf span { text-align:right; font-size:.875rem; color:#d5e6f4; }
 .umfrage-fuss { justify-content:center; flex-wrap:wrap; background:transparent; color:var(--um-link); }
 #umfrage { max-width:48rem; margin:0 auto; padding:1.2rem 1rem; }
 .um-hero { color:var(--weiss); background:linear-gradient(130deg,#14283a,#1a5071); border-radius:1.35rem; padding:clamp(1.15rem,4vw,2.25rem); }
@@ -117,7 +116,7 @@
   .um-frequenz-ticks { font-size:.9rem; }
   .um-aktionen button { flex:1; }
 }
-@media(max-width:390px) { .um-lane { grid-template-columns:6rem minmax(0,1fr); } .umfrage-kopf span { display:none; } #umfrage { padding-inline:.65rem; } }
+@media(max-width:390px) { .um-lane { grid-template-columns:6rem minmax(0,1fr); } #umfrage { padding-inline:.65rem; } }
 @media(prefers-reduced-motion:reduce) { .um-ende-rail span,.um-lane { transition:none; } }
 
 /* Dunkelmodus: Nachtblau als Grund, Karten etwas heller, Schrift hell.

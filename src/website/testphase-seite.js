@@ -12,6 +12,7 @@
 import { DATENBANK } from "../../verein.config.js";
 import { REGELSTAND } from "./stellungsspiel-logik.js";
 import { erstelleStellungsspiel } from "./stellungsspiel-ansicht.js";
+import { leseRekord, merkeRunde } from "./stellungsspiel-rekord.js";
 import { erstelleBlickfeld } from "./blickfeld.js";
 import { studienstand, studienText } from "./blickfeld-studie.js";
 
@@ -54,6 +55,15 @@ async function blickfeldSpeichern(wert) {
   if (!error) await verlaufLaden();
   return !error;
 }
+
+// Der Rekord bleibt im Browser, je Konto. Ohne Speicher (privater Modus)
+// läuft das Spiel einfach ohne Rekord weiter.
+const lokal = (() => { try { return globalThis.localStorage; } catch { return null; } })();
+const rekord = {
+  lesen: () => leseRekord(lokal, anmeldung.lesen()?.id, REGELSTAND),
+  merken: (punkte) => merkeRunde(lokal, anmeldung.lesen()?.id, REGELSTAND, punkte),
+};
+let spielerId = null;
 
 // ---------- Studienstand und Verlauf ----------
 // Zeitstrahl: Ausgangswert und Abschluss in je drei Tagen, das Training als
@@ -190,7 +200,9 @@ function starte() {
   $("tp-zugang").hidden = !!person;
   $("tp-inhalt").hidden = !person;
   if (!person) return;
-  if (!stellung) stellung = erstelleStellungsspiel({ wurzel: $("st-wurzel"), beiRueckmeldung: rueckmeldungSpeichern });
+  if (!stellung) stellung = erstelleStellungsspiel({ wurzel: $("st-wurzel"), beiRueckmeldung: rueckmeldungSpeichern, rekord });
+  else if (spielerId !== person.id) stellung.neueRunde();   // andere Person: eigene Runde, eigener Rekord
+  spielerId = person.id;
   if (!blickfeld) blickfeld = erstelleBlickfeld({ wurzel: $("bf-wurzel"), beiFertig: blickfeldSpeichern });
   zeigeBereich($("bf-bereich").hidden ? "stellung" : "blickfeld");
 }

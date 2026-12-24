@@ -6,6 +6,7 @@
 import { DATENBANK, VEREIN } from "../../verein.config.js";
 import { erstelleTerminZugriff } from "./termine.js";
 import { fuerDichPunkte } from "./fuer-dich.js";
+import { version } from "../shared/stimmungsbild.js";
 
 const bereich = document.getElementById("fuerDich");
 const liste = document.getElementById("fuerDichListe");
@@ -30,15 +31,28 @@ async function neueAntworten(person) {
   return roh ? Number(JSON.parse(roh)) || 0 : 0;
 }
 
+// Erst die öffentliche Frage "läuft gerade eine Umfrage?", nur dann der
+// eigene Stand. Wer schon teilgenommen hat, bekommt "fertig" zurück.
+async function umfrageOffen(person) {
+  const allgemein = await fetch("/api/umfragen", { cache: "no-store", credentials: "omit" });
+  if (!allgemein.ok || (await allgemein.json()).offen !== true) return false;
+  const eigener = await fetch("/api/umfragen", {
+    method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ aktion: "status", person: person.id, pin: person.pin, version }),
+  });
+  return eigener.ok && (await eigener.json()).stand === "offen";
+}
+
 let lauf = 0;
 async function zeige(person) {
   const meinLauf = ++lauf;
   if (!person) { bereich.hidden = true; return; }
   const zugriff = erstelleTerminZugriff(DATENBANK);
-  const [termine, findungen, antworten] = await Promise.allSettled([
+  const [termine, findungen, antworten, umfrage] = await Promise.allSettled([
     zugriff.alleFuerMitglied(person, VEREIN.seitenschluessel),
     zugriff.terminfindungen(person),
     neueAntworten(person),
+    umfrageOffen(person),
   ]);
   if (meinLauf !== lauf) return; // inzwischen ab- oder umgemeldet
   const wert = (x, ersatz) => (x.status === "fulfilled" ? x.value : ersatz);
@@ -46,6 +60,7 @@ async function zeige(person) {
     termine: wert(termine, []),
     findungen: wert(findungen, []),
     neueAntworten: wert(antworten, 0),
+    umfrageOffen: wert(umfrage, false),
   });
   // Nichts offen ist auch eine Auskunft - aber nur, wenn die Termine
   // wirklich geladen wurden. Sonst waere "alles erledigt" geraten.

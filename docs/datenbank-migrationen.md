@@ -50,6 +50,7 @@ ausführen. Neue Änderungen einzeln einspielen (Supabase-MCP
 | `20261222120306_joker_pausieren` | `20261222120306` | 22.12. live · Joker im Wochenquiz pausiert: kein Jokerangebot nach falscher Antwort, 50/50/Zweiter Versuch/Hinweisjoker abgelehnt, `mein_jokerbestand` meldet `quiz_aktiv=false`. Boxen und Bestand bleiben. Wieder an: `private.joker_im_quiz_aktiv()` auf `true` setzen |
 | `20261222123806_feedback_ort` | `20261222123806` | 22.12. live · Rückmeldekategorie `ort` (Ausführungsort) für Icon-Antworten: Check auf `frage_meldung_eintraege.kategorie` und Liste in `meldung_frage_abgeben` erweitert. Probelauf mit Rücknahme vorher grün |
 | `20261224000322_regelfrage_stellen` | `20261224000322` | 24.12. live · Regelfrage ohne Lösung: `schiri_regelfrage_stellen` legt einen Fragenvorschlag mit `inhalt.nur_frage` an; Mindestlängen für Begründung und Beleg entfallen nur dafür. Probelauf mit Rücknahme vorher grün |
+| `20261224014430_geburtstag_abgeschaltet` | `20261224014430` | 24.12. live · Geburtstag raus: Mail-Job, Liste und Geschenkbox entfernt, `p_geburtsdatum` wird nur noch angenommen und ignoriert. Gespeicherte Werte unverändert. Probelauf mit Rücknahme vorher grün |
 
 Vor dem 26.09. weichen die Nummern ebenfalls häufig ab (Juli–September,
 v1–v161). Diese Altlast ist vollständig live und wird nicht mehr angefasst.

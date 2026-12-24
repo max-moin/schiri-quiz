@@ -13,7 +13,10 @@ Stand: 16.10.2026. Frontend/App müssen nach der Übernahme noch veröffentlicht
 
 Manuelle Frage: dieselben beiden Kennzeichnungen im Editor, bei Name zusätzlich Zustimmung bestätigen. Der Quellentyp bleibt unabhängig. Abschalten ist dort ebenfalls möglich. Für alte Vorschläge wird keine Zustimmung angenommen. Bearbeitung durch den Obmann kann die Einwilligung des Schiris nicht erhöhen: maßgeblich bleibt die letzte von der Person selbst eingereichte Version.
 
-## Geburtstagsjoker
+## Geburtstagsjoker (abgeschafft am 24.12.2026)
+
+Seit `20261224014430_geburtstag_abgeschaltet` gibt es keine Geschenke, Mails und
+keine Erfassung zum Geburtstag mehr. Der folgende Stand ist nur noch Geschichte.
 
 - Ein privater **Serienjoker** pro Geburtstag ab 16.10.2026; kein Punktebonus und kein Überspringen des Pflichtquiz. Vorherige Geburtstage werden nicht nachgetragen.
 - Aktiver eigener PIN-Zugang, hinterlegtes Geburtsdatum, Person spätestens am Geburtstag angelegt. Erscheint bei nächstem Aufruf der eigenen Quizstatistik; kein täglicher Hintergrundjob, keine neue Geburtstagsmail.
