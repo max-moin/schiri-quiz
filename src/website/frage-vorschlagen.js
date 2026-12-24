@@ -1,27 +1,35 @@
 import { DATENBANK } from "../../verein.config.js";
 import { szenenTitel, szenenVorschlag } from "../features/szenenvorschlag.js";
+import { REGELFRAGE_MIN, istRegelfrage, regelfrageStatus } from "../features/regelfrage.js";
 
 const anmeldung = globalThis.SchiriSeitenAnmeldung?.anmeldung ||
   globalThis.SchiriAnmeldung.erstelleAnmeldung({ adresse:DATENBANK.adresse, oeffentlicherSchluessel:DATENBANK.oeffentlicherSchluessel });
 const rpc = globalThis.SchiriRpc.erstelleRpc({ adresse:DATENBANK.adresse, oeffentlicherSchluessel:DATENBANK.oeffentlicherSchluessel });
 const $ = (id) => document.getElementById(id);
 const person = () => anmeldung?.lesen();
-const statusText = { entwurf:"Entwurf", eingereicht:"Eingereicht", in_pruefung:"In Prüfung", aenderung_erbeten:"Änderung erbeten", angenommen:"Angenommen", abgelehnt:"Abgelehnt" };
+const statusText = { entwurf:"Entwurf", eingereicht:"Eingereicht", in_pruefung:"In Prüfung", aenderung_erbeten:"Änderung erbeten", angenommen:"Angenommen", abgelehnt:"Abgelehnt", beantwortet:"Beantwortet", im_quiz:"Kommt ins Wochenquiz" };
 let aktuelleVorschlaege = [];
 let speichert = false;
-const istSzene = () => $("ziel-entscheiden").checked;
+const ARTEN = ["regelfrage", "wochenquiz", "entscheiden"];
+const art = () => ARTEN.find((a) => $("ziel-"+a).checked);
+const istSzene = () => art()==="entscheiden";
+const startArt = () => ({quizfrage:"wochenquiz",szene:"entscheiden"}[new URLSearchParams(location.search).get("art")]||"regelfrage");
 const szenenFelder = () => ({ partie:$("szene-partie").value, stichwort:$("szene-stichwort").value,
   link:$("szene-link").value, ausschnitt:$("szene-ausschnitt").value, notiz:$("szene-notiz").value });
 function titelAktualisieren(){
   const {partie,stichwort}=szenenFelder();
   $("szene-titelvorschau").textContent=szenenTitel(partie,stichwort)||"Partie: Entscheidungsfrage";
 }
-function zielSetzen(szene, gesperrt=false){
-  $("ziel-entscheiden").checked=szene;
-  $("ziel-wochenquiz").checked=!szene;
+function zielSetzen(ziel, gesperrt=false){
   $("vorschlag-ziel").disabled=gesperrt;
-  $("szene-felder").hidden=$("szene-felder").disabled=!szene;
-  $("wochenquiz-felder").hidden=$("wochenquiz-felder").disabled=szene;
+  const felder={regelfrage:"regelfrage-felder",wochenquiz:"wochenquiz-felder",entscheiden:"szene-felder"};
+  ARTEN.forEach((a)=>{
+    $("ziel-"+a).checked=a===ziel;
+    $(felder[a]).hidden=$(felder[a]).disabled=a!==ziel;
+  });
+  // Eine kurze Frage braucht keinen Entwurf.
+  $("entwurf-speichern").hidden=ziel==="regelfrage";
+  $("einreichen").textContent=ziel==="regelfrage"?"Frage abschicken":"Zur Prüfung einreichen";
   titelAktualisieren();
 }
 function setzeSpeicherzustand(aktiv){
@@ -128,6 +136,7 @@ function markiereFeldfehler(id,mindest,ist){
 
 async function speichern(einreichen){
   const ich=person(); if(!ich||speichert)return;
+  if(art()==="regelfrage")return stelleRegelfrage(ich);
   if(istSzene())return speichereSzene(ich,einreichen);
   const body=inhalt();
   // Sagt, WELCHES Feld noch zu kurz ist und wie viel fehlt, statt alle
@@ -151,6 +160,20 @@ async function speichern(einreichen){
   const dialog=$("entwurf-bestaetigung");
   if(typeof dialog?.showModal==="function")dialog.showModal();
   else dialog?.setAttribute("open","");
+  }finally{setzeSpeicherzustand(false);}
+}
+
+async function stelleRegelfrage(ich){
+  const text=$("regelfrage-text").value.trim();
+  if(text.length<REGELFRAGE_MIN){markiereFeldfehler("regelfrage-text",REGELFRAGE_MIN,text.length);setzeMeldung("Bitte schreib deine Frage auf.",true);$("regelfrage-text").focus();return;}
+  setzeSpeicherzustand(true);
+  setzeMeldung("Wird gesendet …");
+  try{
+    const {data,error}=await rpc.rpc("schiri_regelfrage_stellen",{p_schiedsrichter_id:ich.id,p_pin:ich.pin,p_text:text,p_vorschlag_id:$("vorschlag-id").value||null});
+    if(error||typeof data!=="string"){setzeMeldung("Deine Frage konnte nicht gesendet werden. Bitte versuche es erneut.",true);return;}
+    $("vorschlag-id").value=data;
+    await ladeListe();
+    zeigeErfolg();
   }finally{setzeSpeicherzustand(false);}
 }
 
@@ -198,16 +221,29 @@ function verbergeErfolg(){
   $("vorschlag-formular").hidden=false;
 }
 
+function statusName(v){const s=istRegelfrage(v)?regelfrageStatus(v):v.status;return statusText[s]||s;}
 async function ladeListe(){
   const ich=person(); const {data,error}=await rpc.rpc("schiri_fragenvorschlaege_liste",{p_schiedsrichter_id:ich.id,p_pin:ich.pin});
   if(error){$("vorschlag-liste").innerHTML="<p>Vorschläge konnten nicht geladen werden.</p>";return;}
   aktuelleVorschlaege=Array.isArray(data)?data:[];
-  $("vorschlag-liste").innerHTML=aktuelleVorschlaege.length?aktuelleVorschlaege.map(v=>`<button class="vorschlag-eintrag" data-id="${v.id}"><strong>${escapeHtml(v.frage_text)}</strong><span class="status">${statusText[v.status]||v.status}</span>${v.rueckmeldung_obmann?`<span>${escapeHtml(v.rueckmeldung_obmann)}</span>`:""}</button>`).join(""):"<p>Noch keine Vorschläge.</p>";
+  $("vorschlag-liste").innerHTML=aktuelleVorschlaege.length?aktuelleVorschlaege.map(v=>`<button class="vorschlag-eintrag" data-id="${v.id}"><strong>${escapeHtml(v.frage_text)}</strong><span class="status">${statusName(v)}</span>${v.rueckmeldung_obmann?`<span>${escapeHtml(v.rueckmeldung_obmann)}</span>`:""}</button>`).join(""):"<p>Noch keine Vorschläge.</p>";
   document.querySelectorAll(".vorschlag-eintrag").forEach(b=>b.addEventListener("click",()=>oeffne(b.dataset.id)));
 }
 function fuelle(detail){
+  if(detail.inhalt?.nur_frage===true){
+    verbergeErfolg();
+    $("vorschlag-id").value=detail.id;
+    $("regelfrage-text").value=detail.inhalt.frage_text||"";
+    zielSetzen("regelfrage",true);
+    const offen=detail.status==="aenderung_erbeten";
+    $("regelfrage-text").disabled=$("einreichen").disabled=!offen;
+    $("einreichen").hidden=!offen;
+    const stand=statusText[regelfrageStatus(detail)]||detail.status;
+    setzeMeldung(detail.rueckmeldung_obmann?`${stand}: ${detail.rueckmeldung_obmann}`:`Status: ${stand}`);
+    return;
+  }
   if(detail.inhalt?.ziel!=="entscheiden"){
-    zielSetzen(false,true);
+    zielSetzen("wochenquiz",true);
     fuelleWochenquiz(detail);
     return;
   }
@@ -217,22 +253,22 @@ function fuelle(detail){
   $("szene-partie").value=x.partie||"";$("szene-stichwort").value=x.stichwort||"";
   $("szene-link").value=x.medium_url||"";$("szene-ausschnitt").value=x.medium_hinweis||"";
   $("szene-notiz").value=detail.begruendung||"";
-  zielSetzen(true,true);
+  zielSetzen("entscheiden",true);
   const editierbar=["entwurf","aenderung_erbeten"].includes(detail.status);
   document.querySelectorAll("#szene-felder input,#szene-felder textarea,#entwurf-speichern,#einreichen").forEach(el=>el.disabled=!editierbar);
   setzeMeldung(editierbar?(detail.rueckmeldung_obmann||""):`Status: ${statusText[detail.status]||detail.status}. Dieser Stand ist schreibgeschützt.`);
 }
 function fuelleWochenquiz(detail){verbergeErfolg();const x=detail.inhalt||{};$("herkunft-gruppe").checked=x.herkunft_gruppe===true;$("herkunft-name").checked=x.herkunft_gruppe===true&&x.herkunft_name===true;$("vorschlag-id").value=detail.id;$("kurztitel").value=x.kurztitel||"";$("fragetext").value=x.frage_text||"";$("medium").value=x.medium||"text";$("antworttyp").value=x.antworttyp||"multiple_choice";$("regelnummer").value=x.regel_nummer||"";zeichneMedium();zeichneLoesung((x.loesung?.optionen||[]).length);if($("medium-url"))$("medium-url").value=x.medium_url||"";if($("medium-ausschnitt"))$("medium-ausschnitt").value=x.medium_hinweis||"";if($("medium-alt"))$("medium-alt").value=x.medium_hinweis||"";const l=x.loesung||{};MC_BUCHSTABEN.forEach((b,i)=>{const f=$(mcFeldId(b));if(f)f.value=l.optionen?.[i]||"";});if($("richtig"))$("richtig").value=l.richtig||"";if($("musterantwort"))$("musterantwort").value=l.musterantwort||"";if($("bewertung"))$("bewertung").value=l.bewertungshinweise||"";if($("zahl"))$("zahl").value=l.wert||"";if($("einheit"))$("einheit").value=l.einheit||"";if($("toleranz"))$("toleranz").value=l.toleranz||"";if($("entscheidung"))$("entscheidung").value=l.entscheidung||"";if($("strafe"))$("strafe").value=l.strafe||"";if($("ort-fuer"))$("ort-fuer").value=l.ort_und_fuer_wen||"";$("begruendung").value=detail.begruendung||"";$("beleg").value=detail.beleg||"";const editierbar=["entwurf","aenderung_erbeten"].includes(detail.status);document.querySelectorAll("#vorschlag-formular input,#vorschlag-formular select,#vorschlag-formular textarea,#vorschlag-formular button").forEach(el=>el.disabled=!editierbar);herkunftAktualisieren();setzeMeldung(editierbar?(detail.rueckmeldung_obmann||""):`Status: ${statusText[detail.status]||detail.status}. Dieser Stand ist schreibgeschützt.`);}
-async function oeffne(id){const ich=person();if(!ich||speichert)return;const [{data:d},{data:v}]=await Promise.all([rpc.rpc("schiri_fragenvorschlag_details",{p_schiedsrichter_id:ich.id,p_pin:ich.pin,p_vorschlag_id:id}),rpc.rpc("schiri_fragenvorschlag_versionen",{p_schiedsrichter_id:ich.id,p_pin:ich.pin,p_vorschlag_id:id})]);if(speichert||person()?.id!==ich.id)return;const detail=Array.isArray(d)?d[0]:d;if(!detail)return;fuelle(detail);zeichneVersionen(Array.isArray(v)?v:[]);window.scrollTo({top:0,behavior:"smooth"});}
-function zeichneVersionen(versionen){const bereich=$("versionen-bereich");bereich.hidden=!versionen.length;$("versionen-liste").innerHTML=versionen.map((v,i)=>{const vor=versionen[i+1];const a=v.inhalt||{},b=vor?.inhalt||{};const geaendert=[];if(vor&&a.frage_text!==b.frage_text)geaendert.push("Fragestellung");if(vor&&JSON.stringify(a.loesung)!==JSON.stringify(b.loesung))geaendert.push("Lösung");if(vor&&v.begruendung!==vor.begruendung)geaendert.push("Begründung");if(vor&&v.beleg!==vor.beleg)geaendert.push("Beleg");return `<div class="version"><strong>Version ${v.version} · ${v.bearbeiter==="obmann"?"vom Obmann":"von dir"}</strong>${geaendert.length?`<div class="geaendert">Geändert: ${geaendert.join(", ")}</div>`:""}<details><summary>Stand ansehen</summary><p><b>Frage:</b> ${escapeHtml(a.frage_text)}</p><p><b>Begründung:</b> ${escapeHtml(v.begruendung)}</p><p><b>Beleg:</b> ${escapeHtml(v.beleg)}</p></details></div>`}).join("");}
-function neu(){if(speichert)return;verbergeErfolg();$("vorschlag-formular").reset();$("vorschlag-id").value="";document.querySelectorAll("#vorschlag-formular input,#vorschlag-formular select,#vorschlag-formular textarea,#vorschlag-formular button").forEach(el=>el.disabled=false);zielSetzen(false);herkunftAktualisieren();zeichneMedium();zeichneLoesung();setzeMeldung("");$("versionen-bereich").hidden=true;}
+async function oeffne(id){$("einreichen").hidden=false;const ich=person();if(!ich||speichert)return;const [{data:d},{data:v}]=await Promise.all([rpc.rpc("schiri_fragenvorschlag_details",{p_schiedsrichter_id:ich.id,p_pin:ich.pin,p_vorschlag_id:id}),rpc.rpc("schiri_fragenvorschlag_versionen",{p_schiedsrichter_id:ich.id,p_pin:ich.pin,p_vorschlag_id:id})]);if(speichert||person()?.id!==ich.id)return;const detail=Array.isArray(d)?d[0]:d;if(!detail)return;fuelle(detail);zeichneVersionen(Array.isArray(v)?v:[]);window.scrollTo({top:0,behavior:"smooth"});}
+function zeichneVersionen(versionen){const bereich=$("versionen-bereich");bereich.hidden=!versionen.length;$("versionen-liste").innerHTML=versionen.map((v,i)=>{const vor=versionen[i+1];const a=v.inhalt||{},b=vor?.inhalt||{};const geaendert=[];if(vor&&a.frage_text!==b.frage_text)geaendert.push("Fragestellung");if(vor&&JSON.stringify(a.loesung)!==JSON.stringify(b.loesung))geaendert.push("Lösung");if(vor&&v.begruendung!==vor.begruendung)geaendert.push("Begründung");if(vor&&v.beleg!==vor.beleg)geaendert.push("Beleg");return `<div class="version"><strong>Version ${v.version} · ${v.bearbeiter==="obmann"?"vom Obmann":"von dir"}</strong>${geaendert.length?`<div class="geaendert">Geändert: ${geaendert.join(", ")}</div>`:""}<details><summary>Stand ansehen</summary><p><b>Frage:</b> ${escapeHtml(a.frage_text)}</p>${v.begruendung?`<p><b>Begründung:</b> ${escapeHtml(v.begruendung)}</p>`:""}${v.beleg?`<p><b>Beleg:</b> ${escapeHtml(v.beleg)}</p>`:""}</details></div>`}).join("");}
+function neu(){if(speichert)return;verbergeErfolg();$("vorschlag-formular").reset();$("vorschlag-id").value="";document.querySelectorAll("#vorschlag-formular input,#vorschlag-formular select,#vorschlag-formular textarea,#vorschlag-formular button").forEach(el=>el.disabled=false);$("einreichen").hidden=false;leereFeldfehler("regelfrage-text");zielSetzen(startArt());herkunftAktualisieren();zeichneMedium();zeichneLoesung();setzeMeldung("");$("versionen-bereich").hidden=true;}
 
 $("medium").addEventListener("change",zeichneMedium);$("antworttyp").addEventListener("change",()=>zeichneLoesung());$("vorschlag-formular").addEventListener("submit",e=>{e.preventDefault();speichern(true)});$("entwurf-speichern").addEventListener("click",()=>speichern(false));$("neuer-vorschlag").addEventListener("click",neu);
-$("vorschlag-ziel").addEventListener("change",()=>{zielSetzen(istSzene());setzeMeldung("");});
+$("vorschlag-ziel").addEventListener("change",()=>{zielSetzen(art());setzeMeldung("");});
 ["szene-partie","szene-stichwort"].forEach(id=>$(id).addEventListener("input",titelAktualisieren));
 $("entwurf-ok").addEventListener("click",()=>{const dialog=$("entwurf-bestaetigung");if(typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");});
-["fragetext","begruendung","beleg"].forEach((id)=>$(id).addEventListener("input",()=>leereFeldfehler(id)));
-$("erfolg-neue-frage").addEventListener("click",()=>{neu();$("ziel-wochenquiz").focus();});
+["fragetext","begruendung","beleg","regelfrage-text"].forEach((id)=>$(id).addEventListener("input",()=>leereFeldfehler(id)));
+$("erfolg-neue-frage").addEventListener("click",()=>{neu();$("ziel-"+art()).focus();});
 if(person()){
   $("vorschlag-inhalt").hidden=false;
   neu();

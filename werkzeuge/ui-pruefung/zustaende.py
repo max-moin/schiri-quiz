@@ -37,8 +37,15 @@ MELDUNGEN = [{"meldung_id":"m1","frage_id":"q","frage_nummer":3,"frage_text":"Ei
   "anzahl_eintraege":1,"erstellt_am":d(-4)+"T10:00:00Z","aktualisiert_am":heute.isoformat()+"T08:00:00Z",
   "eintraege":[{"id":"e1","kategorie":"loesung","text":"Ich glaube, die Lösung ist falsch – es müsste indirekter Freistoß sein.","status":"erledigt","erledigt":True,
   "rueckmeldung_obmann":"Danke, du hast recht. Die Lösung ist korrigiert und deine Antwort zählt jetzt als richtig.","rueckmeldung_am":heute.isoformat()+"T08:00:00Z","rueckmeldung_neu":True,"erstellt_am":d(-4)+"T10:00:00Z"}]}]
+_FV = {"medium":"text","antworttyp":"freitext","begruendung":"","beleg":"","rueckmeldung_obmann":None,"uebernommene_frage_id":None,
+  "erstellt_am":d(-3)+"T10:00:00Z","aktualisiert_am":d(-1)+"T10:00:00Z"}
+VORSCHLAEGE = [
+ {**_FV,"id":"00000000-0000-4000-8000-000000000001","status":"angenommen","frage_text":"Kann nach einer Gelb-Roten Karte noch eine Rote Karte gegeben werden?",
+  "rueckmeldung_obmann":"Ja. Auch nach dem Platzverweis kann ein weiteres Vergehen gemeldet werden."},
+ {**_FV,"id":"00000000-0000-4000-8000-000000000002","status":"angenommen","uebernommene_frage_id":"q1","frage_text":"Darf der Torwart den Ball nach einem Einwurf vom Mitspieler aufnehmen?"},
+ {**_FV,"id":"00000000-0000-4000-8000-000000000003","status":"eingereicht","frage_text":"In meinem Spiel lief ein Auswechselspieler auf den Platz und hat den Ball weggeschossen. War Gelb richtig?"}]
 ANTWORTEN = {"oeffentliche_termine_alle":[], "termine_fuer_schiri_v2":TERMINE, "terminfindungen_fuer_schiri":FINDUNGEN, "meine_termin_vorschlaege":[],
-  "meine_frage_meldungen":MELDUNGEN, "schiri_anfragen_liste":[], "schiri_prozess_liste":[], "schiri_fragenvorschlaege_liste":[], "meine_neuen_antworten":1,
+  "meine_frage_meldungen":MELDUNGEN, "schiri_anfragen_liste":[], "schiri_prozess_liste":[], "schiri_fragenvorschlaege_liste":VORSCHLAEGE, "meine_neuen_antworten":1,
   "schiri_anfragen_als_gesehen_markieren":None, "meine_antworten_gelesen":1, "oeffentliche_termine":[]}
 
 # Quiz-Statistik und Sammlung (24.12.2026): Ohne diese Daten blieben beide

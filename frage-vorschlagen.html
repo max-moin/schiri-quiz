@@ -40,16 +40,20 @@
            Rueckweg hatte; inzwischen setzt src/ui/wegweiser.js oben den
            Knopf "‹ Ideen & Feedback" - beide standen direkt untereinander. -->
       <div class="vorschlag-kopf">
-        <div><h1>Frage oder Szene vorschlagen</h1></div>
+        <div><h1>Frage stellen oder vorschlagen</h1></div>
         <button id="neuer-vorschlag" type="button" class="b-knopf-neben">Neuer Vorschlag</button>
       </div>
       <section class="vorschlag-layout">
         <form id="vorschlag-formular" class="vorschlag-karte">
           <input id="vorschlag-id" type="hidden" />
           <fieldset id="vorschlag-ziel" class="vorschlag-ziel">
-            <legend>Wofür ist dein Vorschlag?</legend>
-            <label><input id="ziel-wochenquiz" type="radio" name="ziel" value="wochenquiz" checked /> Wochenquiz</label>
-            <label><input id="ziel-entscheiden" type="radio" name="ziel" value="entscheiden" /> Entscheiden</label>
+            <legend>Was möchtest du einreichen?</legend>
+            <label><input id="ziel-regelfrage" type="radio" name="ziel" value="regelfrage" checked /> Regelfrage</label>
+            <label><input id="ziel-wochenquiz" type="radio" name="ziel" value="wochenquiz" /> Fertige Quizfrage</label>
+            <label><input id="ziel-entscheiden" type="radio" name="ziel" value="entscheiden" /> Videoszene</label>
+          </fieldset>
+          <fieldset id="regelfrage-felder" class="vorschlag-felder" aria-label="Regelfrage">
+            <label>Was möchtest du wissen?<small class="feld-hinweis">Ein Satz reicht, auch ohne Lösung. Bitte keine Namen.</small><textarea id="regelfrage-text" required minlength="10" maxlength="2000" rows="5" placeholder="z. B. Kann nach einer Gelb-Roten Karte noch eine Rote Karte gegeben werden?"></textarea></label>
           </fieldset>
           <fieldset id="szene-felder" class="vorschlag-felder" hidden disabled aria-label="Szenenvorschlag">
             <h2>Videoszene</h2>
@@ -62,7 +66,7 @@
             <label>Zeitmarke oder Ausschnitt <span class="feld-marke">Optional</span><input id="szene-ausschnitt" maxlength="120" placeholder="z. B. 07:29–08:24" /></label>
             <label>Hinweis an den Obmann <span class="feld-marke">Optional</span><textarea id="szene-notiz" maxlength="2000" rows="3"></textarea></label>
           </fieldset>
-          <fieldset id="wochenquiz-felder" class="vorschlag-felder" aria-label="Wochenquiz-Vorschlag">
+          <fieldset id="wochenquiz-felder" class="vorschlag-felder" hidden disabled aria-label="Wochenquiz-Vorschlag">
           <h2>1. Frage</h2>
           <label>Die Frage selbst<textarea id="fragetext" required minlength="10" rows="5" placeholder="Wortlaut im Quiz · mindestens 10 Zeichen"></textarea></label>
           <label>Kurztitel<input id="kurztitel" maxlength="120" placeholder="Für Listen · 3–6 Wörter" /></label>
@@ -91,7 +95,7 @@
           <p><span class="b-marke b-marke-gut">Eingereicht</span></p>
           <h2 id="vorschlag-erfolg-titel">Deine Frage liegt jetzt beim Obmann</h2>
           <div class="b-knopfreihe erfolg-wege">
-            <button id="erfolg-neue-frage" type="button" class="b-knopf">Noch einen Vorschlag einreichen</button>
+            <button id="erfolg-neue-frage" type="button" class="b-knopf">Noch etwas einreichen</button>
             <a class="b-knopf-neben" href="meine-anliegen.html">Zu meinen Anliegen</a>
             <a class="b-knopf-neben" href="mitreden.html">Zurück zu Mitreden</a>
           </div>

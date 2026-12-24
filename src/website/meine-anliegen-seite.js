@@ -5,6 +5,7 @@
 //  des Obmanns werden als solche angezeigt; interne Verwaltungsnotizen,
 //  Stammdaten und fremde Vorgaenge bleiben ausgeschlossen.
 
+import { istRegelfrage, regelfrageStatus } from "../features/regelfrage.js";
 import { DATENBANK } from "../../verein.config.js";
 import { verlaufAusProzess, nachId } from "./prozess-linie.js";
 
@@ -28,6 +29,8 @@ const STATUS = {
   in_pruefung: ["In Prüfung", "in-pruefung"],
   aenderung_erbeten: ["Rückfrage", "rueckfrage"],
   angenommen: ["Angenommen", "angenommen"],
+  beantwortet: ["Beantwortet", "erledigt"],
+  im_quiz: ["Kommt ins Wochenquiz", "angenommen"],
   erledigt: ["Erledigt", "erledigt"],
   abgelehnt: ["Nicht übernommen", "abgelehnt"],
 };
@@ -466,11 +469,14 @@ function oeffneFeedbackBearbeitung(inhalt, meldung, eintrag) {
 }
 
 function ausFragen(zeilen) {
-  return zeilen.map((v) => ({
+  return zeilen.map((v) => {
+    const kurz = istRegelfrage(v);
+    const status = kurz ? regelfrageStatus(v) : v.status;
+    return {
     art: "frage",
-    artName: "Fragenidee",
+    artName: kurz ? "Regelfrage" : "Fragenidee",
     titel: text(v.frage_text) || "Frage ohne Kurztitel",
-    status: v.status,
+    status,
     zeit: v.aktualisiert_am || v.erstellt_am,
     fall: [
       ["Deine Frage", v.frage_text],
@@ -478,15 +484,17 @@ function ausFragen(zeilen) {
       ["Dein Regelbeleg", v.beleg],
     ],
     verlauf: [
-      { wer: "du", titel: "Von dir vorgeschlagen", zeit: v.erstellt_am, text: v.frage_text },
+      { wer: "du", titel: kurz ? "Von dir gefragt" : "Von dir vorgeschlagen", zeit: v.erstellt_am, text: v.frage_text },
       ...(text(v.rueckmeldung_obmann)
         ? [{ wer: "obmann", titel: "Antwort des Obmanns", zeit: v.aktualisiert_am, text: v.rueckmeldung_obmann }]
         : []),
-      standSchritt(v.status, "Der Obmann hat den Vorschlag noch nicht beantwortet."),
+      standSchritt(status, `Der Obmann hat ${kurz ? "die Frage" : "den Vorschlag"} noch nicht beantwortet.`),
     ],
     link: `frage-vorschlagen.html?vorschlag=${encodeURIComponent(v.id)}`,
-    linkText: ["entwurf", "aenderung_erbeten"].includes(v.status) ? "Vorschlag weiterbearbeiten" : "Vorschlag ansehen",
-  }));
+    linkText: ["entwurf", "aenderung_erbeten"].includes(v.status)
+      ? (kurz ? "Frage ergänzen" : "Vorschlag weiterbearbeiten") : (kurz ? "Frage ansehen" : "Vorschlag ansehen"),
+    };
+  });
 }
 
 function ausTerminen(zeilen) {

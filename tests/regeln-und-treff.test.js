@@ -123,7 +123,8 @@ test("Regellehrabend wird nicht mehr mit einer ueberholten Absage-Mail angeboten
 test("Treff-Idee und ausfuehrlicher Fragenvorschlag liegen in einem gemeinsamen Bereich", () => {
   assert.match(melden, /Treff mitgestalten/);
   assert.match(melden, /gruppe === gruppe/);
-  assert.match(melden, /href = "frage-vorschlagen\.html"/);
+  assert.match(melden, /"frage-vorschlagen\.html", "regelfall", "Regelfrage stellen"/);
+  assert.match(melden, /"frage-vorschlagen\.html\?art=quizfrage"/);
 });
 
 test("die einzelne Fragenvorschlag-Kachel ist aus dem Quizmenue entfernt", () => {

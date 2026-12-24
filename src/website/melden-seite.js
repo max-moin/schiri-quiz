@@ -234,13 +234,15 @@ function zeichneGeruest() {
     }
 
     if (mitFragenvorschlag) {
-      const link = el("a", "melden-art melden-art-link");
-      link.href = "frage-vorschlagen.html";
-      link.append(
-        titelMitSymbol("quizfrage", "Quizfrage ausarbeiten"),
-        el("span", "melden-art-frage", "„Ich habe eine fertige Frage“")
-      );
-      liste.appendChild(link);
+      for (const [href, symbol, name, frage] of [
+        ["frage-vorschlagen.html", "regelfall", "Regelfrage stellen", "„Wie ist das eigentlich richtig?“"],
+        ["frage-vorschlagen.html?art=quizfrage", "quizfrage", "Quizfrage ausarbeiten", "„Ich habe eine fertige Frage“"],
+      ]) {
+        const link = el("a", "melden-art melden-art-link");
+        link.href = href;
+        link.append(titelMitSymbol(symbol, name), el("span", "melden-art-frage", frage));
+        liste.appendChild(link);
+      }
     }
     abschnitt.append(kopf, liste);
     return abschnitt;

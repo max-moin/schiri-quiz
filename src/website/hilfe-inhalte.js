@@ -55,8 +55,9 @@ export const SEITENHILFE = Object.freeze({
   'spesenrechner.html': { titel: 'Spesenrechner', schritte: [
     schritt('spesen', 'main', 'Die passende Berechnung', 'Wenn der Rechner freigeschaltet ist, wähle die Angaben für dein Spiel und deine Anreise. Prüfe die zugrunde liegenden Verbandsvorgaben und verwende die vorgeschriebene Quittung.'),
   ] },
-  'frage-vorschlagen.html': { titel: 'Eine Frage vorschlagen', schritte: [
-    schritt('frage', 'main', 'Vorschlag statt Veröffentlichung', 'Gib Wortlaut, Antwort, Begründung und Quelle an. Ein Entwurf ist noch nicht eingereicht; ein eingereichter Vorschlag wird vor der Verwendung geprüft.'),
+  'frage-vorschlagen.html': { titel: 'Eine Frage stellen oder vorschlagen', schritte: [
+    schritt('regelfrage', '#regelfrage-felder, main', 'Einfach fragen', 'Dir ist eine Regelfrage eingefallen oder du warst im Spiel unsicher? Schreib sie auf, die Lösung brauchst du nicht. Der Obmann antwortet dir oder nimmt die Frage ins Wochenquiz. Antworten stehen unter „Meine Anliegen“.'),
+    schritt('frage', 'main', 'Vorschlag statt Veröffentlichung', 'Für eine fertige Quizfrage: Gib Wortlaut, Antwort, Begründung und Quelle an. Ein Entwurf ist noch nicht eingereicht; ein eingereichter Vorschlag wird vor der Verwendung geprüft.'),
     schritt('herkunft', '.herkunft-auswahl', 'Freiwillige Kennzeichnung', 'Du kannst die Frage als Beitrag aus unserer Schiri-Gruppe kennzeichnen lassen. Ein zweites Häkchen erlaubt zusätzlich deinen Namen im Wochenquiz des Vereins. Ohne Häkchen keine Kennzeichnung; der Obmann sieht den Einreicher für die Prüfung trotzdem.'),
   ] },
   'hilfe.html': { titel: 'Die passende Hilfe finden', schritte: [

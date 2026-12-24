@@ -21,9 +21,10 @@ test("Pflichtfelder und sichere Videolinks; Ausschnitt und Notiz sind optional",
   assert.equal(szenenVorschlag({...beispiel,ausschnitt:""}).p_ausschnitt,"");
 });
 
-test("Zwei Einreichungswege: inaktive Formularfelder blockieren die aktive Variante nicht",()=>{
+test("Drei Einreichungswege: inaktive Formularfelder blockieren die aktive Variante nicht",()=>{
   const html=lies("frage-vorschlagen.html"), js=lies("src/website/frage-vorschlagen.js");
-  assert.match(html,/id="ziel-wochenquiz"[^>]+checked/);
+  assert.match(html,/id="ziel-regelfrage"[^>]+checked/);
+  assert.match(html,/id="wochenquiz-felder"[^>]+hidden disabled/);
   assert.match(html,/id="szene-felder"[^>]+hidden disabled/);
   assert.match(js,/if\(istSzene\(\)\)return speichereSzene/);
   assert.match(js,/schiri_szenenvorschlag_speichern/);
