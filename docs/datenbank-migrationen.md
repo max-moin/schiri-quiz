@@ -52,6 +52,8 @@ ausführen. Neue Änderungen einzeln einspielen (Supabase-MCP
 | `20261224000322_regelfrage_stellen` | `20261224000322` | 24.12. live · Regelfrage ohne Lösung: `schiri_regelfrage_stellen` legt einen Fragenvorschlag mit `inhalt.nur_frage` an; Mindestlängen für Begründung und Beleg entfallen nur dafür. Probelauf mit Rücknahme vorher grün |
 | `20261224014430_geburtstag_abgeschaltet` | `20261224014430` | 24.12. live · Geburtstag raus: Mail-Job, Liste und Geschenkbox entfernt, `p_geburtsdatum` wird nur noch angenommen und ignoriert. Gespeicherte Werte unverändert. Probelauf mit Rücknahme vorher grün |
 | `20261224080533_geburtsdatum_geloescht` | `20261224080533` | 24.12. live · Spalte `schiedsrichter.geburtsdatum` samt 11 gespeicherten Werten nach Max' Freigabe gelöscht. Probelauf mit Rücknahme vorher grün |
+| `20261225134320_fragen_falsche_antworten` | `20261225134320` | 25.12. live · Neue Obmann-Abfrage `obmann_fragen_falsche_antworten`: falsche Antworten je gelaufener Frage mit Anzahl, ohne Namen; bei Icon-Fragen je falschem Teil. Probelauf mit Rücknahme vorher grün, Summen gleich `obmann_fragen_gelaufen` |
+| `20261225143721_quelle_referee_academy` | `20261225143721` | 25.12. live · Fragenquelle `referee_academy` angelegt, `oss_app` archiviert (48 Fragen waren schon deaktiviert). Nur Katalogdaten, keine Frage geändert |
 
 Vor dem 26.09. weichen die Nummern ebenfalls häufig ab (Juli–September,
 v1–v161). Diese Altlast ist vollständig live und wird nicht mehr angefasst.
