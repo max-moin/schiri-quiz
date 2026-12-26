@@ -54,6 +54,7 @@ ausführen. Neue Änderungen einzeln einspielen (Supabase-MCP
 | `20261224080533_geburtsdatum_geloescht` | `20261224080533` | 24.12. live · Spalte `schiedsrichter.geburtsdatum` samt 11 gespeicherten Werten nach Max' Freigabe gelöscht. Probelauf mit Rücknahme vorher grün |
 | `20261225134320_fragen_falsche_antworten` | `20261225134320` | 25.12. live · Neue Obmann-Abfrage `obmann_fragen_falsche_antworten`: falsche Antworten je gelaufener Frage mit Anzahl, ohne Namen; bei Icon-Fragen je falschem Teil. Probelauf mit Rücknahme vorher grün, Summen gleich `obmann_fragen_gelaufen` |
 | `20261225143721_quelle_referee_academy` | `20261225143721` | 25.12. live · Fragenquelle `referee_academy` angelegt, `oss_app` archiviert (48 Fragen waren schon deaktiviert). Nur Katalogdaten, keine Frage geändert |
+| `20261226143931_fragen_pruefliste` | `20261226143931` | 26.12. live · Tabelle `frage_pruefung` (kein direkter Zugriff), `obmann_fragen_pruefliste` und `obmann_frage_pruefen` für „Zu prüfende Fragen“ in der App; 48 OSS-Fragen eingetragen, Freigeben setzt `aktiv` |
 
 Vor dem 26.09. weichen die Nummern ebenfalls häufig ab (Juli–September,
 v1–v161). Diese Altlast ist vollständig live und wird nicht mehr angefasst.
